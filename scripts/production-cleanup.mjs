@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-// Server-only. Run through the supplied systemd service (which holds flock).
+// Server-only. Use the systemd service or the separately supervised Render entry.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';

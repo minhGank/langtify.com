@@ -6,6 +6,77 @@ Edge Function or mobile dependency changed. Production is exclusively
 
 ## Platform and cost
 
+### Render Node Cron Job (local adapter added 2026-12-07)
+
+For the managed alternative, use the following form values. The adapter is local
+only: **do not create/deploy the job until these files are separately approved,
+committed and pushed to main**, Production is available, and commissioning is
+authorized. Creating the service can enable real scheduled deletion.
+
+| Render field            | Value                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Repository / Branch     | `minhGank/langtify.com` / `main`                                                                              |
+| Project / Environment   | `Langtify mobile app` / `Production`                                                                          |
+| Region / Runtime        | Ohio / Node                                                                                                   |
+| Root Directory          | Leave blank (repository root)                                                                                 |
+| Build Command           | `node scripts/build-render-cleanup.mjs && npm ci --prefix ops/production-cleanup --omit=dev --ignore-scripts` |
+| Start Command (Command) | `node ops/production-cleanup/dist/render-cleanup.mjs`                                                         |
+| Schedule                | `0 * * * *` (UTC)                                                                                             |
+| Compute                 | 0.5 CPU / 512 MB                                                                                              |
+| Auto-deploy             | Off; deploy only reviewed revisions                                                                           |
+
+Set these **only on this Render service**, never in Expo/EAS or committed files:
+
+| Environment variable                     | Value                                                    |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `NODE_VERSION`                           | `24.22.1`                                                |
+| `LANGTIFY_CLEANUP_ENV`                   | `production`                                             |
+| `LANGTIFY_CLEANUP_SUPABASE_URL`          | `https://lfdgjewypbhukjrtwsef.supabase.co`               |
+| `LANGTIFY_CLEANUP_SERVICE_KEY`           | Production server secret key or service-role JWT; secret |
+| `LANGTIFY_CLEANUP_PHOTOS_HEARTBEAT_URL`  | Dedicated photos Healthchecks ping URL; secret           |
+| `LANGTIFY_CLEANUP_AVATARS_HEARTBEAT_URL` | Different avatars Healthchecks ping URL; secret          |
+
+The build copies five explicit worker modules into ignored `ops/production-cleanup/dist/`.
+Their imports resolve against the isolated worker lockfile, not the root Expo tree.
+It does not execute cleanup, copy env files or run npm dependency lifecycle scripts.
+Render supplies server variables at runtime; the worker never loads dotenv or uses
+public/mobile variables. These secrets are available to the hosted service/build
+environment, so repository deploy access is privileged; keep auto-deploy disabled
+and do not add unreviewed build steps or expose secret values in logs.
+
+The same validator pins Production, rejects public keys and invalid/identical
+heartbeat URLs, and preserves both adapters, batch limits, deadlines and alerts.
+A separate Node supervisor gives a stuck worker five minutes, sends SIGTERM, then
+SIGKILL after ten seconds if necessary. Cancellation also terminates the worker
+and exits nonzero. Child stderr is discarded; failures emit fixed statuses only.
+The child receives only the five cleanup variables and `NODE_ENV=production`.
+
+Exactly **one Render Cron Job** replaces the systemd scheduler for Production.
+Render serializes that job; the adapter does not add a distributed database lease.
+Never run it alongside the VM/Mac/other scheduler, or start a second Render service.
+Do not manually trigger while a run is active: Render cancels that run to start
+another, and already admitted remote work may still finish. Wait for termination
+and bounded requests to settle before recovery. No local disk is needed for retries;
+queues remain in Supabase. Monitoring and commissioning requirements below apply
+unchanged, including both heartbeat checks, failed/missed-run alert delivery,
+disposable fixtures and two successful scheduled runs before account deletion.
+
+[Render cron guarantees](https://render.com/docs/cronjobs),
+[Node version configuration](https://render.com/docs/node-version).
+
+Local verification (2026-12-07): the exact build command succeeds in a temporary
+checkout without root/mobile `node_modules`; its built entry fails closed with
+missing configuration. Five Render regressions pass on Node 24.22.1, covering
+environment rejection, both-bucket retry/alert behavior, mocked CLI requests,
+supervisor timeout and packaging. Together with the existing worker suite,
+15 tests pass; the Linux-only flock test is skipped on macOS. `npm run check`
+passes TypeScript/lint/formatting and 1,058 tests across 93 suites. The isolated
+worker audit has zero vulnerabilities; credential scanning passes 641 files and
+two decoded Hermes bundles. No real Supabase or heartbeat request was made by the
+tests. Hosted scheduling, resource sizing and alert delivery still need commissioning.
+
+### Existing DigitalOcean/systemd alternative
+
 Use one **DigitalOcean Basic Droplet, Ubuntu 24.04 LTS, 1 vCPU / 1 GiB**, with
 systemd and Node 22 LTS (at least 22.13). Budget **US$6/month**, plus taxes, optional
 backups and any provider overages. No inbound application port is needed. Restrict
@@ -91,6 +162,9 @@ with measured operations and incident response. Exact queue-age alerting would n
 additional read-only monitoring authority and is not supplied by this minimal runner.
 
 ## Secrets and environment
+
+This section describes **systemd only**. For Render, use the explicit service
+environment variables above; do not configure both deployments concurrently.
 
 There are **no application environment variables to set**. Do not use `.env.local`,
 Expo public variables, EAS, GitHub Actions secrets or build arguments for this worker.
