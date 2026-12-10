@@ -184,6 +184,7 @@ export function ConnectionsContent({
         </AppText>
       )}
       <FlatList
+        testID="connections-list"
         ref={list}
         data={query.data?.items ?? []}
         keyExtractor={(item) => item.id}

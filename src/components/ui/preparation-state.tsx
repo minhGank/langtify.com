@@ -42,7 +42,11 @@ export function PreparationState({ title, label }: { title: string; label: strin
           {reduced ? (
             <View style={[styles.dot, { backgroundColor: colors.brandPrimary }]} />
           ) : (
-            <ActivityIndicator size="small" color={colors.brandPrimary} />
+            <ActivityIndicator
+              testID="preparation-spinner"
+              size="small"
+              color={colors.brandPrimary}
+            />
           )}
         </View>
         <AppText variant="heading" style={styles.center}>

@@ -44,12 +44,12 @@ beforeEach(() => {
 it('rejects obsolete foreground callbacks after a token change and defers background startup', async () => {
   AppState.currentState = 'background';
   const listeners = jest.mocked(AppState.addEventListener);
-  const { rerender } = render(<ProgressPanel detailed userId="owner" accessToken="old" />);
+  const { rerender } = await render(<ProgressPanel detailed userId="owner" accessToken="old" />);
   const obsolete = listeners.mock.calls.at(-1)?.[1];
   await act(async () => {});
   expect(mockRpc).not.toHaveBeenCalled();
   AppState.currentState = 'active';
-  rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
+  await rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
   await screen.findByText('620 XP');
   const calls = mockRpc.mock.calls.length;
   await act(async () => obsolete?.('active'));
@@ -57,7 +57,7 @@ it('rejects obsolete foreground callbacks after a token change and defers backgr
   expect(header).toHaveBeenLastCalledWith('Authorization', 'Bearer new');
 });
 it('renders server daily completion and full bonus with formula-correct level', async () => {
-  render(<ProgressPanel userId="owner" accessToken="token" challengeId="challenge" />);
+  await render(<ProgressPanel userId="owner" accessToken="token" challengeId="challenge" />);
   expect(await screen.findByText('3 / 3 completed')).toBeVisible();
   expect(screen.getByText('Daily challenge complete')).toBeVisible();
   expect(screen.getByText('+10 XP bonus')).toBeVisible();
@@ -72,7 +72,7 @@ it('renders server daily completion and full bonus with formula-correct level', 
   expect(header).toHaveBeenCalledWith('Authorization', 'Bearer token');
 });
 it('renders accessible within-level progress and profile totals', async () => {
-  render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+  await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
   expect(await screen.findByText('80 / 160 XP to Level 8')).toBeVisible();
   expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({
     min: 0,
@@ -86,10 +86,10 @@ it('renders accessible within-level progress and profile totals', async () => {
 });
 it('does not manufacture zero XP when the server fails and supports retry', async () => {
   header.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
-  render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+  await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
   expect(await screen.findByText('We couldn’t load your progress. Try again.')).toBeVisible();
   expect(screen.queryByText('0 XP')).toBeNull();
-  fireEvent.press(screen.getByText('Try again'));
+  await fireEvent.press(screen.getByText('Try again'));
   expect(await screen.findByText('620 XP')).toBeVisible();
 });
 it('drops a late previous-account response after switching accounts', async () => {
@@ -99,7 +99,7 @@ it('drops a late previous-account response after switching accounts', async () =
       finish = resolve;
     }),
   );
-  const { rerender } = render(
+  const { rerender } = await render(
     <View>
       <ProgressPanel detailed key="owner" userId="owner" accessToken="old" />
     </View>,
@@ -117,7 +117,7 @@ it('drops a late previous-account response after switching accounts', async () =
     },
     error: null,
   });
-  rerender(
+  await rerender(
     <View>
       <ProgressPanel detailed key="other" userId="other" accessToken="new" />
     </View>,
@@ -133,7 +133,7 @@ it('ignores an obsolete token response', async () => {
       finish = resolve;
     }),
   );
-  const { rerender } = render(<ProgressPanel detailed userId="owner" accessToken="old" />);
+  const { rerender } = await render(<ProgressPanel detailed userId="owner" accessToken="old" />);
   await waitFor(() => expect(header).toHaveBeenCalledWith('Authorization', 'Bearer old'));
   header.mockResolvedValue({
     data: {
@@ -146,7 +146,7 @@ it('ignores an obsolete token response', async () => {
     },
     error: null,
   });
-  rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
+  await rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
   await screen.findByText('700 XP');
   await act(async () => finish({ data: payload, error: null }));
   expect(screen.queryByText('620 XP')).toBeNull();
@@ -162,7 +162,7 @@ it('shows a server receipt including word, full challenge and milestone feedback
     },
     error: null,
   });
-  render(<SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" />);
+  await render(<SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" />);
   expect(await screen.findByText('+10 XP · word completed')).toBeVisible();
   expect(screen.getByText('+10 XP · full challenge bonus')).toBeVisible();
   expect(screen.getByText('+25 XP · streak milestone')).toBeVisible();
@@ -188,7 +188,9 @@ it.each([
         },
         error: null,
       });
-      render(<SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" />);
+      await render(
+        <SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" />,
+      );
       await screen.findByText('+10 XP · word completed');
       if (heading) expect(screen.getByText(heading)).toBeVisible();
       expect(spring).not.toHaveBeenCalled();
@@ -211,7 +213,7 @@ it('plays one fresh full-challenge receipt transition and never replays it after
   };
   try {
     header.mockResolvedValue({ data: receipt, error: null });
-    render(
+    await render(
       <SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" celebrate />,
     );
     await screen.findByText('Daily challenge complete');
@@ -220,10 +222,10 @@ it('plays one fresh full-challenge receipt transition and never replays it after
       data: { ...receipt, word_xp: 0, challenge_bonus_xp: 0 },
       error: null,
     });
-    act(() => invalidateServerData(['progress']));
+    await act(() => invalidateServerData(['progress']));
     await waitFor(() => expect(screen.queryByText('Daily challenge complete')).toBeNull());
     header.mockResolvedValue({ data: receipt, error: null });
-    act(() => invalidateServerData(['progress']));
+    await act(() => invalidateServerData(['progress']));
     expect(await screen.findByText('Daily challenge complete')).toBeVisible();
     expect(spring).toHaveBeenCalledTimes(1);
   } finally {
@@ -242,7 +244,7 @@ it('shows only the server historical +10 XP receipt without daily or streak comp
     },
     error: null,
   });
-  render(
+  await render(
     <SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" historical />,
   );
   expect(await screen.findByText('+10 XP')).toBeVisible();
@@ -259,15 +261,15 @@ it('reconciles historical feedback with authoritative reversal and restoration i
     milestone_xp: 0,
   };
   header.mockResolvedValue({ data: receipt, error: null });
-  render(
+  await render(
     <SubmissionXpFeedback userId="owner" accessToken="token" submissionId="photo" historical />,
   );
   await screen.findByText('+10 XP');
   header.mockResolvedValue({ data: { ...receipt, word_xp: 0 }, error: null });
-  act(() => invalidateServerData(['progress']));
+  await act(() => invalidateServerData(['progress']));
   await waitFor(() => expect(screen.queryByText('+10 XP')).toBeNull());
   header.mockResolvedValue({ data: receipt, error: null });
-  act(() => invalidateServerData(['progress']));
+  await act(() => invalidateServerData(['progress']));
   expect(await screen.findByText('+10 XP')).toBeVisible();
   expect(screen.queryByText('+20 XP')).toBeNull();
 });
@@ -297,11 +299,11 @@ it('ignores background responses and re-reads authoritative XP on foreground res
       finish = resolve;
     }),
   );
-  const app = render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+  const app = await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
   await waitFor(() => expect(header).toHaveBeenCalledWith('Authorization', 'Bearer token'));
   const change = listeners.mock.calls.find(([event]) => event === 'change')?.[1];
   expect(change).toBeDefined();
-  act(() => change?.('background'));
+  await act(() => change?.('background'));
   await act(async () => finish({ data: payload, error: null }));
   expect(screen.queryByText('620 XP')).toBeNull();
   header.mockResolvedValue({
@@ -317,7 +319,7 @@ it('ignores background responses and re-reads authoritative XP on foreground res
   });
   await act(async () => change?.('active'));
   expect(await screen.findByText('700 XP')).toBeVisible();
-  app.unmount();
+  await app.unmount();
 });
 it('a late expired-token failure cannot clear newer same-account progress', async () => {
   let fail: (cause: Error) => void = () => {};
@@ -326,9 +328,11 @@ it('a late expired-token failure cannot clear newer same-account progress', asyn
       fail = reject;
     }),
   );
-  const { rerender } = render(<ProgressPanel detailed userId="owner" accessToken="expired" />);
+  const { rerender } = await render(
+    <ProgressPanel detailed userId="owner" accessToken="expired" />,
+  );
   await waitFor(() => expect(header).toHaveBeenCalledWith('Authorization', 'Bearer expired'));
-  rerender(<ProgressPanel detailed userId="owner" accessToken="renewed" />);
+  await rerender(<ProgressPanel detailed userId="owner" accessToken="renewed" />);
   expect(await screen.findByText('620 XP')).toBeVisible();
   await act(async () => fail(new Error('session expired')));
   expect(screen.getByText('620 XP')).toBeVisible();
@@ -348,7 +352,7 @@ it('drops old-account photo XP feedback after switching to another account', asy
       finish = resolve;
     }),
   );
-  const { rerender } = render(
+  const { rerender } = await render(
     <View>
       <SubmissionXpFeedback key="owner" userId="owner" accessToken="old" submissionId="old-photo" />
     </View>,
@@ -365,17 +369,18 @@ it('drops old-account photo XP feedback after switching to another account', asy
     },
     error: null,
   });
-  await act(async () =>
-    rerender(
-      <View>
-        <SubmissionXpFeedback
-          key="other"
-          userId="other"
-          accessToken="new"
-          submissionId="new-photo"
-        />
-      </View>,
-    ),
+  await act(
+    async () =>
+      await rerender(
+        <View>
+          <SubmissionXpFeedback
+            key="other"
+            userId="other"
+            accessToken="new"
+            submissionId="new-photo"
+          />
+        </View>,
+      ),
   );
   await act(async () => finish({ data: oldReceipt, error: null }));
   expect(screen.queryByText('+10 XP · word completed')).toBeNull();
@@ -403,7 +408,7 @@ it.each([
       },
       error: null,
     });
-    render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+    await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
     await screen.findByText(`Level ${level}`);
     expect(screen.getByText(`${into} / ${span} XP to Level ${level + 1}`)).toBeVisible();
     expect(screen.queryByText('Level 0')).toBeNull();
@@ -417,10 +422,10 @@ it('never animates a passive formula refresh, reversal or later progression read
       data: { ...payload, level: 3, xp_into_level: 170, xp_for_next_level: 250 },
       error: null,
     });
-    render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+    await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
     await screen.findByText('Level 3');
     header.mockResolvedValue({ data: payload, error: null });
-    act(() => invalidateServerData(['progress']));
+    await act(() => invalidateServerData(['progress']));
     await screen.findByText('Level 7');
     header.mockResolvedValue({
       data: {
@@ -433,7 +438,7 @@ it('never animates a passive formula refresh, reversal or later progression read
       },
       error: null,
     });
-    act(() => invalidateServerData(['progress']));
+    await act(() => invalidateServerData(['progress']));
     await screen.findByText('Level 1');
     expect(spring).not.toHaveBeenCalled();
     expect(timing).not.toHaveBeenCalled();

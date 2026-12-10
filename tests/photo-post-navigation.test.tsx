@@ -98,16 +98,16 @@ beforeEach(() => {
   });
 });
 async function submit(publicly = false) {
-  fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
-  fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
-  if (publicly) fireEvent(screen.getByRole('switch'), 'valueChange', true);
-  fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Take photo' }));
+  await fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
+  if (publicly) await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
   await screen.findByLabelText('Photo of La fenêtre');
 }
 it.each([false, true])(
   'replaces capture with the canonical owner post; private/public=%s and Back returns to Today',
   async (publicly) => {
-    const app = renderRouter(routes, { initialUrl: '/' });
+    const app = await renderRouter(routes, { initialUrl: '/' });
     await submit(publicly);
     expect(app.getPathname()).toBe('/post');
     expect(app.getSearchParams()).toEqual({ submissionId: makeSubmission().id });
@@ -120,9 +120,9 @@ it.each([false, true])(
       expect(await screen.findByText('Your photo')).toBeVisible();
       expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
       expect(screen.getByText('Comments')).toBeVisible();
-      fireEvent.press(screen.getByLabelText('Photo options'));
+      await fireEvent.press(screen.getByLabelText('Photo options'));
       expect(screen.getByRole('button', { name: 'Share' })).toBeVisible();
-      fireEvent.press(screen.getByLabelText('Close Photo options'));
+      await fireEvent.press(screen.getByLabelText('Close Photo options'));
     } else {
       expect(mockPublicRead).not.toHaveBeenCalled();
       expect(mockComments).not.toHaveBeenCalled();
@@ -130,10 +130,12 @@ it.each([false, true])(
     }
     expect(feedback.success).toHaveBeenCalledTimes(1);
     expect(mockFixture.gateway.finalize).toHaveBeenCalledTimes(1);
-    act(() => router.back());
+    await act(() => router.back());
     expect(app.getPathname()).toBe('/');
     expect(screen.getByRole('button', { name: 'Take photo' })).toBeVisible();
-    act(() => router.push({ pathname: '/post', params: { submissionId: makeSubmission().id } }));
+    await act(() =>
+      router.push({ pathname: '/post', params: { submissionId: makeSubmission().id } }),
+    );
     await screen.findByLabelText('Photo of La fenêtre');
     expect(screen.queryByText(/Photo added/)).toBeNull();
     expect(mockReceipt).toHaveBeenCalledTimes(1);
@@ -144,7 +146,7 @@ it('opens a restored completed photo without receipt feedback or new writes', as
   mockFixture = photoFixture(
     makeSubmission({ status: 'completed', submitted_at: '2026-09-12T13:00:00Z' }),
   );
-  const app = renderRouter(routes, { initialUrl: `/photo?assignmentId=${photoAssignment}` });
+  const app = await renderRouter(routes, { initialUrl: `/photo?assignmentId=${photoAssignment}` });
   await screen.findByLabelText('Photo of La fenêtre');
   expect(app.getPathname()).toBe('/post');
   expect(screen.queryByText(/Photo added/)).toBeNull();
@@ -158,7 +160,7 @@ it('reconciles a lost finalize acknowledgement into the post without replaying s
     await finalize?.(id, visibility);
     throw new Error('response lost');
   });
-  const app = renderRouter(routes, { initialUrl: '/' });
+  const app = await renderRouter(routes, { initialUrl: '/' });
   await submit();
   expect(app.getPathname()).toBe('/post');
   expect(screen.queryByText(/Photo added/)).toBeNull();
@@ -169,7 +171,7 @@ it('reconciles a lost finalize acknowledgement into the post without replaying s
 });
 it('uses authoritative full-challenge and milestone XP only in the brief acknowledgement', async () => {
   mockReceipt.mockResolvedValue({ wordXp: 10, challengeBonusXp: 10, milestoneXp: 25 });
-  renderRouter(routes, { initialUrl: '/' });
+  await renderRouter(routes, { initialUrl: '/' });
   await submit();
   expect(await screen.findByText('Photo added · +45 XP')).toBeVisible();
   expect(screen.queryByText('Daily challenge complete')).toBeNull();
@@ -177,7 +179,7 @@ it('uses authoritative full-challenge and milestone XP only in the brief acknowl
 });
 it('keeps owner access but hides public controls when moderation or eligibility excludes a public photo', async () => {
   mockPublicRead.mockResolvedValue({ items: [], hasMore: false });
-  renderRouter(routes, { initialUrl: '/' });
+  await renderRouter(routes, { initialUrl: '/' });
   await submit(true);
   await waitFor(() => expect(mockPublicRead).toHaveBeenCalled());
   expect(screen.getByLabelText('Photo of La fenêtre')).toBeVisible();

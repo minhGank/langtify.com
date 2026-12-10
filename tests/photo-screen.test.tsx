@@ -98,13 +98,15 @@ beforeEach(() => {
 });
 it('cancelling a retake preserves the reviewed photo and privacy choice', async () => {
   mockLoadDraft.mockResolvedValue(preparedPhoto);
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
-  fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
-  fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Retake photo' }));
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
+  await fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Retake photo' }));
   expect(screen.queryByRole('button', { name: 'Add photo' })).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Mock camera back' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Mock camera back' }));
   expect(await screen.findByLabelText('Your challenge photo')).toHaveProp('source', {
     uri: preparedPhoto.uri,
   });
@@ -121,13 +123,13 @@ it('does not navigate or celebrate a previous account’s late finalization', as
         finish = resolve;
       }),
   );
-  const view = render(<PhotoScreen />);
-  fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
-  fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  const view = await render(<PhotoScreen />);
+  await fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
   await waitFor(() => expect(mockFixture.gateway.finalize).toHaveBeenCalledTimes(1));
   mockSession = makeSession('45000000-0000-4000-8000-000000000009');
   mockFixture = photoFixture(null, { targetTerm: 'new account word' });
-  view.rerender(<PhotoScreen />);
+  await view.rerender(<PhotoScreen />);
   await screen.findByText('New account word');
   await act(async () => finish(makeSubmission({ status: 'completed' })));
   expect(router.replace).not.toHaveBeenCalled();
@@ -136,39 +138,43 @@ it('does not navigate or celebrate a previous account’s late finalization', as
 });
 it('keeps discard behind overflow and confirmation without awarding or uploading', async () => {
   mockLoadDraft.mockResolvedValueOnce(preparedPhoto);
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
   await screen.findByLabelText('Your challenge photo');
   expect(screen.queryByRole('button', { name: 'Discard photo' })).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Discard photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Discard photo' }));
   expect(mockRemoveDraft).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('button', { name: 'Confirm delete photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Confirm delete photo' }));
   await screen.findByRole('button', { name: 'Take photo' });
   expect(mockRemoveDraft).toHaveBeenCalled();
   expect(mockFixture.gateway.upload).not.toHaveBeenCalled();
   expect(mockFixture.gateway.finalize).not.toHaveBeenCalled();
 });
 it('shows a camera preview before submission, starts private, and supports retake', async () => {
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
-  fireEvent.press(screen.getByText('Mock camera shutter'));
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
+  await fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
+  await fireEvent.press(screen.getByText('Mock camera shutter'));
   expect(await screen.findByLabelText('Your challenge photo')).toBeVisible();
   expect(mockFixture.gateway.upload).not.toHaveBeenCalled();
   expect(screen.getByRole('switch', { name: 'Share this photo publicly' }).props.value).toBe(false);
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
   expect(screen.getByText('Visible to other learners')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Retake photo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Discard photo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Choose another photo' })).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Retake photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Retake photo' }));
   expect(screen.queryByLabelText('Your challenge photo')).toBeNull();
-  fireEvent.press(screen.getByText('Mock camera shutter'));
+  await fireEvent.press(screen.getByText('Mock camera shutter'));
   await screen.findByLabelText('Your challenge photo');
   expect(screen.getByRole('switch').props.value).toBe(false);
   expect(screen.getByRole('button', { name: 'Add photo' })).toBeDisabled();
-  fireEvent(screen.getByLabelText('Your challenge photo'), 'load');
-  fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  await fireEvent(screen.getByLabelText('Your challenge photo'), 'load');
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
   await waitFor(() =>
     expect(router.replace).toHaveBeenCalledWith({
       pathname: '/post',
@@ -183,7 +189,7 @@ it('shows saved owner detail and requires confirmation before deletion', async (
   mockFixture = photoFixture(
     makeSubmission({ status: 'completed', submitted_at: '2026-09-12T13:00:00Z' }),
   );
-  render(
+  await render(
     <OwnerPost
       identity={{ userId: photoUser, token: 'test-token', targetLanguageId: 'fr' }}
       id={makeSubmission().id}
@@ -191,14 +197,14 @@ it('shows saved owner detail and requires confirmation before deletion', async (
     />,
   );
   expect(await screen.findByText(/Private/)).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
   expect(screen.queryByRole('button', { name: 'Add photo' })).toBeNull();
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
   expect(await screen.findByText('Visible to other learners')).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Delete photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Delete photo' }));
   expect(mockFixture.gateway.beginDelete).not.toHaveBeenCalled();
   expect(feedback.warning).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('button', { name: 'Confirm delete photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Confirm delete photo' }));
   expect(await screen.findByText('Photo unavailable')).toBeVisible();
   expect(feedback.warning).toHaveBeenCalledTimes(1);
   expect(feedback.success).not.toHaveBeenCalled();
@@ -213,9 +219,11 @@ it('replaces preview immediately after acknowledgement without waiting for anoth
         finish = resolve;
       }),
   );
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
-  fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
-  fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
+  await fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledTimes(1));
   expect(screen.queryByRole('button', { name: 'Add photo' })).toBeNull();
   expect(screen.queryByText('Completed')).toBeNull();
@@ -225,16 +233,16 @@ it('replaces preview immediately after acknowledgement without waiting for anoth
   expect(router.replace).toHaveBeenCalledTimes(1);
 });
 it('does not expose the old account preview when the account-scoped screen remounts', async () => {
-  const view = render(
+  const view = await render(
     <View>
       <PhotoContent key="a" userId={photoUser} assignmentId={photoAssignment} token="first" />
     </View>,
   );
-  fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
-  fireEvent.press(screen.getByText('Mock camera shutter'));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
+  await fireEvent.press(screen.getByText('Mock camera shutter'));
   await screen.findByLabelText('Your challenge photo');
   mockFixture = photoFixture();
-  view.rerender(
+  await view.rerender(
     <View>
       <PhotoContent
         key="b"
@@ -255,10 +263,12 @@ it('unmounts the camera in the background and restores it on resume', async () =
     onState = listener;
     return { remove: jest.fn() };
   });
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
+  await fireEvent.press(await screen.findByRole('button', { name: 'Take photo' }));
   expect(screen.getByText('Mock camera shutter')).toBeVisible();
-  act(() => onState('background'));
+  await act(() => onState('background'));
   expect(screen.queryByText('Mock camera shutter')).toBeNull();
   await act(async () => onState('active'));
   expect(screen.getByText('Mock camera shutter')).toBeVisible();
@@ -266,7 +276,7 @@ it('unmounts the camera in the background and restores it on resume', async () =
 });
 
 it('starts camera after explicit Today capture intent without reserving or submitting', async () => {
-  render(
+  await render(
     <PhotoContent
       userId={photoUser}
       assignmentId={photoAssignment}
@@ -280,7 +290,7 @@ it('starts camera after explicit Today capture intent without reserving or submi
 
 it('reviews a recovered draft instead of opening another camera from Today', async () => {
   mockLoadDraft.mockResolvedValue(preparedPhoto);
-  render(
+  await render(
     <PhotoContent
       userId={photoUser}
       assignmentId={photoAssignment}
@@ -296,15 +306,17 @@ it('reviews a recovered draft instead of opening another camera from Today', asy
 
 it('keeps submission disabled after a failed preview until the retried image loads', async () => {
   mockLoadDraft.mockResolvedValue(preparedPhoto);
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
   const original = await screen.findByLabelText('Your challenge photo');
-  fireEvent(original, 'error');
-  fireEvent.press(screen.getByRole('button', { name: 'Reload photo' }));
+  await fireEvent(original, 'error');
+  await fireEvent.press(screen.getByRole('button', { name: 'Reload photo' }));
   await waitFor(() =>
     expect(screen.queryByText('We couldn’t display this photo. Try reloading it.')).toBeNull(),
   );
   expect(screen.getByRole('button', { name: 'Add photo' })).toBeDisabled();
-  fireEvent(screen.getByLabelText('Your challenge photo'), 'load');
+  await fireEvent(screen.getByLabelText('Your challenge photo'), 'load');
   expect(screen.getByRole('button', { name: 'Add photo' })).toBeEnabled();
   expect(mockFixture.gateway.finalize).not.toHaveBeenCalled();
 });
@@ -313,19 +325,19 @@ it('exposes uncertain visibility recovery inside photo options without replaying
     makeSubmission({ status: 'completed', submitted_at: '2026-09-12T13:00:00Z' }),
   );
   mockFixture.gateway.visibility.mockRejectedValueOnce(new Error('network interrupted'));
-  render(
+  await render(
     <OwnerPost
       identity={{ userId: photoUser, token: 'test-token', targetLanguageId: 'fr' }}
       id={makeSubmission().id}
       assignmentId={photoAssignment}
     />,
   );
-  fireEvent.press(await screen.findByRole('button', { name: 'Photo options' }));
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Photo options' }));
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
   const recovery = await screen.findByRole('button', { name: 'Refresh privacy setting' });
   expect(recovery).toBeEnabled();
   const reads = mockFixture.gateway.load.mock.calls.length;
-  await act(async () => fireEvent.press(recovery));
+  await act(async () => await fireEvent.press(recovery));
   expect(mockFixture.gateway.load).toHaveBeenCalledTimes(reads + 1);
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: 'Refresh privacy setting' })).toBeNull(),
@@ -336,7 +348,7 @@ it('exposes uncertain visibility recovery inside photo options without replaying
 
 it('offers the library alongside the camera and submits only its normalized preview through the existing public flow', async () => {
   mockPrepare.mockResolvedValue({ ...preparedPhoto, source: 'library' });
-  render(
+  await render(
     <PhotoContent
       userId={photoUser}
       assignmentId={photoAssignment}
@@ -344,7 +356,7 @@ it('offers the library alongside the camera and submits only its normalized prev
       startCamera
     />,
   );
-  fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
   const preview = await screen.findByLabelText('Your challenge photo');
   expect(mockPrepare).toHaveBeenCalledWith(
     { uri: 'file:///library.heic', width: 4032, height: 3024 },
@@ -356,9 +368,9 @@ it('offers the library alongside the camera and submits only its normalized prev
   expect(mockFixture.gateway.reserve).not.toHaveBeenCalled();
   expect(screen.getByRole('switch').props.value).toBe(false);
   expect(screen.getByRole('button', { name: 'Add photo' })).toBeDisabled();
-  fireEvent(preview, 'load');
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
-  fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  await fireEvent(preview, 'load');
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
   await waitFor(() =>
     expect(router.replace).toHaveBeenCalledWith({
       pathname: '/post',
@@ -374,11 +386,13 @@ it('offers the library alongside the camera and submits only its normalized prev
 it('cancelling reselection keeps the reviewed draft and visibility unchanged', async () => {
   mockLoadDraft.mockResolvedValue({ ...preparedPhoto, source: 'library' });
   mockPickLibrary.mockResolvedValue(null);
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
   await screen.findByLabelText('Your challenge photo');
-  fireEvent(screen.getByRole('switch'), 'valueChange', true);
-  fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Choose from library' }));
+  await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+  await fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose from library' }));
   await waitFor(() => expect(screen.queryByLabelText('Preparing library photo')).toBeNull());
   expect(screen.getByLabelText('Your challenge photo').props.source.uri).toBe(preparedPhoto.uri);
   expect(screen.getByRole('switch').props.value).toBe(true);
@@ -388,7 +402,9 @@ it('cancelling reselection keeps the reviewed draft and visibility unchanged', a
 
 it('hides new library actions on an older word while preserving existing photo recovery', async () => {
   mockFixture.gateway.canChooseLibraryPhoto.mockResolvedValue(false);
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
   await screen.findByRole('button', { name: 'Take photo' });
   await waitFor(() => expect(mockFixture.gateway.canChooseLibraryPhoto).toHaveBeenCalled());
   expect(screen.queryByRole('button', { name: 'Choose from library' })).toBeNull();
@@ -397,10 +413,12 @@ it('hides new library actions on an older word while preserving existing photo r
 
 it('offers an explicit library eligibility retry while keeping camera capture available', async () => {
   mockFixture.gateway.canChooseLibraryPhoto.mockRejectedValueOnce(new Error('offline'));
-  render(<PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,
+  );
   const retry = await screen.findByRole('button', { name: 'Try photo library again' });
   expect(screen.getByRole('button', { name: 'Take photo' })).toBeEnabled();
-  fireEvent.press(retry);
+  await fireEvent.press(retry);
   expect(await screen.findByRole('button', { name: 'Choose from library' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Try photo library again' })).toBeNull();
 });
@@ -417,16 +435,16 @@ it.each([
     mockParams = { assignmentId: photoAssignment, captureKind: 'historical', capture: '1' };
     if (source === 'library')
       mockPrepare.mockResolvedValue({ ...preparedPhoto, source: 'library' });
-    render(<PhotoScreen />);
-    if (source === 'camera') fireEvent.press(await screen.findByText('Mock camera shutter'));
-    else fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
+    await render(<PhotoScreen />);
+    if (source === 'camera') await fireEvent.press(await screen.findByText('Mock camera shutter'));
+    else await fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
     const preview = await screen.findByLabelText('Your challenge photo');
     expect(screen.getByText('Past Word')).toBeVisible();
     expect(screen.getByRole('switch').props.value).toBe(false);
     expect(mockFixture.gateway.reserve).not.toHaveBeenCalled();
-    fireEvent(preview, 'load');
-    if (visibility === 'public') fireEvent(screen.getByRole('switch'), 'valueChange', true);
-    fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+    await fireEvent(preview, 'load');
+    if (visibility === 'public') await fireEvent(screen.getByRole('switch'), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith({
         pathname: '/post',
@@ -454,7 +472,7 @@ it.each([
 it('does not grant capture because a historical route says so when server eligibility is false', async () => {
   mockFixture = photoFixture(null, { captureKind: 'historical', canCapture: false });
   mockParams = { assignmentId: photoAssignment, captureKind: 'historical', capture: '1' };
-  render(<PhotoScreen />);
+  await render(<PhotoScreen />);
   expect(await screen.findByRole('button', { name: 'Take photo' })).toBeDisabled();
   expect(screen.queryByText('Mock camera shutter')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Choose from library' })).toBeNull();
@@ -464,9 +482,9 @@ it('does not grant capture because a historical route says so when server eligib
 
 it.each(['future', ['historical', 'daily']])(
   'rejects malformed capture route intent %s before loading any photo',
-  (captureKind) => {
+  async (captureKind) => {
     mockParams = { assignmentId: photoAssignment, captureKind };
-    render(<PhotoScreen />);
+    await render(<PhotoScreen />);
     expect(screen.getByText('This photo is unavailable.')).toBeVisible();
     expect(mockGateway).not.toHaveBeenCalled();
   },
@@ -481,13 +499,13 @@ it('drops a pending historical picker when the same assignment changes route int
   );
   mockFixture = photoFixture(null, { captureKind: 'historical' });
   mockParams = { assignmentId: photoAssignment, captureKind: 'historical', capture: '1' };
-  const view = render(<PhotoScreen />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
+  const view = await render(<PhotoScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Choose from library' }));
   await waitFor(() => expect(mockPickLibrary).toHaveBeenCalledTimes(1));
   const historical = mockFixture;
   mockFixture = photoFixture();
   mockParams = { assignmentId: photoAssignment, captureKind: 'daily' };
-  view.rerender(<PhotoScreen />);
+  await view.rerender(<PhotoScreen />);
   await screen.findByRole('button', { name: 'Take photo' });
   await act(async () => finish({ uri: 'file:///old-scope.heic', width: 3000, height: 2000 }));
   expect(mockPrepare).not.toHaveBeenCalled();
@@ -505,13 +523,13 @@ it('drops a historical camera result after switching accounts while preprocessin
   );
   mockFixture = photoFixture(null, { captureKind: 'historical' });
   mockParams = { assignmentId: photoAssignment, captureKind: 'historical', capture: '1' };
-  const view = render(<PhotoScreen />);
-  fireEvent.press(await screen.findByText('Mock camera shutter'));
+  const view = await render(<PhotoScreen />);
+  await fireEvent.press(await screen.findByText('Mock camera shutter'));
   await waitFor(() => expect(mockPrepare).toHaveBeenCalledTimes(1));
   const previous = mockFixture;
   mockSession = makeSession('45000000-0000-4000-8000-000000000009');
   mockFixture = photoFixture(null, { captureKind: 'historical' });
-  view.rerender(<PhotoScreen />);
+  await view.rerender(<PhotoScreen />);
   await act(async () => finish(preparedPhoto));
   expect(screen.queryByLabelText('Your challenge photo')).toBeNull();
   expect(mockRemoveDraft).toHaveBeenCalledWith(photoUser, photoAssignment, preparedPhoto.uri);

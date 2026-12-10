@@ -1,6 +1,6 @@
 import type * as ReactTypes from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AppState, FlatList } from 'react-native';
+import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { ConnectionsContent, ConnectionsScreen } from '@/features/social/connections-screen';
 import { parseConnections, type Connection } from '@/services/connections';
@@ -104,11 +104,11 @@ beforeEach(() => {
 });
 
 it('shows followers with one avatar batch and opens the opaque public profile target', async () => {
-  render(content());
+  await render(content());
   await screen.findByText('@learner3');
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(1));
   expect(mockAvatars).toHaveBeenCalledWith([id(103), id(104)], expect.any(AbortSignal));
-  fireEvent.press(screen.getByLabelText('View @learner3'));
+  await fireEvent.press(screen.getByLabelText('View @learner3'));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/public-profile',
     params: { profileId: id(3) },
@@ -117,16 +117,16 @@ it('shows followers with one avatar batch and opens the opaque public profile ta
   expect(feedback.confirm).not.toHaveBeenCalled();
 });
 it('keeps loaded pages and pixels on return regardless of elapsed time; refresh is explicit', async () => {
-  const view = render(content());
+  const view = await render(content());
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(1));
   await screen.findByLabelText("learner3's profile photo");
-  view.unmount();
+  await view.unmount();
   const now = jest.spyOn(performance, 'now').mockReturnValue(36000000);
-  const revisit = render(content());
+  const revisit = await render(content());
   await screen.findByText('@learner3');
   expect(mockLoad).toHaveBeenCalledTimes(1);
   expect(mockAvatars).toHaveBeenCalledTimes(1);
-  fireEvent(revisit.UNSAFE_getByType(FlatList), 'refresh');
+  await fireEvent(revisit.getByTestId('connections-list'), 'refresh');
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(2));
   now.mockRestore();
 });
@@ -134,8 +134,8 @@ it('advances using exact server timestamp/ID, deduplicates pages, and retains th
   mockLoad
     .mockResolvedValueOnce({ profile, items: [row(3)], hasMore: true })
     .mockResolvedValueOnce({ profile, items: [row(3), row(4)], hasMore: false });
-  const view = render(content('following'));
-  fireEvent.press(await screen.findByText('More learners'));
+  const view = await render(content('following'));
+  await fireEvent.press(await screen.findByText('More learners'));
   await screen.findByText('@learner4');
   expect(screen.getAllByText('@learner3')).toHaveLength(1);
   expect(mockLoad).toHaveBeenCalledTimes(2);
@@ -143,29 +143,29 @@ it('advances using exact server timestamp/ID, deduplicates pages, and retains th
     { time: row(3).followedAt, id: id(3) },
     expect.any(AbortSignal),
   );
-  view.unmount();
-  render(content('following'));
+  await view.unmount();
+  await render(content('following'));
   expect(await screen.findByText('@learner4')).toBeVisible();
   expect(mockLoad).toHaveBeenCalledTimes(2);
 });
 it('renders empty states and never offers a self-follow action', async () => {
   mockLoad.mockResolvedValueOnce({ profile, items: [], hasMore: false });
-  const view = render(content());
+  const view = await render(content());
   await screen.findByText('No followers yet');
   expect(mockAvatars).not.toHaveBeenCalled();
-  view.unmount();
+  await view.unmount();
   mockLoad.mockResolvedValueOnce({
     profile,
     items: [{ ...row(2), isSelf: true, avatarId: null }],
     hasMore: false,
   });
-  render(content('following'));
+  await render(content('following'));
   await screen.findByText('You');
   expect(screen.queryByLabelText('Follow @learner2')).toBeNull();
 });
 it('installs confirmed follow state immediately without rereading the list', async () => {
-  render(content());
-  fireEvent.press(await screen.findByLabelText('Follow @learner3'));
+  await render(content());
+  await fireEvent.press(await screen.findByLabelText('Follow @learner3'));
   await screen.findByLabelText('Unfollow @learner3');
   expect(mockFollow).toHaveBeenCalledWith(id(3), true, expect.any(AbortSignal));
   expect(mockLoad).toHaveBeenCalledTimes(1);
@@ -202,11 +202,11 @@ it('patches own counts and removes an unfollowed row from cached following while
 });
 it('requires authoritative refresh before retrying an uncertain follow', async () => {
   mockFollow.mockRejectedValueOnce(new Error('Lost acknowledgement'));
-  render(content());
-  fireEvent.press(await screen.findByLabelText('Follow @learner3'));
+  await render(content());
+  await fireEvent.press(await screen.findByLabelText('Follow @learner3'));
   await screen.findByText(/couldn’t confirm the change/);
   expect(screen.queryByLabelText('Follow @learner3')).toBeNull();
-  fireEvent.press(screen.getByText('Refresh list'));
+  await fireEvent.press(screen.getByText('Refresh list'));
   await waitFor(() => expect(screen.getByLabelText('Follow @learner3')).not.toBeDisabled());
   expect(mockLoad).toHaveBeenCalledTimes(2);
   expect(mockFollow).toHaveBeenCalledTimes(1);
@@ -214,8 +214,8 @@ it('requires authoritative refresh before retrying an uncertain follow', async (
 });
 it('clears rows after a block/restriction denial and does not silently retry', async () => {
   mockFollow.mockRejectedValueOnce(new SafetyUnavailable('List unavailable.'));
-  render(content());
-  fireEvent.press(await screen.findByLabelText('Follow @learner3'));
+  await render(content());
+  await fireEvent.press(await screen.findByLabelText('Follow @learner3'));
   await screen.findByText('List unavailable.');
   expect(screen.queryByText('@learner3')).toBeNull();
   expect(mockLoad).toHaveBeenCalledTimes(1);
@@ -229,11 +229,11 @@ it('does not install stale rows or send avatar requests after switching accounts
       }),
     )
     .mockResolvedValue({ profile, items: [], hasMore: false });
-  const view = render(<ConnectionsScreen />);
+  const view = await render(<ConnectionsScreen />);
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockLoad.mock.calls[0][1];
   mockSession = makeSession('other-account');
-  view.rerender(<ConnectionsScreen />);
+  await view.rerender(<ConnectionsScreen />);
   await act(async () => finish({ profile, items: [row(3)], hasMore: false }));
   expect(signal.aborted).toBe(true);
   expect(screen.queryByText('@learner3')).toBeNull();
@@ -241,21 +241,21 @@ it('does not install stale rows or send avatar requests after switching accounts
 });
 it('supports direct-entry back fallback and rejects injected route parameters', async () => {
   jest.mocked(router.canGoBack).mockReturnValueOnce(false);
-  const view = render(<ConnectionsScreen />);
-  fireEvent.press(screen.getByLabelText('Back'));
+  const view = await render(<ConnectionsScreen />);
+  await fireEvent.press(screen.getByLabelText('Back'));
   expect(router.replace).toHaveBeenCalledWith('/profile');
   await screen.findByText('@learner3');
-  view.unmount();
+  await view.unmount();
   mockParams = { profileId: 'https://evil.example', kind: 'following' };
-  render(<ConnectionsScreen />);
+  await render(<ConnectionsScreen />);
   expect(screen.getByText('This list is unavailable.')).toBeVisible();
   expect(mockLoad).toHaveBeenCalledTimes(1);
 });
 it('invalidates connection metadata on block while preserving unrelated private resources', async () => {
-  render(content());
+  await render(content());
   await screen.findByText('@learner3');
   mockLoad.mockRejectedValue(new SafetyUnavailable());
-  act(() => socialChanged('block'));
+  await act(() => socialChanged('block'));
   await waitFor(() => expect(screen.queryByText('@learner3')).toBeNull());
 });
 it('rejects cross-account/profile envelopes, duplicate and oversized pages and self-follow state', () => {
@@ -296,11 +296,11 @@ it('rejects cross-account/profile envelopes, duplicate and oversized pages and s
 
 it('uses initials after a failed avatar batch and retries that batch only on explicit refresh', async () => {
   mockAvatars.mockRejectedValueOnce(new Error('Transport unavailable'));
-  const view = render(content());
+  const view = await render(content());
   await screen.findByText('@learner3');
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(1));
   expect(screen.getByLabelText("learner3's profile photo")).not.toHaveProp('source');
-  fireEvent(view.UNSAFE_getByType(FlatList), 'refresh');
+  await fireEvent(view.getByTestId('connections-list'), 'refresh');
   await waitFor(() =>
     expect(screen.getByLabelText("learner3's profile photo")).toHaveProp('source', {
       uri: 'data:image/jpeg;base64,/9j/2Q==',
@@ -317,11 +317,11 @@ it('reconciles a follow committed before blur, without replay or late acknowledg
       finish = resolve;
     }),
   );
-  const view = render(content());
-  fireEvent.press(await screen.findByLabelText('Follow @learner3'));
+  const view = await render(content());
+  await fireEvent.press(await screen.findByLabelText('Follow @learner3'));
   await waitFor(() => expect(mockFollow).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockFollow.mock.calls[0][2];
-  view.unmount();
+  await view.unmount();
   expect(signal.aborted).toBe(true);
   expect(mockLoad).toHaveBeenCalledTimes(1);
   mockLoad.mockResolvedValue({
@@ -329,7 +329,7 @@ it('reconciles a follow committed before blur, without replay or late acknowledg
     items: [{ ...row(3), isFollowing: true }],
     hasMore: false,
   });
-  render(content());
+  await render(content());
   await screen.findByLabelText('Unfollow @learner3');
   expect(mockLoad).toHaveBeenCalledTimes(2);
   await act(async () =>
@@ -350,12 +350,12 @@ it('late acknowledgement from an old account never clears the new account list',
       finish = resolve;
     }),
   );
-  const view = render(<ConnectionsScreen />);
-  fireEvent.press(await screen.findByLabelText('Follow @learner3'));
+  const view = await render(<ConnectionsScreen />);
+  await fireEvent.press(await screen.findByLabelText('Follow @learner3'));
   await waitFor(() => expect(mockFollow).toHaveBeenCalledTimes(1));
   mockSession = makeSession('other-account');
   mockLoad.mockResolvedValue({ profile, items: [row(9)], hasMore: false });
-  view.rerender(<ConnectionsScreen />);
+  await view.rerender(<ConnectionsScreen />);
   await screen.findByText('@learner9');
   await act(async () =>
     finish({

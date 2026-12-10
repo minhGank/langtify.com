@@ -319,7 +319,7 @@ export function VocabularyContent({
                   <Button label="Go to Today" onPress={() => router.navigate('/')} />
                 )}
             </View>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           <View style={styles.footer}>

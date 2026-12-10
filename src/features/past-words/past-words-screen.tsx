@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useCanGoBack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@/components/ui/app-text';
@@ -38,6 +38,7 @@ export function PastWordsScreen() {
 }
 
 function PastWordsContent({ identity }: { identity: PastWordsIdentity }) {
+  const canGoBack = useCanGoBack();
   const { colors } = useAppTheme();
   const [input, setInput] = useState(''),
     [search, setSearch] = useState(''),
@@ -55,7 +56,7 @@ function PastWordsContent({ identity }: { identity: PastWordsIdentity }) {
     >
       <Stack.Screen
         options={{
-          headerLeft: router.canGoBack()
+          headerLeft: canGoBack
             ? undefined
             : () => (
                 <IconButton

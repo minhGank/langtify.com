@@ -48,6 +48,7 @@ jest.mock('@/features/auth/auth-provider', () => ({
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => '79000000-0000-4000-8000-000000000099' }));
 jest.mock('expo-router', () => ({
+  useCanGoBack: () => true,
   Stack: { Screen: () => null },
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useFocusEffect: (callback: () => () => void) => {
@@ -108,18 +109,18 @@ afterEach(() => jest.useRealTimers());
 
 it('uses authoritative follow state and shares a fresh public profile cache on revisit', async () => {
   const target = { profileId: id };
-  const first = render(
+  const first = await render(
     <PublicProfilePanel identity={identity} target={target} close={jest.fn()} />,
   );
-  fireEvent.press(await screen.findByText('Follow'));
+  await fireEvent.press(await screen.findByText('Follow'));
   await waitFor(() =>
     expect(mockGateway.follow).toHaveBeenCalledWith(id, true, expect.any(AbortSignal)),
   );
   await screen.findByText('Unfollow');
   expect(feedback.confirm).toHaveBeenCalledTimes(1);
   expect(mockGateway.profile).toHaveBeenCalledTimes(1);
-  first.unmount();
-  render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
+  await first.unmount();
+  await render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
   await screen.findByText('@learner');
   expect(mockGateway.profile).toHaveBeenCalledTimes(1);
   expect(feedback.confirm).toHaveBeenCalledTimes(1);
@@ -131,9 +132,11 @@ it('confirms follow and unfollow only after their accepted responses and seriali
       finish = resolve;
     }),
   );
-  render(<PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />);
-  fireEvent.press(await screen.findByText('Follow'));
-  fireEvent.press(screen.getByText('Follow'));
+  await render(
+    <PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />,
+  );
+  await fireEvent.press(await screen.findByText('Follow'));
+  await fireEvent.press(screen.getByText('Follow'));
   expect(mockGateway.follow).toHaveBeenCalledTimes(1);
   expect(feedback.confirm).not.toHaveBeenCalled();
   await act(async () =>
@@ -149,22 +152,22 @@ it('confirms follow and unfollow only after their accepted responses and seriali
     viewerProfile: { ...profile, id: '79000000-0000-4000-8000-000000000002', isSelf: true },
     followedAt: null,
   });
-  fireEvent.press(screen.getByText('Unfollow'));
+  await fireEvent.press(screen.getByText('Unfollow'));
   await screen.findByText('Follow');
   expect(mockGateway.follow).toHaveBeenLastCalledWith(id, false, expect.any(AbortSignal));
   expect(feedback.confirm).toHaveBeenCalledTimes(2);
 });
 it('does not offer self-follow and confirms a block', async () => {
   mockGateway.profile.mockResolvedValueOnce({ ...profile, isSelf: true });
-  const view = render(<PublicProfilePanel identity={identity} close={jest.fn()} />);
+  const view = await render(<PublicProfilePanel identity={identity} close={jest.fn()} />);
   await screen.findByText('@learner');
   expect(screen.queryByText('Follow')).toBeNull();
-  view.unmount();
+  await view.unmount();
   const close = jest.fn();
-  render(<PublicProfilePanel identity={identity} target={{ profileId: id }} close={close} />);
-  fireEvent.press(await screen.findByText('Block account'));
+  await render(<PublicProfilePanel identity={identity} target={{ profileId: id }} close={close} />);
+  await fireEvent.press(await screen.findByText('Block account'));
   expect(mockGateway.block).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Confirm block'));
+  await fireEvent.press(screen.getByText('Confirm block'));
   await waitFor(() => expect(mockGateway.block).toHaveBeenCalledWith(id, expect.any(AbortSignal)));
   expect(close).toHaveBeenCalled();
 });
@@ -176,8 +179,10 @@ it.each(['profile', 'viewerProfile'])(
       viewerProfile: missing === 'viewerProfile' ? null : { ...profile, isSelf: true },
       followedAt: '2026-09-22T12:00:00Z',
     });
-    render(<PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />);
-    fireEvent.press(await screen.findByText('Follow'));
+    await render(
+      <PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />,
+    );
+    await fireEvent.press(await screen.findByText('Follow'));
     await act(async () => {});
     expect(mockGateway.follow).toHaveBeenCalledTimes(1);
     expect(feedback.confirm).not.toHaveBeenCalled();
@@ -190,16 +195,18 @@ it('does not reopen a cached public profile after the server rejects its eligibi
   );
   related.set('previously visible username');
   const target = { profileId: id };
-  const view = render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
+  const view = await render(
+    <PublicProfilePanel identity={identity} target={target} close={jest.fn()} />,
+  );
   await screen.findByText('@learner');
   mockGateway.follow.mockRejectedValueOnce(new SafetyUnavailable('Profile unavailable.'));
   mockGateway.profile.mockRejectedValue(new SafetyUnavailable('Profile unavailable.'));
-  fireEvent.press(screen.getByText('Follow'));
+  await fireEvent.press(screen.getByText('Follow'));
   await screen.findByText('Profile unavailable.');
   expect(feedback.confirm).not.toHaveBeenCalled();
   expect(related.getSnapshot().data).toBeNull();
-  view.unmount();
-  render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
+  await view.unmount();
+  await render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
   await act(async () => {});
   expect(screen.queryByText('@learner')).toBeNull();
 });
@@ -210,7 +217,7 @@ it('clears public caches and leaves the post after comment eligibility is denied
   );
   related.set('previously visible post');
   const unavailable = jest.fn();
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -221,8 +228,8 @@ it('clears public caches and leaves the post after comment eligibility is denied
   await screen.findByText('A clear example!');
   mockGateway.createComment.mockRejectedValueOnce(new SafetyUnavailable('Post unavailable.'));
   mockGateway.comments.mockRejectedValue(new SafetyUnavailable('Post unavailable.'));
-  fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Comment');
-  fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
+  await fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Comment');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
   await screen.findByText('Post unavailable.');
   expect(unavailable).toHaveBeenCalledTimes(1);
   expect(related.getSnapshot().data).toBeNull();
@@ -235,14 +242,14 @@ it('clears alternate profile lookups after a denied read without automatically r
   );
   alternate.set(profile);
   mockGateway.profile.mockRejectedValue(new SafetyUnavailable('Profile unavailable.'));
-  const view = render(
+  const view = await render(
     <PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />,
   );
   await screen.findByText('We couldn’t load this profile. Try again.');
   expect(alternate.getSnapshot().data).toBeNull();
   expect(mockGateway.profile).toHaveBeenCalledTimes(1);
-  view.unmount();
-  render(
+  await view.unmount();
+  await render(
     <PublicProfilePanel identity={identity} target={{ submissionId: id }} close={jest.fn()} />,
   );
   await screen.findByText('We couldn’t load this profile. Try again.');
@@ -251,7 +258,7 @@ it('clears alternate profile lookups after a denied read without automatically r
 });
 it('retries uncertain comment creation using the same durable request ID and prevents duplicate taps', async () => {
   mockGateway.createComment.mockRejectedValueOnce(new Error('lost response'));
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -260,9 +267,9 @@ it('retries uncertain comment creation using the same durable request ID and pre
     />,
   );
   await screen.findByText('A clear example!');
-  fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Thoughtful comment');
-  fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
-  fireEvent.press(await screen.findByRole('button', { name: 'Retry comment' }));
+  await fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Thoughtful comment');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry comment' }));
   await waitFor(() => expect(mockGateway.createComment).toHaveBeenCalledTimes(2));
   expect(mockGateway.createComment.mock.calls[0].slice(0, 3)).toEqual(
     mockGateway.createComment.mock.calls[1].slice(0, 3),
@@ -272,7 +279,7 @@ it('retries uncertain comment creation using the same durable request ID and pre
   expect(feedback.confirm).toHaveBeenCalledTimes(1);
 });
 it('deletes only through confirmed owner actions and reloads comments', async () => {
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -280,10 +287,10 @@ it('deletes only through confirmed owner actions and reloads comments', async ()
       unavailable={jest.fn()}
     />,
   );
-  fireEvent.press(await screen.findByLabelText('Options for comment by @learner'));
-  fireEvent.press(screen.getByText('Delete comment'));
+  await fireEvent.press(await screen.findByLabelText('Options for comment by @learner'));
+  await fireEvent.press(screen.getByText('Delete comment'));
   expect(mockGateway.deleteComment).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Confirm delete comment'));
+  await fireEvent.press(screen.getByText('Confirm delete comment'));
   await waitFor(() =>
     expect(mockGateway.deleteComment).toHaveBeenCalledWith(id, expect.any(AbortSignal)),
   );
@@ -291,7 +298,7 @@ it('deletes only through confirmed owner actions and reloads comments', async ()
 });
 it('offers private reporting and blocking for someone else’s comment', async () => {
   mockGateway.comments.mockResolvedValue({ items: [{ ...comment, isOwn: false }], hasMore: false });
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -299,10 +306,10 @@ it('offers private reporting and blocking for someone else’s comment', async (
       unavailable={jest.fn()}
     />,
   );
-  fireEvent.press(await screen.findByLabelText('Options for comment by @learner'));
+  await fireEvent.press(await screen.findByLabelText('Options for comment by @learner'));
   expect(screen.queryByText('Delete comment')).toBeNull();
-  fireEvent.press(screen.getByText('Report comment'));
-  fireEvent.press(screen.getByText('Submit report'));
+  await fireEvent.press(screen.getByText('Report comment'));
+  await fireEvent.press(screen.getByText('Submit report'));
   await screen.findByText('Thanks for letting us know.');
   expect(mockGateway.reportComment).toHaveBeenCalledWith(
     id,
@@ -312,12 +319,12 @@ it('offers private reporting and blocking for someone else’s comment', async (
   );
 });
 it('validates and saves username without sending unrelated learning preferences', async () => {
-  render(<EditProfileScreen />);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'x');
-  fireEvent.press(screen.getByText('Save username'));
+  await render(<EditProfileScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'x');
+  await fireEvent.press(screen.getByText('Save username'));
   expect(mockGateway.updateUsername).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText('Username'), 'New_Name');
-  fireEvent.press(screen.getByText('Save username'));
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'New_Name');
+  await fireEvent.press(screen.getByText('Save username'));
   await waitFor(() =>
     expect(mockGateway.updateUsername).toHaveBeenCalledWith('new_name', expect.any(AbortSignal)),
   );
@@ -326,9 +333,9 @@ it('validates and saves username without sending unrelated learning preferences'
 });
 it('keeps a rejected username editable and shows the safe error', async () => {
   mockGateway.updateUsername.mockRejectedValue(new Error('That username is already taken.'));
-  render(<EditProfileScreen />);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'someone');
-  fireEvent.press(screen.getByText('Save username'));
+  await render(<EditProfileScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'someone');
+  await fireEvent.press(screen.getByText('Save username'));
   await screen.findByText('That username is taken. Try another.');
   expect(mockReload).not.toHaveBeenCalled();
   expect(feedback.success).not.toHaveBeenCalled();
@@ -340,13 +347,13 @@ it('discards a username response after an account switch', async () => {
       finish = resolve;
     }),
   );
-  const view = render(<EditProfileScreen />);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'newname');
-  fireEvent.press(screen.getByText('Save username'));
+  const view = await render(<EditProfileScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'newname');
+  await fireEvent.press(screen.getByText('Save username'));
   await waitFor(() => expect(mockGateway.updateUsername).toHaveBeenCalled());
   const signal: AbortSignal = mockGateway.updateUsername.mock.calls[0][1];
   mockSession = makeSession('another-account');
-  view.rerender(<EditProfileScreen />);
+  await view.rerender(<EditProfileScreen />);
   await act(async () => finish());
   expect(signal.aborted).toBe(true);
   expect(mockReload).not.toHaveBeenCalled();
@@ -354,17 +361,19 @@ it('discards a username response after an account switch', async () => {
 });
 it('debounces bounded prefix search and rejects broad wildcard input', async () => {
   jest.useFakeTimers();
-  render(<PeopleScreen />);
-  fireEvent.changeText(screen.getByLabelText('Search usernames'), '%');
+  await render(<PeopleScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Search usernames'), '%');
   await act(async () => jest.advanceTimersByTime(350));
   expect(mockGateway.search).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText('Search usernames'), 'Lea');
+  await fireEvent.changeText(screen.getByLabelText('Search usernames'), 'Lea');
   await act(async () => jest.advanceTimersByTime(350));
   expect(mockGateway.search).toHaveBeenCalledWith('lea', null, expect.any(AbortSignal));
   expect(screen.getByText('@learner')).toBeVisible();
 });
 it('shares vocabulary context without bearer URLs or unsupported post links', async () => {
-  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction });
+  const share = jest
+    .spyOn(Share, 'share')
+    .mockResolvedValue({ activityType: undefined, action: Share.dismissedAction });
   await sharePost({ targetTerm: 'le chien', referenceTerm: 'dog', username: 'learner' });
   expect(share).toHaveBeenCalledWith({
     title: 'le chien · Langtify',
@@ -402,14 +411,14 @@ it('reconciles a public-profile follow whose acknowledgement was interrupted by 
     }),
   );
   const target = { profileId: id };
-  const first = render(
+  const first = await render(
     <PublicProfilePanel identity={identity} target={target} close={jest.fn()} />,
   );
-  fireEvent.press(await screen.findByText('Follow'));
+  await fireEvent.press(await screen.findByText('Follow'));
   await waitFor(() => expect(mockGateway.follow).toHaveBeenCalledTimes(1));
-  first.unmount();
+  await first.unmount();
   mockGateway.profile.mockResolvedValue({ ...profile, isFollowing: true, followerCount: 3 });
-  render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
+  await render(<PublicProfilePanel identity={identity} target={target} close={jest.fn()} />);
   await screen.findByText('Unfollow');
   expect(mockGateway.profile).toHaveBeenCalledTimes(2);
   await act(async () =>
@@ -425,7 +434,7 @@ it('reconciles a public-profile follow whose acknowledgement was interrupted by 
 });
 
 it('keeps comments visible while a successful new comment reconciles without a reload control', async () => {
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -441,8 +450,8 @@ it('keeps comments visible while a successful new comment reconciles without a r
       finish = resolve;
     }),
   );
-  fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Another clear example');
-  fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
+  await fireEvent.changeText(screen.getByLabelText('Add a comment'), 'Another clear example');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
   await waitFor(() => expect(mockGateway.comments).toHaveBeenCalledTimes(2));
   expect(screen.getByText('A clear example!')).toBeVisible();
   await act(async () =>
@@ -465,7 +474,7 @@ it('does not acknowledge a comment response after its screen is no longer active
       finish = resolve;
     }),
   );
-  const view = render(
+  const view = await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -474,10 +483,10 @@ it('does not acknowledge a comment response after its screen is no longer active
     />,
   );
   await screen.findByText('A clear example!');
-  fireEvent.changeText(screen.getByLabelText('Add a comment'), 'A comment');
-  fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
+  await fireEvent.changeText(screen.getByLabelText('Add a comment'), 'A comment');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
   await waitFor(() => expect(mockGateway.createComment).toHaveBeenCalledTimes(1));
-  view.unmount();
+  await view.unmount();
   await act(async () => finish());
   expect(feedback.confirm).not.toHaveBeenCalled();
 });
@@ -491,7 +500,7 @@ it('removes a confirmed deletion locally while retaining the rest of the loaded 
     isOwn: false,
   };
   mockGateway.comments.mockResolvedValueOnce({ items: [comment, surviving], hasMore: false });
-  render(
+  await render(
     <Comments
       identity={identity}
       submissionId={id}
@@ -506,9 +515,9 @@ it('removes a confirmed deletion locally while retaining the rest of the loaded 
       finish = resolve;
     }),
   );
-  fireEvent.press(screen.getByLabelText('Options for comment by @learner'));
-  fireEvent.press(screen.getByText('Delete comment'));
-  fireEvent.press(screen.getByText('Confirm delete comment'));
+  await fireEvent.press(screen.getByLabelText('Options for comment by @learner'));
+  await fireEvent.press(screen.getByText('Delete comment'));
+  await fireEvent.press(screen.getByText('Confirm delete comment'));
   await waitFor(() => expect(mockGateway.comments).toHaveBeenCalledTimes(2));
   expect(screen.queryByText('A clear example!')).toBeNull();
   expect(screen.getByText('Keep this comment')).toBeVisible();
@@ -522,7 +531,9 @@ it.each([1, 7, 10])(
   'shows authoritative Level %s alongside public counts without private progression',
   async (level) => {
     mockGateway.profile.mockResolvedValue({ ...profile, level });
-    render(<PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />);
+    await render(
+      <PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />,
+    );
     await screen.findByLabelText(`Level ${level}`);
     expect(screen.getByLabelText('2 followers')).toBeVisible();
     expect(screen.getByLabelText('1 following')).toBeVisible();

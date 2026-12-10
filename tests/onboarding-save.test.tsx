@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { Appearance, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView } from 'react-native';
+import { Appearance, BackHandler, Keyboard } from 'react-native';
 
 import { OnboardingScreen } from '@/features/onboarding/onboarding-screen';
 import { completeOnboarding } from '@/services/account';
@@ -18,9 +18,9 @@ jest.mock('@/lib/haptics', () => ({
   feedback: { selection: jest.fn(), confirm: jest.fn(), success: jest.fn(), warning: jest.fn() },
 }));
 const save = jest.mocked(completeOnboarding);
-function continueSetup(count = 1) {
+async function continueSetup(count = 1) {
   for (let step = 0; step < count; step++) {
-    fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
   }
 }
 
@@ -31,23 +31,23 @@ beforeEach(() => {
 });
 it('preserves the setup form and keeps routes locked after a failed transaction', async () => {
   save.mockRejectedValueOnce({ code: '23505' });
-  render(<OnboardingScreen />);
-  continueSetup(4);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await render(<OnboardingScreen />);
+  await continueSetup(4);
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(await screen.findByText('That username is taken. Try another.')).toBeVisible();
   expect(mockReload).not.toHaveBeenCalled();
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   save.mockResolvedValueOnce(undefined);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'another_learner');
-  continueSetup();
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'another_learner');
+  await continueSetup();
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
 });
-it('rejects invalid fields before attempting to save', () => {
-  render(<OnboardingScreen />);
-  continueSetup(3);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'bad name');
-  continueSetup();
+it('rejects invalid fields before attempting to save', async () => {
+  await render(<OnboardingScreen />);
+  await continueSetup(3);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'bad name');
+  await continueSetup();
   expect(
     screen.getByText('Use 3–30 letters, numbers or underscores, starting with a letter or number.'),
   ).toBeVisible();
@@ -61,11 +61,11 @@ it('pins an onboarding submission to the form session and ignores completion aft
       finish = resolve;
     }),
   );
-  const { unmount } = render(<OnboardingScreen />);
-  continueSetup(4);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  const { unmount } = await render(<OnboardingScreen />);
+  await continueSetup(4);
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(save).toHaveBeenCalledWith(expect.any(Object), mockSession.access_token);
-  unmount();
+  await unmount();
   await act(async () => finish());
   expect(mockReload).not.toHaveBeenCalled();
 });
@@ -77,34 +77,34 @@ it('discards the old account draft and late save when switching accounts without
       finish = resolve;
     }),
   );
-  const { rerender } = render(<OnboardingScreen />);
-  continueSetup(3);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'first_account_draft');
-  continueSetup();
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  const { rerender } = await render(<OnboardingScreen />);
+  await continueSetup(3);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'first_account_draft');
+  await continueSetup();
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   mockSession = makeSession('second-user');
   mockAccount = makeAccount('second-user');
-  rerender(<OnboardingScreen />);
+  await rerender(<OnboardingScreen />);
   expect(screen.getByRole('header', { name: 'Make it yours' })).toBeVisible();
   expect(screen.queryByLabelText('Username')).toBeNull();
-  continueSetup(3);
+  await continueSetup(3);
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   await act(async () => finish());
   expect(mockReload).not.toHaveBeenCalled();
 });
 
-it('retains the draft when the same account receives a refreshed session', () => {
-  const { rerender } = render(<OnboardingScreen />);
-  continueSetup(3);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'unsaved_draft');
+it('retains the draft when the same account receives a refreshed session', async () => {
+  const { rerender } = await render(<OnboardingScreen />);
+  await continueSetup(3);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'unsaved_draft');
   mockSession = { ...mockSession, access_token: 'refreshed-token' };
-  rerender(<OnboardingScreen />);
+  await rerender(<OnboardingScreen />);
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('unsaved_draft');
 });
 
-it('guides one decision at a time, validates levels and preserves choices on back', () => {
+it('guides one decision at a time, validates levels and preserves choices on back', async () => {
   mockAccount = { ...mockAccount, learning: null };
-  render(<OnboardingScreen />);
+  await render(<OnboardingScreen />);
   expect(screen.getByRole('progressbar', { name: 'Setup progress' })).toHaveAccessibilityValue({
     min: 1,
     max: 5,
@@ -114,30 +114,30 @@ it('guides one decision at a time, validates levels and preserves choices on bac
   expect(screen.queryByRole('button', { name: 'Previous setup step' })).toBeNull();
   expect(screen.getByLabelText('Translation language')).toBeVisible();
   expect(screen.queryByLabelText('Username')).toBeNull();
-  continueSetup();
+  await continueSetup();
   expect(screen.getByLabelText('Learning language')).toBeVisible();
-  fireEvent.press(screen.getByRole('radio', { name: 'English' }));
-  continueSetup();
+  await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
+  await continueSetup();
   expect(screen.getByText('Choose two different languages.')).toBeVisible();
-  fireEvent.press(screen.getByRole('radio', { name: 'French' }));
-  continueSetup(2);
+  await fireEvent.press(screen.getByRole('radio', { name: 'French' }));
+  await continueSetup(2);
   expect(screen.getByText('Choose your current level.')).toBeVisible();
-  fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
-  continueSetup();
-  fireEvent.changeText(screen.getByLabelText('Username'), 'new_learner');
-  fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
+  await continueSetup();
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'new_learner');
+  await fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
   expect(screen.getByRole('radio', { name: 'A1 — Beginner' })).toBeChecked();
-  continueSetup();
+  await continueSetup();
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('new_learner');
   expect(save).not.toHaveBeenCalled();
 });
 
-it('advances from username using keyboard Next and dismisses the keyboard', () => {
+it('advances from username using keyboard Next and dismisses the keyboard', async () => {
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
-  render(<OnboardingScreen />);
-  continueSetup(3);
+  await render(<OnboardingScreen />);
+  await continueSetup(3);
   dismiss.mockClear();
-  fireEvent(screen.getByLabelText('Username'), 'submitEditing');
+  await fireEvent(screen.getByLabelText('Username'), 'submitEditing');
   expect(screen.getByRole('header', { name: 'Your day, your rhythm' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
     text: 'America/Toronto',
@@ -160,17 +160,17 @@ it('uses hardware back for previous steps, and never skips a pending save', asyn
       finish = resolve;
     }),
   );
-  const app = render(<OnboardingScreen />);
+  const app = await render(<OnboardingScreen />);
   expect(onBack?.(backEvent)).toBe(false);
-  continueSetup();
-  act(() => {
+  await continueSetup();
+  await act(() => {
     expect(onBack?.(backEvent)).toBe(true);
   });
   expect(screen.getByRole('header', { name: 'Make it yours' })).toBeVisible();
-  continueSetup(4);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
-  act(() => {
+  await continueSetup(4);
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await act(() => {
     expect(onBack?.(backEvent)).toBe(true);
   });
   expect(screen.getByRole('button', { name: 'Previous setup step' })).toBeDisabled();
@@ -178,22 +178,22 @@ it('uses hardware back for previous steps, and never skips a pending save', asyn
   expect(mockReload).not.toHaveBeenCalled();
   await act(async () => finish());
   await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
-  app.unmount();
+  await app.unmount();
   expect(remove).toHaveBeenCalled();
   listener.mockRestore();
 });
 
-it('revalidates all choices against the current language catalog before the single final save', () => {
-  const app = render(<OnboardingScreen />);
-  continueSetup(4);
+it('revalidates all choices against the current language catalog before the single final save', async () => {
+  const app = await render(<OnboardingScreen />);
+  await continueSetup(4);
   mockAccount = {
     ...mockAccount,
     languages: mockAccount.languages.map((language) =>
       language.id === 'en' ? { ...language, id: 'de', name: 'German' } : language,
     ),
   };
-  app.rerender(<OnboardingScreen />);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await app.rerender(<OnboardingScreen />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(screen.getByRole('header', { name: 'Make it yours' })).toBeVisible();
   expect(screen.getByText('Choose your translation language.')).toBeVisible();
   expect(save).not.toHaveBeenCalled();
@@ -201,14 +201,14 @@ it('revalidates all choices against the current language catalog before the sing
 
 it('keeps the final step and draft after a network failure, allowing an explicit retry', async () => {
   save.mockRejectedValueOnce(new Error('offline'));
-  render(<OnboardingScreen />);
-  continueSetup(4);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await render(<OnboardingScreen />);
+  await continueSetup(4);
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(await screen.findByText(/couldn’t save your setup/)).toBeVisible();
   expect(screen.getByRole('header', { name: 'Your day, your rhythm' })).toBeVisible();
   expect(mockReload).not.toHaveBeenCalled();
   save.mockResolvedValueOnce(undefined);
-  fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
   expect(save).toHaveBeenLastCalledWith(
     {
@@ -222,60 +222,60 @@ it('keeps the final step and draft after a network failure, allowing an explicit
   );
 });
 
-it('shows language recovery without advancing when the active catalog is unavailable', () => {
+it('shows language recovery without advancing when the active catalog is unavailable', async () => {
   mockAccount = { ...mockAccount, languages: mockAccount.languages.slice(0, 1) };
-  render(<OnboardingScreen />);
+  await render(<OnboardingScreen />);
   expect(screen.getByText('We couldn’t load the languages. Try again.')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
-  fireEvent.press(screen.getByRole('button', { name: 'Reload languages' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Reload languages' }));
   expect(mockReload).toHaveBeenCalledTimes(1);
   expect(save).not.toHaveBeenCalled();
 });
 
-it('keeps navigation and typing quiet, using selection feedback only when a choice changes', () => {
-  render(<OnboardingScreen />);
-  fireEvent.press(screen.getByRole('radio', { name: 'English' }));
-  continueSetup(3);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'draft_name');
-  fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
+it('keeps navigation and typing quiet, using selection feedback only when a choice changes', async () => {
+  await render(<OnboardingScreen />);
+  await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
+  await continueSetup(3);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'draft_name');
+  await fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
   expect(feedback.selection).not.toHaveBeenCalled();
   expect(feedback.confirm).not.toHaveBeenCalled();
   expect(feedback.success).not.toHaveBeenCalled();
   expect(feedback.warning).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
   expect(feedback.selection).toHaveBeenCalledTimes(1);
-  fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'A1 — Beginner' }));
   expect(feedback.selection).toHaveBeenCalledTimes(1);
 });
 
-it('keeps progress and Continue outside the scrolling choices and inside keyboard avoidance', () => {
-  const app = render(<OnboardingScreen />);
-  const content = within(app.UNSAFE_getByType(ScrollView));
+it('keeps progress and Continue outside the scrolling choices and inside keyboard avoidance', async () => {
+  const app = await render(<OnboardingScreen />);
+  const content = within(app.getByTestId('screen-content'));
   expect(content.getByLabelText('Translation language')).toBeVisible();
   expect(content.getByRole('radio', { name: 'English' })).toBeVisible();
   expect(content.queryByRole('progressbar')).toBeNull();
   expect(content.queryByRole('button', { name: 'Continue' })).toBeNull();
-  const keyboard = within(app.UNSAFE_getByType(KeyboardAvoidingView));
+  const keyboard = within(app.getByTestId('screen-keyboard'));
   expect(keyboard.getByRole('button', { name: 'Continue' })).toBeVisible();
   expect(keyboard.getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
   expect(screen.getByRole('image', { name: 'Langtify' })).toBeVisible();
-  continueSetup();
+  await continueSetup();
   expect(screen.queryByRole('image', { name: 'Langtify' })).toBeNull();
   expect(screen.getByText('Your setup')).toBeVisible();
 });
 
-it('shows native language names and descriptive level choices without auto-advancing', () => {
-  render(<OnboardingScreen />);
+it('shows native language names and descriptive level choices without auto-advancing', async () => {
+  await render(<OnboardingScreen />);
   const french = screen.getByRole('radio', { name: 'French' });
   expect(within(french).getByText('Français')).toBeVisible();
-  fireEvent.press(french);
+  await fireEvent.press(french);
   expect(french).toBeChecked();
   expect(screen.getByRole('progressbar')).toHaveAccessibilityValue({ now: 1 });
-  fireEvent.press(screen.getByRole('radio', { name: 'English' }));
-  continueSetup(2);
+  await fireEvent.press(screen.getByRole('radio', { name: 'English' }));
+  await continueSetup(2);
   const beginner = screen.getByRole('radio', { name: 'A1 — Beginner' });
   expect(beginner.props.accessibilityHint).toBe('Familiar words and simple phrases');
-  fireEvent.press(beginner);
+  await fireEvent.press(beginner);
   expect(beginner).toBeChecked();
   expect(screen.getByRole('progressbar')).toHaveAccessibilityValue({ now: 3 });
   const detail = within(beginner).getByText('Familiar words and simple phrases');
@@ -283,23 +283,23 @@ it('shows native language names and descriptive level choices without auto-advan
   expect(detail.props.allowFontScaling).not.toBe(false);
 });
 
-it('keeps Sign out available behind setup options without losing the current draft', () => {
+it('keeps Sign out available behind setup options without losing the current draft', async () => {
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
-  render(<OnboardingScreen />);
-  continueSetup(3);
-  fireEvent.changeText(screen.getByLabelText('Username'), 'my_draft');
+  await render(<OnboardingScreen />);
+  await continueSetup(3);
+  await fireEvent.changeText(screen.getByLabelText('Username'), 'my_draft');
   expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   dismiss.mockClear();
-  fireEvent.press(screen.getByRole('button', { name: 'Setup options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Setup options' }));
   expect(dismiss).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Close Setup options' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close Setup options' }));
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('my_draft');
   dismiss.mockRestore();
 });
 
-it('retains timezone selection on back/forward and reports each of the five steps', () => {
-  render(<OnboardingScreen />);
+it('retains timezone selection on back/forward and reports each of the five steps', async () => {
+  await render(<OnboardingScreen />);
   for (let step = 1; step <= 5; step++) {
     expect(screen.getByRole('progressbar')).toHaveAccessibilityValue({
       min: 1,
@@ -307,15 +307,15 @@ it('retains timezone selection on back/forward and reports each of the five step
       now: step,
       text: `Step ${step} of 5`,
     });
-    if (step < 5) continueSetup();
+    if (step < 5) await continueSetup();
   }
-  fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
-  fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Paris');
-  fireEvent.press(screen.getByRole('radio', { name: 'Europe / Paris' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
+  await fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Paris');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Europe / Paris' }));
   expect(screen.getByText('Paris')).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
-  continueSetup();
+  await continueSetup();
   expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
     text: 'Europe/Paris',
   });
@@ -324,9 +324,9 @@ it('retains timezone selection on back/forward and reports each of the five step
 
 it.each(['light', 'dark'] as const)(
   'keeps choices and selected state readable in %s mode',
-  (mode) => {
+  async (mode) => {
     const appearance = jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(mode);
-    const app = render(<OnboardingScreen />);
+    const app = await render(<OnboardingScreen />);
     const english = screen.getByRole('radio', { name: 'English' });
     expect(english).toHaveStyle({
       backgroundColor: palette[mode].surface,
@@ -335,7 +335,7 @@ it.each(['light', 'dark'] as const)(
     expect(english).toBeChecked();
     expect(within(english).getByText('English')).toHaveStyle({ color: palette[mode].textPrimary });
     expect(screen.getByRole('radio', { name: 'French' })).not.toBeChecked();
-    app.unmount();
+    await app.unmount();
     appearance.mockRestore();
   },
 );

@@ -59,6 +59,7 @@ jest.mock('@/lib/image-memory', () => ({
   }),
 }));
 jest.mock('expo-router', () => ({
+  useCanGoBack: () => true,
   Stack: { Screen: () => null },
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => mockParams,
@@ -124,10 +125,10 @@ afterEach(() => jest.useRealTimers());
 
 it('debounces word input, displays translation and CEFR, and opens only the concept ID', async () => {
   jest.useFakeTimers();
-  render(<ExploreScreen />);
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'ch');
+  await render(<ExploreScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'ch');
   await act(async () => jest.advanceTimersByTime(200));
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
   await act(async () => jest.advanceTimersByTime(349));
   expect(mockWords).not.toHaveBeenCalled();
   await act(async () => jest.advanceTimersByTime(1));
@@ -135,7 +136,7 @@ it('debounces word input, displays translation and CEFR, and opens only the conc
   expect(screen.getByText('Le chien')).toBeVisible();
   expect(screen.getByText('dog')).toBeVisible();
   expect(screen.getByText('A1')).toBeVisible();
-  fireEvent.press(screen.getByLabelText('Explore Le chien'));
+  await fireEvent.press(screen.getByLabelText('Explore Le chien'));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/explore-concept',
     params: { conceptId: id(1) },
@@ -149,11 +150,11 @@ it('cancels obsolete search immediately and never installs its late response', a
       finish = resolve;
     }),
   );
-  render(<ExploreScreen />);
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
+  await render(<ExploreScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
   await act(async () => jest.advanceTimersByTime(350));
   const signal: AbortSignal = mockWords.mock.calls[0][2];
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chat');
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chat');
   expect(signal.aborted).toBe(true);
   await act(async () => finish({ items: [word()], hasMore: false }));
   expect(screen.queryByText('Le chien')).toBeNull();
@@ -163,28 +164,28 @@ it('cancels obsolete search immediately and never installs its late response', a
 });
 it('separates People, shows relationship state and uses one avatar batch', async () => {
   jest.useFakeTimers();
-  render(<ExploreScreen />);
-  fireEvent.press(screen.getByRole('tab', { name: 'People' }));
-  fireEvent.changeText(screen.getByLabelText('Search usernames'), 'lea');
+  await render(<ExploreScreen />);
+  await fireEvent.press(screen.getByRole('tab', { name: 'People' }));
+  await fireEvent.changeText(screen.getByLabelText('Search usernames'), 'lea');
   await act(async () => jest.advanceTimersByTime(350));
   expect(screen.getByText('Following')).toBeVisible();
   expect(mockWords).not.toHaveBeenCalled();
   expect(mockAvatars).toHaveBeenCalledTimes(1);
-  fireEvent.press(screen.getByLabelText('View @learner1'));
+  await fireEvent.press(screen.getByLabelText('View @learner1'));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/public-profile',
     params: { profileId: id(1) },
   });
 });
 it('keeps cached word pages on return and only refreshes explicitly', async () => {
-  const view = render(<WordResults identity={identity()} query="chien" />);
+  const view = await render(<WordResults identity={identity()} query="chien" />);
   await screen.findByText('Le chien');
-  view.unmount();
+  await view.unmount();
   const time = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 36000000);
-  const revisit = render(<WordResults identity={identity()} query="chien" />);
+  const revisit = await render(<WordResults identity={identity()} query="chien" />);
   await screen.findByText('Le chien');
   expect(mockWords).toHaveBeenCalledTimes(1);
-  fireEvent(revisit.UNSAFE_getByType(FlatList), 'refresh');
+  await fireEvent(revisit.getByTestId('explore-words'), 'refresh');
   await waitFor(() => expect(mockWords).toHaveBeenCalledTimes(2));
   time.mockRestore();
 });
@@ -202,36 +203,36 @@ it('paginates with untouched stored terms, deduplicates and bounds the retained 
       items: Array.from({ length: 20 }, (_, i) => word(i + 40)),
       hasMore: false,
     });
-  const view = render(<WordResults identity={identity()} query="mo" />);
-  fireEvent.press(await screen.findByText('More results'));
+  const view = await render(<WordResults identity={identity()} query="mo" />);
+  await fireEvent.press(await screen.findByText('More results'));
   await waitFor(() => expect(mockWords).toHaveBeenCalledTimes(2));
   expect(mockWords).toHaveBeenLastCalledWith(
     'mo',
     { term: 'mot 20', id: id(20) },
     expect.any(AbortSignal),
   );
-  fireEvent.press(screen.getByText('More results'));
+  await fireEvent.press(screen.getByText('More results'));
   await screen.findByText('Back to first results');
-  expect(view.UNSAFE_getByType(FlatList).props.data).toHaveLength(40);
+  expect(view.getByTestId('explore-words').props.data).toHaveLength(40);
 });
 it('shows empty and denied results without retaining blocked profiles in related caches', async () => {
   mockPeople.mockResolvedValueOnce({ items: [], hasMore: false });
-  const view = render(<PeopleResults identity={identity()} query="none" />);
+  const view = await render(<PeopleResults identity={identity()} query="none" />);
   await screen.findByText('No people found');
-  view.unmount();
+  await view.unmount();
   mockPeople.mockResolvedValueOnce({ items: [person()], hasMore: false });
-  render(<PeopleResults identity={identity()} query="lea" />);
+  await render(<PeopleResults identity={identity()} query="lea" />);
   await screen.findByText('@learner1');
   mockPeople.mockRejectedValue(new SafetyUnavailable());
-  act(() => socialChanged('block'));
+  await act(() => socialChanged('block'));
   await screen.findByText('We couldn’t load your search.');
   expect(screen.queryByText('@learner1')).toBeNull();
 });
 it('patches loaded People relationship state after a confirmed follow without refetch', async () => {
   mockPeople.mockResolvedValue({ items: [{ ...person(), isFollowing: false }], hasMore: false });
-  render(<PeopleResults identity={identity()} query="lea" />);
+  await render(<PeopleResults identity={identity()} query="lea" />);
   await screen.findByText('Not following');
-  act(() =>
+  await act(() =>
     followChanged(identity(), {
       profile: { ...person(), isFollowing: true, level: 1, followerCount: 2, followingCount: 0 },
       viewerProfile: { ...person(2), isSelf: true, level: 1, followerCount: 0, followingCount: 1 },
@@ -249,33 +250,33 @@ it('isolates search results on account switch and rejects old pending results', 
       finish = resolve;
     }),
   );
-  const view = render(<ExploreScreen />);
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
+  const view = await render(<ExploreScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
   await act(async () => jest.advanceTimersByTime(350));
   const signal: AbortSignal = mockWords.mock.calls[0][2];
   mockSession = makeSession('another');
-  view.rerender(<ExploreScreen />);
+  await view.rerender(<ExploreScreen />);
   await act(async () => finish({ items: [word()], hasMore: false }));
   expect(signal.aborted).toBe(true);
   expect(screen.queryByText('Le chien')).toBeNull();
   expect(screen.getByLabelText('Search vocabulary')).toHaveProp('value', '');
 });
 it('opens controlled public examples using the existing batched feed and post navigation', async () => {
-  render(<ConceptScreen />);
+  await render(<ConceptScreen />);
   await screen.findByLabelText('Open photo: Le chien');
   expect(mockPreviews).toHaveBeenCalledTimes(1);
   expect(mockPreviews).toHaveBeenCalledWith([post.id], expect.any(AbortSignal));
-  fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
   expect(openPost).toHaveBeenCalledWith(identity(), post);
 });
 it('does not load examples for an unavailable or injected concept', async () => {
   mockConcept.mockResolvedValueOnce(null);
-  const view = render(<ConceptScreen />);
+  const view = await render(<ConceptScreen />);
   await screen.findByText('This word is unavailable.');
   expect(mockLoad).not.toHaveBeenCalled();
-  view.unmount();
+  await view.unmount();
   mockParams = { conceptId: 'https://evil.example' };
-  render(<ConceptScreen />);
+  await render(<ConceptScreen />);
   expect(mockConcept).toHaveBeenCalledTimes(1);
   expect(mockLoad).not.toHaveBeenCalled();
 });
@@ -299,8 +300,8 @@ it('paginates People without duplicate rows and retains the window when returnin
   mockPeople
     .mockResolvedValueOnce({ items: [person(1)], hasMore: true })
     .mockResolvedValueOnce({ items: [person(1), person(2)], hasMore: false });
-  const view = render(<PeopleResults identity={identity()} query="lea" />);
-  fireEvent.press(await screen.findByText('More results'));
+  const view = await render(<PeopleResults identity={identity()} query="lea" />);
+  await fireEvent.press(await screen.findByText('More results'));
   await screen.findByText('@learner2');
   expect(screen.getAllByText('@learner1')).toHaveLength(1);
   expect(mockPeople).toHaveBeenLastCalledWith(
@@ -308,23 +309,23 @@ it('paginates People without duplicate rows and retains the window when returnin
     { username: 'learner1', id: id(1) },
     expect.any(AbortSignal),
   );
-  view.unmount();
-  render(<PeopleResults identity={identity()} query="lea" />);
+  await view.unmount();
+  await render(<PeopleResults identity={identity()} query="lea" />);
   await screen.findByText('@learner2');
   expect(mockPeople).toHaveBeenCalledTimes(2);
 });
 
 it('clears search input and target results when saved learning languages change', async () => {
   jest.useFakeTimers();
-  const view = render(<ExploreScreen />);
-  fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
+  const view = await render(<ExploreScreen />);
+  await fireEvent.changeText(screen.getByLabelText('Search vocabulary'), 'chien');
   await act(async () => jest.advanceTimersByTime(350));
   expect(screen.getByText('Le chien')).toBeVisible();
   mockAccount = {
     ...mockAccount,
     learning: { ...mockAccount.learning!, target_language_id: 'de' },
   };
-  view.rerender(<ExploreScreen />);
+  await view.rerender(<ExploreScreen />);
   expect(screen.queryByText('Le chien')).toBeNull();
   expect(screen.getByLabelText('Search vocabulary')).toHaveProp('value', '');
   expect(mockWords).toHaveBeenCalledTimes(1);
@@ -370,18 +371,18 @@ it.each(['words', 'people'] as const)(
         finish = () => resolve(search.newest);
       }),
     );
-    const first = render(search.screen());
+    const first = await render(search.screen());
     expect(scroll).not.toHaveBeenCalled();
     expect(search.gateway).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('Back to first results'));
+    await fireEvent.press(screen.getByText('Back to first results'));
     await waitFor(() => expect(search.gateway).toHaveBeenCalledTimes(1));
     expect(scroll).not.toHaveBeenCalled();
     await act(async () => finish());
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(scroll).toHaveBeenCalledWith({ offset: 0, animated: false });
     expect(screen.queryByText('Back to first results')).toBeNull();
-    first.unmount();
-    render(search.screen());
+    await first.unmount();
+    await render(search.screen());
     await act(async () => {});
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(search.gateway).toHaveBeenCalledTimes(1);
@@ -394,8 +395,8 @@ it.each(['words', 'people'] as const)(
     const scroll = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => {});
     const search = olderSearch(kind);
     search.gateway.mockRejectedValueOnce(new Error('Offline'));
-    render(search.screen());
-    fireEvent.press(screen.getByText('Back to first results'));
+    await render(search.screen());
+    await fireEvent.press(screen.getByText('Back to first results'));
     await screen.findByText('Try again');
     expect(scroll).not.toHaveBeenCalled();
     expect(screen.getByText('Back to first results')).toBeVisible();
@@ -413,12 +414,12 @@ it.each(['words', 'people'] as const)(
         finish = () => resolve(search.newest);
       }),
     );
-    const old = render(search.screen());
-    fireEvent.press(screen.getByText('Back to first results'));
+    const old = await render(search.screen());
+    await fireEvent.press(screen.getByText('Back to first results'));
     await waitFor(() => expect(search.gateway).toHaveBeenCalledTimes(1));
-    old.unmount();
+    await old.unmount();
     mockSession = makeSession('new-account');
-    render(search.screen());
+    await render(search.screen());
     await waitFor(() => expect(search.gateway).toHaveBeenCalledTimes(2));
     await act(async () => finish());
     expect(scroll).not.toHaveBeenCalled();
@@ -435,12 +436,12 @@ it('uses the canonical word page with authoritative Today snapshots and private 
     targetLanguageId: 'en',
   });
   mockHistory.mockResolvedValue({ concept: { captureCount: 2 } });
-  render(<ConceptScreen />);
+  await render(<ConceptScreen />);
   expect(await screen.findByText('Le chien historique')).toBeVisible();
   expect(screen.getByText('original translation')).toBeVisible();
   expect(screen.getByText('English · B2')).toBeVisible();
   expect(mockConcept).not.toHaveBeenCalled();
-  fireEvent.press(await screen.findByRole('button', { name: 'Your photos · 2' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Your photos · 2' }));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/vocabulary-concept',
     params: { conceptId: id(1) },
@@ -450,7 +451,7 @@ it('uses the canonical word page with authoritative Today snapshots and private 
 it('does not trust a Today route to substitute a different concept', async () => {
   mockParams = { conceptId: id(1), assignmentId: id(20) };
   mockAssignment.mockResolvedValue({ conceptId: id(2), targetTerm: 'private context' });
-  render(<ConceptScreen />);
+  await render(<ConceptScreen />);
   expect(await screen.findByText('We couldn’t load this word. Try again.')).toBeVisible();
   expect(screen.queryByText('private context')).toBeNull();
 });
@@ -459,14 +460,14 @@ it.each([false, true])(
   'uses concept capture existence=%s without an extra history read',
   async (hasCaptures) => {
     mockConcept.mockResolvedValue({ ...word(), hasCaptures });
-    render(<ConceptScreen />);
+    await render(<ConceptScreen />);
     await screen.findByText('Le chien');
     await act(async () => {});
     expect(!!screen.queryByRole('button', { name: 'Your photos' })).toBe(hasCaptures);
     expect(mockHistory).not.toHaveBeenCalled();
     expect(screen.queryByText('Add photo')).toBeNull();
     if (hasCaptures) {
-      fireEvent.press(screen.getByRole('button', { name: 'Your photos' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Your photos' }));
       expect(router.push).toHaveBeenCalledWith({
         pathname: '/vocabulary-concept',
         params: { conceptId: id(1) },
@@ -478,7 +479,7 @@ it('hides empty Today history and never invents arbitrary capture eligibility', 
   mockParams = { conceptId: id(1), assignmentId: id(20) };
   mockAssignment.mockResolvedValue({ ...word(), targetLanguageId: 'fr' });
   mockHistory.mockResolvedValue({ concept: null });
-  render(<ConceptScreen />);
+  await render(<ConceptScreen />);
   await screen.findByText('Le chien');
   await act(async () => {});
   expect(screen.queryByText(/Your photos/)).toBeNull();
@@ -488,10 +489,10 @@ it('does not carry concept capture existence into a different account', async ()
   mockConcept
     .mockResolvedValueOnce({ ...word(), hasCaptures: true })
     .mockResolvedValue({ ...word(), hasCaptures: false });
-  const view = render(<ConceptScreen />);
+  const view = await render(<ConceptScreen />);
   await screen.findByText('Your photos');
   mockSession = makeSession('second-account');
-  view.rerender(<ConceptScreen />);
+  await view.rerender(<ConceptScreen />);
   expect(screen.queryByText('Your photos')).toBeNull();
   await act(async () => {});
   expect(screen.queryByText('Your photos')).toBeNull();

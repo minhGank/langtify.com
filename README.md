@@ -19,7 +19,7 @@ one provider send attempt per user/type/local date**, with no guaranteed device 
 
 ## Run the app
 
-Use Node 24 LTS (`.nvmrc`) and npm. Expo SDK 57 requires Node 22.13 or newer.
+Use Node 24 LTS (`.nvmrc`) and npm. Expo SDK 58 requires Node 22.13 or newer.
 
 ```sh
 npm ci
@@ -541,7 +541,7 @@ files, remaining risks and the additional Today/challenge phone checklist. The
   [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md), [agent guidance](AGENTS.md).
 - [Supabase React Native Auth](https://supabase.com/docs/guides/auth/quickstarts/react-native)
   and [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
-- [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/)
+- [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/)
   and [protected routes](https://docs.expo.dev/router/advanced/protected/).
 
 ## Phase 5 progress

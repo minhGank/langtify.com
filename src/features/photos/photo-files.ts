@@ -124,7 +124,9 @@ export async function preparePhoto(
       `${assignmentId}-${source === 'library' ? 'library-' : ''}${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`,
     );
     file.create();
-    file.write(bytes);
+    // Keep draft replacement synchronous: never remove the previous draft before
+    // the new bytes have been written successfully.
+    file.writeSync(bytes);
     for (const old of previous) old.delete();
     return { uri: file.uri, bytes, ...(source ? { source } : {}) };
   } finally {

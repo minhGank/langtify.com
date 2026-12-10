@@ -45,28 +45,28 @@ beforeEach(() => {
 });
 it('keeps permission denial separate from preferences and never claims success after a failed save', async () => {
   const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
-  render(<NotificationSettingsScreen />);
+  await render(<NotificationSettingsScreen />);
   await screen.findByText(/Times use your saved timezone: America \/ Toronto/);
   expect(screen.getByText('Daily words')).toBeVisible();
   expect(screen.queryByText('Allow notifications')).toBeNull();
-  fireEvent.press(screen.getByText('Open Settings'));
+  await fireEvent.press(screen.getByText('Open Settings'));
   expect(settings).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('Reload preferences')).toBeNull();
   expect(screen.queryByText('Try again')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Daily time' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Daily time' }));
   expect(screen.queryByLabelText('Hour 25')).toBeNull();
-  fireEvent.press(screen.getByLabelText('Hour 09'));
-  fireEvent.press(screen.getByLabelText('Minute 05'));
-  fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+  await fireEvent.press(screen.getByLabelText('Hour 09'));
+  await fireEvent.press(screen.getByLabelText('Minute 05'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
   expect(screen.getByRole('button', { name: 'Daily time' })).toHaveAccessibilityValue({
     text: '09:05',
   });
   mockApi.save.mockRejectedValueOnce(new Error('internal secret database message'));
-  fireEvent.press(screen.getByText('Save preferences'));
+  await fireEvent.press(screen.getByText('Save preferences'));
   await screen.findByText(/couldn’t confirm the change/);
   expect(screen.queryByText(/Preferences saved/)).toBeNull();
   expect(screen.queryByText(/internal secret/)).toBeNull();
-  fireEvent.press(screen.getByText('Reload preferences'));
+  await fireEvent.press(screen.getByText('Reload preferences'));
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Daily time' })).toHaveAccessibilityValue({
       text: '08:00',
@@ -80,12 +80,12 @@ it('aborts old account preference loads and ignores their late result', async ()
       finish = resolve;
     }),
   );
-  const view = render(<NotificationSettingsScreen />);
+  const view = await render(<NotificationSettingsScreen />);
   await waitFor(() => expect(mockApi.load).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockApi.load.mock.calls[0][0];
   mockSession = makeSession('10000000-0000-4000-8000-000000000002');
   mockApi.load.mockResolvedValue({ ...defaults, timezone: 'Europe/Paris' });
-  view.rerender(<NotificationSettingsScreen />);
+  await view.rerender(<NotificationSettingsScreen />);
   await screen.findByText(/Times use your saved timezone: Europe \/ Paris/);
   await act(async () => finish(defaults));
   expect(signal.aborted).toBe(true);
@@ -94,7 +94,7 @@ it('aborts old account preference loads and ignores their late result', async ()
 
 it('keeps unavailable push builds usable without offering a permission prompt or registration retry', async () => {
   mockNative.permission = 'unavailable';
-  render(<NotificationSettingsScreen />);
+  await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
   expect(screen.getByText('Reminders aren’t available on this device')).toBeVisible();
   expect(screen.queryByText('Allow notifications')).toBeNull();
@@ -105,19 +105,19 @@ it('keeps unavailable push builds usable without offering a permission prompt or
 
 it('exposes explicit registration recovery only after a native error and does not ask permission again', async () => {
   mockNative.error = 'We couldn’t turn on reminders for this device. Try again.';
-  render(<NotificationSettingsScreen />);
+  await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
-  fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(mockNative.refresh).toHaveBeenCalledWith(false, true);
 });
 
 it('preserves reminder preferences while the master switch disables their controls', async () => {
-  render(<NotificationSettingsScreen />);
+  await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
-  fireEvent(screen.getByLabelText('Allow reminders'), 'valueChange', false);
+  await fireEvent(screen.getByLabelText('Allow reminders'), 'valueChange', false);
   expect(screen.getByRole('button', { name: 'Daily time' })).toBeDisabled();
   expect(screen.getByLabelText('Daily words')).toBeDisabled();
-  fireEvent.press(screen.getByRole('button', { name: 'Save preferences' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save preferences' }));
   await waitFor(() =>
     expect(mockApi.save).toHaveBeenCalledWith(
       { ...defaults, enabled: false },
@@ -127,9 +127,9 @@ it('preserves reminder preferences while the master switch disables their contro
 });
 
 it('confirms saved preferences without claiming a notification was delivered', async () => {
-  render(<NotificationSettingsScreen />);
+  await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
-  fireEvent.press(screen.getByText('Save preferences'));
+  await fireEvent.press(screen.getByText('Save preferences'));
   expect(await screen.findByText('Reminders saved')).toBeVisible();
   expect(screen.queryByText(/reminders will not be sent/)).toBeNull();
   expect(screen.queryByText(/notification delivered/i)).toBeNull();

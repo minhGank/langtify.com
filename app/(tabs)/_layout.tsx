@@ -29,8 +29,12 @@ export default function TabLayout() {
         options={{
           title: 'Today',
           tabBarAccessibilityLabel: 'Today',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'today' : 'today-outline'} size={size} color={color} />
+          tabBarIcon: ({ size, focused }) => (
+            <Ionicons
+              name={focused ? 'today' : 'today-outline'}
+              size={size}
+              color={focused ? colors.brandPrimary : colors.textSecondary}
+            />
           ),
         }}
       />
@@ -39,8 +43,12 @@ export default function TabLayout() {
         options={{
           title: 'Discover',
           tabBarAccessibilityLabel: 'Discover',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'compass' : 'compass-outline'} size={size} color={color} />
+          tabBarIcon: ({ size, focused }) => (
+            <Ionicons
+              name={focused ? 'compass' : 'compass-outline'}
+              size={size}
+              color={focused ? colors.brandPrimary : colors.textSecondary}
+            />
           ),
         }}
       />
@@ -49,8 +57,12 @@ export default function TabLayout() {
         options={{
           title: 'Vocabulary',
           tabBarAccessibilityLabel: 'Vocabulary',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'book' : 'book-outline'} size={size} color={color} />
+          tabBarIcon: ({ size, focused }) => (
+            <Ionicons
+              name={focused ? 'book' : 'book-outline'}
+              size={size}
+              color={focused ? colors.brandPrimary : colors.textSecondary}
+            />
           ),
         }}
       />
@@ -59,8 +71,12 @@ export default function TabLayout() {
         options={{
           title: 'Profile',
           tabBarAccessibilityLabel: 'Profile',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+          tabBarIcon: ({ size, focused }) => (
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={size}
+              color={focused ? colors.brandPrimary : colors.textSecondary}
+            />
           ),
         }}
       />

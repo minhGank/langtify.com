@@ -101,6 +101,7 @@ export function WordResults({
   };
   return (
     <FlatList
+      testID="explore-words"
       ref={list}
       data={query.data?.items ?? []}
       keyExtractor={(item) => item.conceptId}

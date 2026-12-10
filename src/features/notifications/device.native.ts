@@ -1,10 +1,22 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import Constants from 'expo-constants';
 import type { Installation, PushPermission } from './model';
+// SDK 58 displays foreground notifications without a handler. Preserve the
+// existing deny-by-default behavior before session admission and after cleanup.
+const denyForegroundNotifications: Notifications.NotificationHandler = {
+  handleNotification: async () => ({
+    shouldShowBanner: false,
+    shouldShowList: false,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+};
+Notifications.setNotificationHandler(denyForegroundNotifications);
 const key = 'langtify.push.installation.v1';
 export const devicePlatform = Platform.OS === 'android' ? 'android' : 'ios';
 const iosPushDisabled = () =>
@@ -14,7 +26,7 @@ export async function permission(request = false): Promise<PushPermission> {
   if (Platform.OS === 'android')
     await Notifications.setNotificationChannelAsync('learning', {
       name: 'Daily learning',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
     });
   let result = await Notifications.getPermissionsAsync();
   if (request && result.status === 'undetermined' && result.canAskAgain)
@@ -105,6 +117,6 @@ export function observe(
     alive = false;
     response.remove();
     token.remove();
-    Notifications.setNotificationHandler(null);
+    Notifications.setNotificationHandler(denyForegroundNotifications);
   };
 }

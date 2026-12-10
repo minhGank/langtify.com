@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { nativeBackFallback } from '@/components/ui/native-back';
+import { NativeBackOptions } from '@/components/ui/native-back';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FeedPhoto } from '@/features/discover/feed-photo';
 import { openPost } from '@/features/discover/open-post';
@@ -73,7 +73,7 @@ function ConceptFrame({ children }: React.PropsWithChildren) {
       edges={['bottom', 'left', 'right']}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <Stack.Screen options={{ headerLeft: nativeBackFallback() }} />
+      <NativeBackOptions />
       {children}
     </SafeAreaView>
   );

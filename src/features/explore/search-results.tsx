@@ -25,6 +25,7 @@ export function SearchEmpty({
         <>
           <View style={[styles.discoveryIcon, { backgroundColor: colors.surfaceMuted }]}>
             <Ionicons
+              testID="search-empty-icon"
               name="search-outline"
               size={28}
               color={colors.textSecondary}

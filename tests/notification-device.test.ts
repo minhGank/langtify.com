@@ -15,6 +15,7 @@ jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: () => mockRequest(),
   getExpoPushTokenAsync: (arg: unknown) => mockPush(arg),
   setNotificationChannelAsync: jest.fn(),
+  setNotificationHandler: jest.fn(),
   AndroidImportance: { DEFAULT: 3 },
 }));
 const original = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;

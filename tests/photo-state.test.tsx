@@ -10,13 +10,13 @@ jest.mock('@/lib/haptics', () => ({ feedback: { success: jest.fn(), warning: jes
 beforeEach(() => jest.clearAllMocks());
 const libraryPhoto: PreparedPhoto = { ...preparedPhoto, source: 'library' };
 async function mounted(fixture = photoFixture()) {
-  const hook = renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
+  const hook = await renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
   await waitFor(() => expect(hook.result.current.loading).toBe(false));
   return { ...hook, ...fixture };
 }
 it('previews captured photos with private default and never uploads automatically', async () => {
   const { result, gateway } = await mounted();
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   expect(result.current.photo).toEqual(preparedPhoto);
   expect(result.current.isPublic).toBe(false);
   expect(gateway.reserve).not.toHaveBeenCalled();
@@ -31,11 +31,11 @@ it('previews captured photos with private default and never uploads automaticall
 });
 it('retake removes the old draft and resets sharing to private', async () => {
   const { result, drafts } = await mounted();
-  act(() => {
+  await act(() => {
     result.current.acceptPhoto(preparedPhoto);
     result.current.setPublic(true);
   });
-  act(() => result.current.retake());
+  await act(() => result.current.retake());
   expect(result.current.photo).toBeNull();
   expect(result.current.isPublic).toBe(false);
   expect(drafts.remove).toHaveBeenCalled();
@@ -43,7 +43,7 @@ it('retake removes the old draft and resets sharing to private', async () => {
 it('recovers an interrupted finalization and retries without a second upload', async () => {
   const { result, gateway } = await mounted();
   gateway.finalize.mockRejectedValueOnce(new Error('network interrupted'));
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   await act(async () => {
     await result.current.submit();
   });
@@ -60,7 +60,7 @@ it('recovers an interrupted finalization and retries without a second upload', a
 it('retries a failed upload using the same server reservation', async () => {
   const { result, gateway } = await mounted();
   gateway.upload.mockRejectedValueOnce(new Error('offline'));
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   await act(async () => {
     await result.current.submit();
   });
@@ -79,9 +79,9 @@ it('blocks duplicate taps and reconciles refresh after an in-flight upload', asy
       finish = resolve;
     }),
   );
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.submit();
     void result.current.submit();
     void result.current.refresh();
@@ -103,11 +103,11 @@ it('clears account state and never continues a reserved upload after unmount/acc
       finish = resolve;
     }),
   );
-  act(() => first.result.current.acceptPhoto(preparedPhoto));
-  act(() => {
+  await act(() => first.result.current.acceptPhoto(preparedPhoto));
+  await act(() => {
     void first.result.current.submit();
   });
-  first.unmount();
+  await first.unmount();
   const second = await mounted();
   await act(async () => finish(makeSubmission()));
   expect(first.gateway.upload).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ it('clears account state and never continues a reserved upload after unmount/acc
 it('uses the refreshed same-account gateway after an interrupted upload', async () => {
   const first = photoFixture(),
     second = photoFixture(makeSubmission());
-  const { result, rerender } = renderHook(
+  const { result, rerender } = await renderHook(
     ({ gateway }: { gateway: PhotoGateway }) => useAssignmentPhoto(gateway, first.drafts),
     { initialProps: { gateway: first.gateway } },
   );
@@ -129,13 +129,13 @@ it('uses the refreshed same-account gateway after an interrupted upload', async 
       finish = resolve;
     }),
   );
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.submit();
   });
   await waitFor(() => expect(first.gateway.upload).toHaveBeenCalledTimes(1));
-  rerender({ gateway: second.gateway });
+  await rerender({ gateway: second.gateway });
   await act(async () => {
     finish();
     await pending;
@@ -150,7 +150,7 @@ it('requires previewing a recovered upload before finalizing it', async () => {
   const fixture = photoFixture();
   const { result, gateway } = await mounted(fixture);
   gateway.preview.mockResolvedValue('https://example.test/recovered');
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   await act(async () => {
     await result.current.submit();
   });
@@ -202,11 +202,11 @@ it('does not resurrect an old draft when refresh finishes after retake or a new 
     }),
   );
   let refresh: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     refresh = result.current.refresh();
   });
   await waitFor(() => expect(drafts.load).toHaveBeenCalledTimes(2));
-  act(() => result.current.retake());
+  await act(() => result.current.retake());
   await act(async () => {
     finish(preparedPhoto);
     await refresh;
@@ -223,13 +223,13 @@ it('does not finalize a late upload after session loss or account switching', as
       finish = resolve;
     }),
   );
-  act(() => first.result.current.acceptPhoto(preparedPhoto));
+  await act(() => first.result.current.acceptPhoto(preparedPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = first.result.current.submit();
   });
   await waitFor(() => expect(first.gateway.upload).toHaveBeenCalledTimes(1));
-  first.unmount();
+  await first.unmount();
   const next = await mounted();
   await act(async () => {
     finish();
@@ -247,7 +247,7 @@ it('recovers a committed finalization after its response is lost without another
     await finalize?.(id, visibility);
     throw new Error('response lost after commit');
   });
-  act(() => result.current.acceptPhoto(preparedPhoto));
+  await act(() => result.current.acceptPhoto(preparedPhoto));
   await act(async () => {
     await result.current.submit();
   });
@@ -272,7 +272,7 @@ it('never celebrates an existing completion from load, refresh or an already-com
 
 it('does not replay completion feedback when finalization settles after leaving and returning to the screen', async () => {
   const fixture = photoFixture();
-  const view = renderHook(
+  const view = await renderHook(
     ({ visible }: { visible: boolean }) =>
       useAssignmentPhoto(fixture.gateway, fixture.drafts, visible),
     { initialProps: { visible: true } },
@@ -287,14 +287,14 @@ it('does not replay completion feedback when finalization settles after leaving 
     if (!finalize) throw new Error('Missing finalization fixture');
     return finalize(id, visibility);
   });
-  act(() => view.result.current.acceptPhoto(preparedPhoto));
+  await act(() => view.result.current.acceptPhoto(preparedPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = view.result.current.submit();
   });
   await waitFor(() => expect(fixture.gateway.finalize).toHaveBeenCalledTimes(1));
-  view.rerender({ visible: false });
-  view.rerender({ visible: true });
+  await view.rerender({ visible: false });
+  await view.rerender({ visible: true });
   await act(async () => {
     finish();
     await pending;
@@ -306,17 +306,17 @@ it('does not replay completion feedback when finalization settles after leaving 
 
 it('forgets presentation feedback on background without changing completion authority', async () => {
   const fixture = photoFixture();
-  const view = renderHook(
+  const view = await renderHook(
     ({ visible }: { visible: boolean }) =>
       useAssignmentPhoto(fixture.gateway, fixture.drafts, visible),
     { initialProps: { visible: true } },
   );
   await waitFor(() => expect(view.result.current.loading).toBe(false));
-  act(() => view.result.current.acceptPhoto(preparedPhoto));
+  await act(() => view.result.current.acceptPhoto(preparedPhoto));
   await act(async () => view.result.current.submit());
   expect(view.result.current.acknowledgedCompletionId).toBe(makeSubmission().id);
-  view.rerender({ visible: false });
-  view.rerender({ visible: true });
+  await view.rerender({ visible: false });
+  await view.rerender({ visible: true });
   await act(async () => {});
   expect(view.result.current.acknowledgedCompletionId).toBeNull();
   expect(view.result.current.data?.submission?.status).toBe('completed');
@@ -327,13 +327,13 @@ it('reuses a completed owner photo on revisit and never polls when minutes pass'
   jest.useFakeTimers();
   try {
     const fixture = photoFixture(makeSubmission({ status: 'completed' }));
-    const first = renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
+    const first = await renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
     await waitFor(() => expect(first.result.current.loading).toBe(false));
     await act(async () => jest.advanceTimersByTime(600000));
     expect(fixture.gateway.load).toHaveBeenCalledTimes(1);
     expect(fixture.gateway.preview).toHaveBeenCalledTimes(1);
-    first.unmount();
-    const next = renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
+    await first.unmount();
+    const next = await renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
     expect(next.result.current.data?.submission?.status).toBe('completed');
     await waitFor(() => expect(next.result.current.loading).toBe(false));
     expect(fixture.gateway.load).toHaveBeenCalledTimes(1);
@@ -348,7 +348,7 @@ it.each(['completed', 'pending', 'deleting'] as const)(
   'only automatically recovers unfinished %s owner state on foreground',
   async (status) => {
     const fixture = photoFixture(makeSubmission({ status }));
-    const view = renderHook(
+    const view = await renderHook(
       ({ visible }: { visible: boolean }) =>
         useAssignmentPhoto(fixture.gateway, fixture.drafts, visible),
       {
@@ -356,9 +356,9 @@ it.each(['completed', 'pending', 'deleting'] as const)(
       },
     );
     await waitFor(() => expect(view.result.current.loading).toBe(false));
-    view.rerender({ visible: false });
+    await view.rerender({ visible: false });
     expect(view.result.current.remoteUri).toBeNull();
-    view.rerender({ visible: true });
+    await view.rerender({ visible: true });
     await act(async () => {});
     expect(fixture.gateway.load).toHaveBeenCalledTimes(status === 'completed' ? 1 : 2);
   },
@@ -366,7 +366,7 @@ it.each(['completed', 'pending', 'deleting'] as const)(
 
 it('invalidates cached owner state on deletion/media events and defers reads while inactive', async () => {
   const fixture = photoFixture(makeSubmission({ status: 'completed' }));
-  const view = renderHook(
+  const view = await renderHook(
     ({ visible }: { visible: boolean }) =>
       useAssignmentPhoto(fixture.gateway, fixture.drafts, visible),
     {
@@ -374,11 +374,11 @@ it('invalidates cached owner state on deletion/media events and defers reads whi
     },
   );
   await waitFor(() => expect(view.result.current.loading).toBe(false));
-  view.rerender({ visible: false });
-  act(() => invalidateServerData(['media'], { discard: true }));
+  await view.rerender({ visible: false });
+  await act(() => invalidateServerData(['media'], { discard: true }));
   await act(async () => {});
   expect(fixture.gateway.load).toHaveBeenCalledTimes(1);
-  view.rerender({ visible: true });
+  await view.rerender({ visible: true });
   await waitFor(() => expect(fixture.gateway.load).toHaveBeenCalledTimes(2));
   expect(fixture.gateway.finalize).not.toHaveBeenCalled();
 });
@@ -386,7 +386,7 @@ it('invalidates cached owner state on deletion/media events and defers reads whi
 it('reconciles pending recovery when revisiting an already cached assignment', async () => {
   const fixture = photoFixture(makeSubmission());
   const first = await mounted(fixture);
-  first.unmount();
+  await first.unmount();
   const next = await mounted(fixture);
   expect(next.gateway.load).toHaveBeenCalledTimes(2);
   expect(next.gateway.finalize).not.toHaveBeenCalled();
@@ -402,9 +402,9 @@ it('queues invalidation behind an in-flight owner read instead of accepting obso
       finish = () => resolve(saved);
     }),
   );
-  const view = renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
+  const view = await renderHook(() => useAssignmentPhoto(fixture.gateway, fixture.drafts));
   await waitFor(() => expect(fixture.gateway.load).toHaveBeenCalledTimes(1));
-  act(() => invalidateServerData(['media'], { discard: true }));
+  await act(() => invalidateServerData(['media'], { discard: true }));
   await act(async () => finish());
   await waitFor(() => expect(view.result.current.loading).toBe(false));
   expect(fixture.gateway.load).toHaveBeenCalledTimes(2);
@@ -413,7 +413,7 @@ it('queues invalidation behind an in-flight owner read instead of accepting obso
 
 it('recovers interrupted completed-photo pixels on resume without rereading fresh metadata', async () => {
   const fixture = photoFixture(makeSubmission({ status: 'completed' }));
-  const view = renderHook(
+  const view = await renderHook(
     ({ visible }: { visible: boolean }) =>
       useAssignmentPhoto(fixture.gateway, fixture.drafts, visible),
     { initialProps: { visible: true } },
@@ -426,11 +426,11 @@ it('recovers interrupted completed-photo pixels on resume without rereading fres
       finish = () => resolve('obsolete pixels');
     }),
   );
-  act(() => invalidateServerData(['media'], { discard: true }));
+  await act(() => invalidateServerData(['media'], { discard: true }));
   await waitFor(() => expect(fixture.gateway.preview).toHaveBeenCalledTimes(2));
   expect(view.result.current.remoteUri).toBeNull();
-  view.rerender({ visible: false });
-  view.rerender({ visible: true });
+  await view.rerender({ visible: false });
+  await view.rerender({ visible: true });
   await waitFor(() => expect(view.result.current.loading).toBe(false));
   expect(fixture.gateway.load).toHaveBeenCalledTimes(2);
   expect(fixture.gateway.preview).toHaveBeenCalledTimes(3);
@@ -443,7 +443,7 @@ it.each(['private', 'public'] as const)(
   'submits a current-day gallery photo through the same %s reserve/upload/finalize lifecycle',
   async (visibility) => {
     const { result, gateway } = await mounted();
-    act(() => {
+    await act(() => {
       result.current.acceptPhoto(libraryPhoto);
       result.current.setPublic(visibility === 'public');
     });
@@ -476,7 +476,7 @@ it('keeps a restored daily gallery draft recoverable but refuses bytes after ser
 it('does not upload or finalize a gallery image when current-day verification fails', async () => {
   const { result, gateway } = await mounted();
   gateway.canChooseLibraryPhoto.mockRejectedValue(new Error('offline'));
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   await act(async () => result.current.submit());
   expect(gateway.upload).not.toHaveBeenCalled();
   expect(gateway.finalize).not.toHaveBeenCalled();
@@ -487,7 +487,7 @@ it('does not upload or finalize a gallery image when current-day verification fa
 it('rechecks current-day gallery eligibility before retrying a failed upload', async () => {
   const { result, gateway } = await mounted();
   gateway.upload.mockRejectedValueOnce(new Error('offline'));
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   await act(async () => result.current.submit());
   expect(gateway.upload).toHaveBeenCalledTimes(1);
   gateway.canChooseLibraryPhoto.mockResolvedValue(false);
@@ -507,7 +507,7 @@ it('recovers an acknowledged-lost gallery upload after midnight without uploadin
     await upload?.();
     throw new Error('upload acknowledgement lost');
   });
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   await act(async () => result.current.submit());
   expect(result.current.remoteUri).toContain('signed-photo');
   expect(gateway.finalize).not.toHaveBeenCalled();
@@ -526,7 +526,7 @@ it('recovers a committed gallery finalization after lost acknowledgement without
     await finalize?.(id, visibility);
     throw new Error('finalize acknowledgement lost');
   });
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   await act(async () => result.current.submit());
   expect(result.current.data?.submission?.status).toBe('completed');
   await act(async () => result.current.submit());
@@ -555,13 +555,13 @@ it('ignores gallery eligibility that resolves after account switching', async ()
       finish = resolve;
     }),
   );
-  act(() => first.result.current.acceptPhoto(libraryPhoto));
+  await act(() => first.result.current.acceptPhoto(libraryPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = first.result.current.submit();
   });
   await waitFor(() => expect(first.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(1));
-  first.unmount();
+  await first.unmount();
   const next = await mounted();
   await act(async () => {
     finish(true);
@@ -584,7 +584,7 @@ it.each([
     const { result, gateway } = await mounted(
       photoFixture(null, { captureKind: 'historical', localDate: '2026-08-01' }),
     );
-    act(() => {
+    await act(() => {
       result.current.acceptPhoto(source === 'library' ? libraryPhoto : preparedPhoto);
       result.current.setPublic(visibility === 'public');
     });
@@ -613,7 +613,9 @@ it.each(['camera', 'library'] as const)(
       await finalize?.(id, visibility);
       throw new Error('finalize acknowledgement lost');
     });
-    act(() => result.current.acceptPhoto(source === 'library' ? libraryPhoto : preparedPhoto));
+    await act(() =>
+      result.current.acceptPhoto(source === 'library' ? libraryPhoto : preparedPhoto),
+    );
     await act(async () => result.current.submit());
     expect(result.current.data?.submission).toMatchObject({
       capture_kind: 'historical',
@@ -642,7 +644,7 @@ it('preserves historical deletion and resubmission context instead of turning th
   );
   expect(gateway.finishDelete).toHaveBeenCalledTimes(1);
   expect(result.current.data).toMatchObject({ captureKind: 'historical', submission: null });
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   await act(async () => result.current.submit());
   expect(result.current.data?.submission).toMatchObject({
     capture_kind: 'historical',
@@ -659,9 +661,9 @@ it('serializes two historical submit taps and reconciles without changing captur
       finish = resolve;
     }),
   );
-  act(() => result.current.acceptPhoto(libraryPhoto));
+  await act(() => result.current.acceptPhoto(libraryPhoto));
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.submit();
     void result.current.submit();
   });
@@ -680,7 +682,7 @@ it('keeps verified cached owner content on a transient refresh failure, but clea
   const pixels = 'data:image/jpeg;base64,/9j/2Q==';
   fixture.gateway.preview.mockResolvedValue(pixels);
   const gateway: PhotoGateway = { ...fixture.gateway, cachedPreview: () => pixels };
-  const view = renderHook(() => useAssignmentPhoto(gateway, fixture.drafts));
+  const view = await renderHook(() => useAssignmentPhoto(gateway, fixture.drafts));
   await waitFor(() => expect(view.result.current.loading).toBe(false));
   fixture.gateway.load.mockRejectedValueOnce(new PhotoReadTransient());
   await act(async () => view.result.current.refresh());

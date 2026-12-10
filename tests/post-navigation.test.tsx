@@ -1,7 +1,7 @@
 import { Stack, router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { AppState, FlatList, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppState, Text } from 'react-native';
+
 import { DiscoverScreen } from '@/features/discover/discover-screen';
 import { PostScreen } from '@/features/discover/post-screen';
 import { postScreenOptions } from '@/features/discover/navigation-options';
@@ -87,10 +87,10 @@ beforeEach(() => {
   });
 });
 it('pushes native detail and returns to the mounted feed without another read or signing request', async () => {
-  const app = renderRouter(routes, { initialUrl: '/discover' });
+  const app = await renderRouter(routes, { initialUrl: '/discover' });
   await screen.findByText('Le chien');
-  const feed = screen.UNSAFE_getByType(FlatList);
-  fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
+  const feed = screen.getByTestId('discover-list');
+  await fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
   expect(await screen.findByLabelText('Rate photo: Le chien')).toBeVisible();
   expect(app.getPathname()).toBe('/post');
   expect(app.getSearchParams()).toEqual({ submissionId: item.id });
@@ -101,33 +101,36 @@ it('pushes native detail and returns to the mounted feed without another read or
     presentation: 'card',
     headerShown: true,
   });
-  const safe = screen
-    .UNSAFE_getAllByType(SafeAreaView)
-    .find((node) => node.props.edges?.includes('bottom'));
-  expect(safe?.props.edges).toEqual(['left', 'right', 'bottom']);
-  act(() => router.back());
+  const safe = screen.getByTestId('post-composer-safe-area');
+  expect(safe?.props.edges).toEqual({
+    left: 'additive',
+    right: 'additive',
+    bottom: 'additive',
+    top: 'off',
+  });
+  await act(() => router.back());
   expect(await screen.findByText('Le chien')).toBeVisible();
   expect(app.getPathname()).toBe('/discover');
-  expect(screen.UNSAFE_getByType(FlatList)).toBe(feed);
+  expect(screen.getByTestId('discover-list')).toBe(feed);
   expect(mockLoad).toHaveBeenCalledTimes(1);
   expect(mockPreviews).toHaveBeenCalledTimes(1);
 });
 it('shares authoritative votes between quick rating, native detail and the preserved feed', async () => {
-  const app = renderRouter(routes, { initialUrl: '/discover' });
-  fireEvent.press(await screen.findByLabelText('Rate photo: Le chien'));
-  fireEvent.press(screen.getByLabelText('4 — Clear match for Le chien'));
+  const app = await renderRouter(routes, { initialUrl: '/discover' });
+  await fireEvent.press(await screen.findByLabelText('Rate photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('4 — Clear match for Le chien'));
   await screen.findByLabelText('Your rating: 4 — Clear match. Edit rating for Le chien');
-  fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
-  fireEvent.press(
+  await fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
+  await fireEvent.press(
     await screen.findByLabelText('Your rating: 4 — Clear match. Edit rating for Le chien'),
   );
   expect(await screen.findByLabelText('4 — Clear match for Le chien')).toHaveProp(
     'accessibilityState',
     expect.objectContaining({ checked: true }),
   );
-  fireEvent.press(screen.getByLabelText('5 — Perfect match for Le chien'));
+  await fireEvent.press(screen.getByLabelText('5 — Perfect match for Le chien'));
   await screen.findByLabelText('Your rating: 5 — Perfect match. Edit rating for Le chien');
-  act(() => router.back());
+  await act(() => router.back());
   expect(app.getPathname()).toBe('/discover');
   expect(
     await screen.findByLabelText('Your rating: 5 — Perfect match. Edit rating for Le chien'),
@@ -136,26 +139,26 @@ it('shares authoritative votes between quick rating, native detail and the prese
   expect(mockLoad).toHaveBeenCalledTimes(1);
 });
 it('reauthorizes a direct post entry and supplies a fixed safe back destination', async () => {
-  const app = renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
+  const app = await renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
   await screen.findByText('Le chien');
   expect(mockGateway).toHaveBeenCalledWith(
     expect.objectContaining({ userId: mockSession.user.id }),
     { submissionId: item.id },
   );
   expect(mockLoad).toHaveBeenCalledTimes(1);
-  fireEvent.press(screen.getByLabelText('Back to Discover'));
+  await fireEvent.press(screen.getByLabelText('Back to Discover'));
   await screen.findByLabelText('Search words and people');
   expect(app.getPathname()).toBe('/discover');
 });
 it('rejects malformed direct IDs without fetching or accepting route injection', async () => {
-  renderRouter(routes, { initialUrl: '/post?submissionId=https%3A%2F%2Fevil.test' });
+  await renderRouter(routes, { initialUrl: '/post?submissionId=https%3A%2F%2Fevil.test' });
   await screen.findByText('Photo unavailable');
   expect(mockLoad).not.toHaveBeenCalled();
   expect(screen.getByLabelText('Back to Discover')).toBeVisible();
 });
 it('keeps owner details non-rateable and removes a displayed post after privacy invalidation', async () => {
   mockItem = { ...item, canRate: false };
-  renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
+  await renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
   await screen.findByText('Your photo');
   expect(screen.queryByLabelText('5 — Perfect match for Le chien')).toBeNull();
   mockLoad.mockResolvedValue({ items: [], hasMore: false });
@@ -167,11 +170,11 @@ it('keeps owner details non-rateable and removes a displayed post after privacy 
 });
 it('keeps native detail navigation on short background while clearing inactive photo presentation', async () => {
   const changes = jest.spyOn(AppState, 'addEventListener');
-  const app = renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
+  const app = await renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
   await screen.findByLabelText('Photo of Le chien');
   const count = mockLoad.mock.calls.length;
   const listeners = changes.mock.calls.map((call) => call[1]);
-  act(() => listeners.forEach((listener) => listener('background')));
+  await act(() => listeners.forEach((listener) => listener('background')));
   expect(screen.queryByLabelText('Photo of Le chien')).toBeNull();
   expect(app.getPathname()).toBe('/post');
   await act(async () => listeners.forEach((listener) => listener('active')));
@@ -186,13 +189,13 @@ it('reconciles a detail rating interrupted by back navigation without replaying 
         acknowledge = resolve;
       }),
   );
-  renderRouter(routes, { initialUrl: '/discover' });
-  fireEvent.press(await screen.findByLabelText('Open photo: Le chien'));
-  fireEvent.press(await screen.findByLabelText('Rate photo: Le chien'));
-  fireEvent.press(await screen.findByLabelText('5 — Perfect match for Le chien'));
+  await renderRouter(routes, { initialUrl: '/discover' });
+  await fireEvent.press(await screen.findByLabelText('Open photo: Le chien'));
+  await fireEvent.press(await screen.findByLabelText('Rate photo: Le chien'));
+  await fireEvent.press(await screen.findByLabelText('5 — Perfect match for Le chien'));
   await waitFor(() => expect(mockRate).toHaveBeenCalledTimes(1));
   mockItem = { ...item, viewerRating: 5, averageRating: 5, ratingCount: 1 };
-  act(() => router.back());
+  await act(() => router.back());
   await screen.findByLabelText('Your rating: 5 — Perfect match. Edit rating for Le chien');
   await act(async () =>
     acknowledge({ viewerRating: 5, averageRating: 5, ratingCount: 1, canRate: true }),
@@ -201,14 +204,14 @@ it('reconciles a detail rating interrupted by back navigation without replaying 
 });
 
 it('does not turn an invalidated source into fresh detail metadata while source reconciliation is pending', async () => {
-  renderRouter(routes, { initialUrl: '/discover' });
+  await renderRouter(routes, { initialUrl: '/discover' });
   await screen.findByText('Le chien');
   mockLoad.mockReturnValueOnce(new Promise(() => {}));
-  act(() => invalidateServerData(['discover']));
+  await act(() => invalidateServerData(['discover']));
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(2));
   mockLoad.mockResolvedValue({ items: [], hasMore: false });
   mockPreviews.mockResolvedValue({ items: [], photos: {} });
-  fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('Open photo: Le chien'));
   await screen.findByText('Photo unavailable');
   expect(mockLoad).toHaveBeenCalledTimes(3);
   expect(screen.queryByText('Le chien')).toBeNull();
@@ -221,7 +224,7 @@ it('keeps native navigation and a post skeleton while loading; retry appears onl
       reject = fail;
     }),
   );
-  renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
+  await renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
   await screen.findByLabelText('Loading photo');
   expect(screen.getByLabelText('Back to Discover')).toBeVisible();
   expect(screen.queryByText('Try again')).toBeNull();
@@ -229,21 +232,21 @@ it('keeps native navigation and a post skeleton while loading; retry appears onl
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(1));
   await act(async () => reject(new Error('Offline')));
   expect(await screen.findByText('Try again')).toBeVisible();
-  fireEvent.press(screen.getByText('Try again'));
+  await fireEvent.press(screen.getByText('Try again'));
   await screen.findByText('Le chien');
   expect(mockLoad).toHaveBeenCalledTimes(2);
 });
 it('keeps cached pixels and context during a failed post refresh with a small recovery action', async () => {
-  renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
+  await renderRouter(routes, { initialUrl: `/post?submissionId=${item.id}` });
   const image = await screen.findByLabelText('Photo of Le chien');
-  fireEvent(image, 'load');
+  await fireEvent(image, 'load');
   let reject = (_: Error) => {};
   mockLoad.mockReturnValueOnce(
     new Promise((_, fail) => {
       reject = fail;
     }),
   );
-  act(() => invalidateServerData(['discover']));
+  await act(() => invalidateServerData(['discover']));
   await screen.findByText('Refreshing photo…');
   expect(screen.getByLabelText('Photo of Le chien')).toHaveProp('source', {
     uri: mockPhotos()[item.id],

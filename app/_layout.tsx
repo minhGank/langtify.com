@@ -45,7 +45,13 @@ export function RootNavigator() {
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <NotificationProvider>
-        <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'default' }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            headerTransparent: false,
+            animation: reduced ? 'none' : 'default',
+          }}
+        >
           <Stack.Protected
             guard={status === 'loading' || status === 'error' || status === 'unconfigured'}
           >

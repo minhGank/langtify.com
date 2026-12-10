@@ -26,13 +26,13 @@ beforeEach(() => {
 it('does not start recovery reads while backgrounded or from an obsolete foreground callback', async () => {
   AppState.currentState = 'background';
   const listeners = jest.spyOn(AppState, 'addEventListener');
-  const { unmount } = render(
+  const { unmount } = await render(
     <UnfinishedPhotos userId="owner" token="token" currentAssignments={[]} />,
   );
   await act(async () => {});
   expect(mockLoad).not.toHaveBeenCalled();
   const callback = listeners.mock.calls.at(-1)?.[1];
-  unmount();
+  await unmount();
   AppState.currentState = 'active';
   await act(async () => callback?.('active'));
   expect(mockLoad).not.toHaveBeenCalled();
@@ -42,8 +42,10 @@ it('recovers earlier-date operations even when today has different assignments o
     { assignmentId: 'yesterday', targetTerm: 'la fenêtre' },
     { assignmentId: 'today', targetTerm: 'bondé' },
   ]);
-  render(<UnfinishedPhotos userId="owner" token="owner-token" currentAssignments={['today']} />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Resume La fenêtre photo' }));
+  await render(
+    <UnfinishedPhotos userId="owner" token="owner-token" currentAssignments={['today']} />,
+  );
+  await fireEvent.press(await screen.findByRole('button', { name: 'Resume La fenêtre photo' }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/photo',
     params: { assignmentId: 'yesterday' },
@@ -52,8 +54,8 @@ it('recovers earlier-date operations even when today has different assignments o
 });
 it('offers retry when recovery history is offline', async () => {
   mockLoad.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([]);
-  render(<UnfinishedPhotos userId="owner" token="token" currentAssignments={[]} />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
+  await render(<UnfinishedPhotos userId="owner" token="token" currentAssignments={[]} />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Try again' }));
   await waitFor(() =>
     expect(screen.queryByText('We couldn’t load your unfinished photos. Try again.')).toBeNull(),
   );
@@ -67,13 +69,13 @@ it('does not restore another account’s pending operations after unmount', asyn
       }),
     )
     .mockResolvedValue([]);
-  const view = render(
+  const view = await render(
     <View>
       <UnfinishedPhotos key="old" userId="old" token="old-token" currentAssignments={[]} />
     </View>,
   );
   await waitFor(() => expect(mockLoad).toHaveBeenCalledWith('old', 'old-token'));
-  view.rerender(
+  await view.rerender(
     <View>
       <UnfinishedPhotos key="new" userId="new" token="new-token" currentAssignments={[]} />
     </View>,

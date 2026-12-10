@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from '@/components/ui/app-text';
 import { IconButton } from '@/components/ui/icon-button';
 import { MotionView } from '@/components/ui/motion-view';
-import { nativeBackFallback } from '@/components/ui/native-back';
+import { NativeBackOptions } from '@/components/ui/native-back';
 import { useAuth } from '@/features/auth/auth-provider';
 import { useAppTheme } from '@/hooks/use-app-theme';
 import { serverScope } from '@/lib/server-cache';
@@ -73,7 +72,7 @@ function ExploreContent({
       edges={['left', 'right', 'bottom']}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <Stack.Screen options={{ headerLeft: nativeBackFallback() }} />
+      <NativeBackOptions />
       <View style={styles.header}>
         <View
           style={[

@@ -38,14 +38,18 @@ beforeEach(() => {
 });
 
 it('validates the language pair and saves the selected CEFR with the persisted timezone', async () => {
-  render(<LearningSettingsScreen />);
-  fireEvent.press(within(screen.getByLabelText('Learning language')).getByLabelText('English'));
-  fireEvent.press(screen.getByText('Save learning preferences'));
+  await render(<LearningSettingsScreen />);
+  await fireEvent.press(
+    within(screen.getByLabelText('Learning language')).getByLabelText('English'),
+  );
+  await fireEvent.press(screen.getByText('Save learning preferences'));
   expect(mockUpdateLearning).not.toHaveBeenCalled();
   expect(screen.getByText('Choose two different languages.')).toBeVisible();
-  fireEvent.press(within(screen.getByLabelText('Learning language')).getByLabelText('French'));
-  fireEvent.press(screen.getByLabelText('Advanced'));
-  fireEvent.press(screen.getByText('Save learning preferences'));
+  await fireEvent.press(
+    within(screen.getByLabelText('Learning language')).getByLabelText('French'),
+  );
+  await fireEvent.press(screen.getByLabelText('Advanced'));
+  await fireEvent.press(screen.getByText('Save learning preferences'));
   await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
   expect(mockUpdateLearning).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -66,14 +70,14 @@ it('ignores an uncertain settings response after switching accounts', async () =
       finish = resolve;
     }),
   );
-  const view = render(<LearningSettingsScreen />);
-  fireEvent.press(screen.getByLabelText('Advanced'));
-  fireEvent.press(screen.getByText('Save learning preferences'));
+  const view = await render(<LearningSettingsScreen />);
+  await fireEvent.press(screen.getByLabelText('Advanced'));
+  await fireEvent.press(screen.getByText('Save learning preferences'));
   await waitFor(() => expect(mockUpdateLearning).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockUpdateLearning.mock.calls[0][1];
   mockSession = makeSession('another-account');
   mockAccount = makeAccount('another-account');
-  view.rerender(<LearningSettingsScreen />);
+  await view.rerender(<LearningSettingsScreen />);
   await act(async () => finish());
   expect(signal.aborted).toBe(true);
   expect(mockReload).not.toHaveBeenCalled();

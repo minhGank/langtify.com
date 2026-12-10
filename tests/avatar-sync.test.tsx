@@ -219,7 +219,7 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 it('confirmed save updates every mounted self-avatar from initials, then replaces/removes it without refreshing page metadata', async () => {
-  render(
+  await render(
     <>
       <AvatarEditor identity={identity()} username="learner" onChanged={jest.fn()} />
       <Surfaces />
@@ -229,15 +229,15 @@ it('confirmed save updates every mounted self-avatar from initials, then replace
   const reads = [mockProfile, mockSearch, mockComments, mockConnections, mockFeed].map(
     (mock) => mock.mock.calls.length,
   );
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-  fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
   await waitFor(() => expectAvatars('data:image/jpeg;base64,/9j/2Q=='));
   expect(mockOwn).toHaveBeenCalledTimes(1);
   expect(mockPreviews).not.toHaveBeenCalled(); // exact trusted uploaded pixels reused
   const newer = new Uint8Array([255, 216, 255, 1, 255, 217]);
-  act(() => avatarChanged(identity(), { avatarId: id(11) }, newer));
+  await act(() => avatarChanged(identity(), { avatarId: id(11) }, newer));
   await waitFor(() => expectAvatars('data:image/jpeg;base64,/9j/Af/Z'));
-  act(() => avatarChanged(identity(), { avatarId: null }));
+  await act(() => avatarChanged(identity(), { avatarId: null }));
   await waitFor(() => expectAvatars());
   expect(
     [mockProfile, mockSearch, mockComments, mockConnections, mockFeed].map(
@@ -246,11 +246,11 @@ it('confirmed save updates every mounted self-avatar from initials, then replace
   ).toEqual(reads);
 });
 it('future/cached screens use the receipt even when their retained page still says no avatar', async () => {
-  const view = render(<Surfaces />);
+  const view = await render(<Surfaces />);
   await waitFor(() => expectAvatars());
-  view.unmount();
-  act(() => avatarChanged(identity(), { avatarId: id(10) }, pixels));
-  render(<Surfaces />);
+  await view.unmount();
+  await act(() => avatarChanged(identity(), { avatarId: id(10) }, pixels));
+  await render(<Surfaces />);
   await waitFor(() => expectAvatars('data:image/jpeg;base64,/9j/2Q=='));
   expect(mockOwn).toHaveBeenCalledTimes(1);
 });
@@ -261,14 +261,14 @@ it('a late current-pointer read cannot undo a confirmed mutation, and another ac
       finish = resolve;
     }),
   );
-  const view = render(<Surfaces />);
+  const view = await render(<Surfaces />);
   await waitFor(() => expect(mockOwn).toHaveBeenCalledTimes(1));
-  act(() => avatarChanged(identity(), { avatarId: id(10) }, pixels));
+  await act(() => avatarChanged(identity(), { avatarId: id(10) }, pixels));
   await act(async () => finish({ avatarId: null }));
   await waitFor(() => expectAvatars('data:image/jpeg;base64,/9j/2Q=='));
-  view.unmount();
+  await view.unmount();
   mockSession = makeSession('another-user');
-  render(<Surfaces />);
+  await render(<Surfaces />);
   await waitFor(() => expectAvatars());
   expect(ownAvatarEntry(identity()).getSnapshot().data).toEqual({ avatarId: null });
 });
@@ -298,7 +298,7 @@ it('inbox follower avatars batch controlled access; anonymous rating/daily event
     unreadCount: 2,
     readCursor: null,
   });
-  render(<InboxContent identity={identity()} />);
+  await render(<InboxContent identity={identity()} />);
   await waitFor(() => expect(screen.getByLabelText("friend's profile photo")).toHaveProp('source'));
   expect(mockPreviews).toHaveBeenCalledWith([id(12)], expect.any(AbortSignal));
   mockInbox.mockResolvedValue({
@@ -307,7 +307,7 @@ it('inbox follower avatars batch controlled access; anonymous rating/daily event
     unreadCount: 1,
     readCursor: null,
   });
-  act(() =>
+  await act(() =>
     invalidateServerData(['inbox'], { scope: serverScope(identity().userId, identity().token) }),
   );
   await waitFor(() =>
@@ -321,10 +321,10 @@ it.each([true, false])(
     const resultId = current ? id(10) : id(11);
     mockApi.reserve.mockResolvedValue({ id: id(10), storagePath: 'fixture.jpg', current });
     mockApi.finalize.mockResolvedValue({ avatarId: resultId });
-    render(<AvatarEditor identity={identity()} username="learner" onChanged={jest.fn()} />);
+    await render(<AvatarEditor identity={identity()} username="learner" onChanged={jest.fn()} />);
     await waitFor(() => expect(mockOwn).toHaveBeenCalledTimes(1));
-    fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-    fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
     await waitFor(() =>
       expect(mockPreviews).toHaveBeenCalledWith([resultId], expect.any(AbortSignal)),
     );

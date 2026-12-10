@@ -1,6 +1,6 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { BackHandler, Pressable, StyleSheet, View, type TextInput } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { GoogleButton, useGoogleLogin } from './oauth/google-button';
 import { AppText } from '@/components/ui/app-text';
 import { BrandLogo } from '@/components/ui/brand-logo';
@@ -20,7 +20,7 @@ export function AuthScreen({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const { colors } = useAppTheme();
   const signingUp = mode === 'sign-up';
   const auth = useEmailAuth(signingUp, google.busy);
-  const passwordInput = useRef<TextInput>(null);
+  const passwordInput = useRef<TextInputInstance>(null);
   const [showPassword, setShowPassword] = useState(false);
   const busy = !!auth.operation || google.busy;
   useFocusEffect(

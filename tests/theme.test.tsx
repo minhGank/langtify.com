@@ -26,7 +26,7 @@ function Page({ title }: { title: string }) {
 
 afterEach(() => jest.restoreAllMocks());
 
-it('updates nested surfaces and text on live theme changes without subscription gaps', () => {
+it('updates nested surfaces and text on live theme changes without subscription gaps', async () => {
   let scheme: 'light' | 'dark' = 'light';
   const listeners = new Set<Parameters<typeof Appearance.addChangeListener>[0]>();
   jest.spyOn(Appearance, 'getColorScheme').mockImplementation(() => scheme);
@@ -34,23 +34,23 @@ it('updates nested surfaces and text on live theme changes without subscription 
     listeners.add(listener);
     return { remove: () => listeners.delete(listener) };
   });
-  const view = render(<Page title="Profile" />);
+  const view = await render(<Page title="Profile" />);
   const subscriptions = subscribe.mock.calls.length;
   expect(subscriptions).toBeGreaterThan(0);
   expect(screen.getByTestId('page')).toHaveStyle({ backgroundColor: palette.light.background });
 
   for (const next of ['dark', 'light', 'dark'] as const) {
-    act(() => {
+    await act(() => {
       scheme = next;
       listeners.forEach((listener) => listener({ colorScheme: next }));
     });
     expect(screen.getByTestId('page')).toHaveStyle({ backgroundColor: palette[next].background });
     expect(screen.getByTestId('card')).toHaveStyle({ backgroundColor: palette[next].surface });
     expect(screen.getByTestId('card-label')).toHaveStyle({ color: palette[next].textPrimary });
-    view.rerender(<Page title={`Profile in ${next}`} />);
+    await view.rerender(<Page title={`Profile in ${next}`} />);
     expect(subscribe).toHaveBeenCalledTimes(subscriptions);
   }
 
-  view.unmount();
+  await view.unmount();
   expect(listeners.size).toBe(0);
 });

@@ -1,16 +1,23 @@
-import { router } from 'expo-router';
+import { router, Stack, useCanGoBack } from 'expo-router';
 import { IconButton } from './icon-button';
 
-// Return undefined during ordinary stack navigation so iOS keeps its native
-// back item and interactive edge gesture. Direct entries get one fixed fallback.
-export function nativeBackFallback() {
-  return router.canGoBack()
-    ? undefined
-    : () => (
-        <IconButton
-          name="chevron-back"
-          label="Back to Discover"
-          onPress={() => router.replace('/discover')}
-        />
-      );
+// Read navigation state through the render-safe hook. Direct entries get one
+// fixed fallback; normal stack entries retain iOS back and edge-swipe behavior.
+export function NativeBackOptions() {
+  const canGoBack = useCanGoBack();
+  return (
+    <Stack.Screen
+      options={{
+        headerLeft: canGoBack
+          ? undefined
+          : () => (
+              <IconButton
+                name="chevron-back"
+                label="Back to Discover"
+                onPress={() => router.replace('/discover')}
+              />
+            ),
+      }}
+    />
+  );
 }

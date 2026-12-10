@@ -132,12 +132,12 @@ it('holds foreground refresh behind interrupted-commit recovery on cold restorat
   stop();
 });
 it('renders a working Google button, disables repeated taps and cancels safely', async () => {
-  const app = render(<GoogleButton />);
-  fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
-  fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
+  const app = await render(<GoogleButton />);
+  await fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
+  await fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
   await waitFor(() => expect(mockBrowser).toHaveBeenCalledTimes(1));
   expect(app.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
-  fireEvent.press(app.getByRole('button', { name: 'Cancel Google sign-in' }));
+  await fireEvent.press(app.getByRole('button', { name: 'Cancel Google sign-in' }));
   await app.findByText('Google sign-in cancelled.');
   expect(mockSetSession).not.toHaveBeenCalled();
   expect(app.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
@@ -145,10 +145,10 @@ it('renders a working Google button, disables repeated taps and cancels safely',
 it('unmounting the login screen rejects its later browser response', async () => {
   const browser = deferred<{ type: string; url: string }>();
   mockBrowser.mockReturnValue(browser.promise);
-  const app = render(<GoogleButton />);
-  fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
+  const app = await render(<GoogleButton />);
+  await fireEvent.press(app.getByRole('button', { name: 'Continue with Google' }));
   await waitFor(() => expect(mockBrowser).toHaveBeenCalled());
-  app.unmount();
+  await app.unmount();
   await act(async () => {
     browser.resolve({ type: 'success', url: callback });
   });
@@ -171,7 +171,7 @@ it.each([false, true])(
         subscribeAuth((event, session) => listener(session, event)),
       loadAccount,
     };
-    const app = renderHook(() => useSessionState(gateway));
+    const app = await renderHook(() => useSessionState(gateway));
     await waitFor(() => expect(app.result.current.status).toBe('signed-out'));
     await begin();
     await act(async () => {
@@ -181,7 +181,7 @@ it.each([false, true])(
     expect(app.result.current.account).toBe(account);
     expect(loadAccount).toHaveBeenCalledWith(google().user.id);
     // Same UUID after another provider sign-in reads the same records; there is no creation/merge API.
-    act(() => mockListener('SIGNED_IN', google()));
+    await act(() => mockListener('SIGNED_IN', google()));
     await waitFor(() => expect(loadAccount).toHaveBeenCalledTimes(2));
     expect(app.result.current.account).toBe(account);
     await act(async () => {
@@ -450,7 +450,7 @@ it('admits a verified email through the existing session/onboarding authority', 
       subscribeAuth((event, session) => listener(session, event)),
     loadAccount,
   };
-  const view = renderHook(() => useSessionState(gateway));
+  const view = await renderHook(() => useSessionState(gateway));
   await waitFor(() => expect(view.result.current.status).toBe('signed-out'));
   await act(async () => {
     await verifySignupCode('learner@example.test', '123456', () => true);

@@ -36,7 +36,9 @@ async function mounted(overrides: Partial<Options> = {}) {
     remove: jest.fn(),
     ...overrides,
   };
-  const hook = renderHook((props: Options) => useLibraryPhoto(props), { initialProps: options });
+  const hook = await renderHook((props: Options) => useLibraryPhoto(props), {
+    initialProps: options,
+  });
   await act(async () => {});
   return { ...hook, options, fixture };
 }
@@ -108,7 +110,7 @@ it('rejects stale historical eligibility after switching the same assignment to 
   const { result, options, rerender } = await mounted({ gateway: historical.gateway });
   const daily = photoFixture();
   daily.gateway.canChooseLibraryPhoto.mockResolvedValue(false);
-  rerender({ ...options, gateway: daily.gateway });
+  await rerender({ ...options, gateway: daily.gateway });
   await act(async () => eligibility.resolve(true));
   expect(result.current.available).toBe(false);
   await act(async () => result.current.choose());
@@ -147,7 +149,7 @@ it('coalesces repeated taps and uses the common secure preprocessing without sub
   picker.mockReturnValueOnce(selection.promise);
   const { result, options, fixture } = await mounted();
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.choose();
     void result.current.choose();
     void result.current.choose();
@@ -178,7 +180,7 @@ it.each(['inactive', 'background'] as const)(
     picker.mockReturnValueOnce(selection.promise);
     const { result, options, fixture } = await mounted();
     let pending: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       pending = result.current.choose();
     });
     await appState(state);
@@ -198,7 +200,7 @@ it('defers a prepared preview until foreground without losing it on iOS inactive
   prepare.mockReturnValueOnce(preprocessing.promise);
   const { result, options } = await mounted();
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.choose();
   });
   await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1));
@@ -218,12 +220,12 @@ it.each(['blur', 'unmount', 'gateway', 'user', 'assignment'] as const)(
     picker.mockReturnValueOnce(selection.promise);
     const { result, rerender, unmount, options } = await mounted();
     let pending: Promise<void> | undefined;
-    act(() => {
+    await act(() => {
       pending = result.current.choose();
     });
-    if (change === 'unmount') unmount();
+    if (change === 'unmount') await unmount();
     else
-      rerender({
+      await rerender({
         ...options,
         ...(change === 'blur' ? { enabled: false } : {}),
         ...(change === 'gateway' ? { gateway: photoFixture().gateway } : {}),
@@ -247,13 +249,13 @@ it('aborts the foreground wait on screen loss and never installs the old selecti
   picker.mockReturnValueOnce(selection.promise);
   const { result, unmount, options } = await mounted();
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.choose();
   });
   await appState('background');
   await act(async () => selection.resolve(picked));
   expect(listeners.size).toBe(1);
-  unmount();
+  await unmount();
   await act(async () => pending);
   expect(listeners.size).toBe(0);
   await appState('active');
@@ -266,13 +268,13 @@ it('removes only the previous scope draft when an account changes during preproc
   prepare.mockReturnValueOnce(preprocessing.promise);
   const { result, rerender, options } = await mounted();
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.choose();
   });
   await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1));
   const newRemove = jest.fn();
   const newPrepared = jest.fn();
-  rerender({
+  await rerender({
     ...options,
     gateway: photoFixture().gateway,
     userId: '45000000-0000-4000-8000-000000000009',
@@ -321,7 +323,7 @@ it('clears the previous account permission error on a gateway change', async () 
   const { result, options, rerender } = await mounted();
   await act(async () => result.current.choose());
   expect(result.current.permissionDenied).toBe(true);
-  rerender({ ...options, gateway: photoFixture().gateway });
+  await rerender({ ...options, gateway: photoFixture().gateway });
   await act(async () => {});
   expect(result.current.permissionDenied).toBe(false);
   expect(result.current.error).toBe('');
@@ -342,7 +344,7 @@ it('rechecks eligibility after an explicit assignment refresh without elapsed-ti
   const { result, options, rerender } = await mounted({ gateway: fixture.gateway });
   expect(result.current.available).toBe(false);
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(1);
-  rerender({ ...options, eligibilityRevision: { assignmentId: photoAssignment } });
+  await rerender({ ...options, eligibilityRevision: { assignmentId: photoAssignment } });
   await waitFor(() => expect(result.current.available).toBe(true));
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(2);
 });
@@ -352,11 +354,11 @@ it('preserves an open picker when the same assignment refreshes on native foregr
   picker.mockReturnValueOnce(selection.promise);
   const { result, options, rerender } = await mounted();
   let pending: Promise<void> | undefined;
-  act(() => {
+  await act(() => {
     pending = result.current.choose();
   });
   await appState('background');
-  rerender({ ...options, eligibilityRevision: { assignmentId: photoAssignment } });
+  await rerender({ ...options, eligibilityRevision: { assignmentId: photoAssignment } });
   await act(async () => {});
   expect(result.current.busy).toBe(true);
   await act(async () => selection.resolve(picked));
@@ -370,7 +372,7 @@ it('preserves an open picker when the same assignment refreshes on native foregr
 it('rejects a retained picker button callback from an obsolete gateway lifetime', async () => {
   const { result, options, rerender } = await mounted();
   const oldChoose = result.current.choose;
-  rerender({ ...options, gateway: photoFixture().gateway });
+  await rerender({ ...options, gateway: photoFixture().gateway });
   await waitFor(() => expect(result.current.available).toBe(true));
   await act(async () => oldChoose());
   expect(picker).not.toHaveBeenCalled();
@@ -382,7 +384,7 @@ it('ignores a late old-scope eligibility response after an account gateway chang
   const eligibility = deferred<boolean>();
   first.gateway.canChooseLibraryPhoto.mockReturnValueOnce(eligibility.promise);
   const { result, options, rerender } = await mounted({ gateway: first.gateway });
-  rerender({ ...options, gateway: photoFixture().gateway });
+  await rerender({ ...options, gateway: photoFixture().gateway });
   await waitFor(() => expect(result.current.available).toBe(true));
   await act(async () => eligibility.resolve(false));
   expect(result.current.available).toBe(true);
@@ -396,7 +398,7 @@ it('exposes a safe eligibility failure and recovers through an explicit retry', 
     'We couldn’t check whether you can add a photo. Check your connection and try again.',
   );
   expect(result.current.available).toBe(false);
-  act(() => result.current.retryEligibility());
+  await act(() => result.current.retryEligibility());
   await waitFor(() => expect(result.current.available).toBe(true));
   expect(result.current.eligibilityError).toBe('');
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(2);
@@ -408,7 +410,7 @@ it('never presents an unavailable historical word as a retryable network failure
   fixture.gateway.canChooseLibraryPhoto.mockResolvedValue(false);
   const { result } = await mounted({ gateway: fixture.gateway });
   expect(result.current.eligibilityError).toBe('');
-  act(() => result.current.retryEligibility());
+  await act(() => result.current.retryEligibility());
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(1);
   expect(result.current.available).toBe(false);
 });
@@ -420,7 +422,7 @@ it('coalesces duplicate retry taps before render and throughout the pending read
   const eligibility = deferred<boolean>();
   fixture.gateway.canChooseLibraryPhoto.mockReturnValueOnce(eligibility.promise);
   const retry = result.current.retryEligibility;
-  act(() => {
+  await act(() => {
     retry();
     retry();
     retry();
@@ -429,7 +431,7 @@ it('coalesces duplicate retry taps before render and throughout the pending read
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(2);
   expect(result.current.available).toBe(false);
   expect(result.current.eligibilityError).toBe('');
-  act(() => retry());
+  await act(() => retry());
   expect(fixture.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(2);
   await act(async () => eligibility.resolve(true));
   expect(result.current.available).toBe(true);
@@ -441,7 +443,7 @@ it('never reuses previous-account eligibility while the new account read is pend
   const second = photoFixture();
   const eligibility = deferred<boolean>();
   second.gateway.canChooseLibraryPhoto.mockReturnValueOnce(eligibility.promise);
-  rerender({ ...options, gateway: second.gateway });
+  await rerender({ ...options, gateway: second.gateway });
   expect(result.current.available).toBe(false);
   expect(result.current.eligibilityError).toBe('');
   await act(async () => result.current.choose());
@@ -456,10 +458,10 @@ it('clears a previous account eligibility error and rejects its retained retry c
   const { result, options, rerender } = await mounted({ gateway: first.gateway });
   const retry = result.current.retryEligibility;
   const second = photoFixture();
-  rerender({ ...options, gateway: second.gateway });
+  await rerender({ ...options, gateway: second.gateway });
   expect(result.current.eligibilityError).toBe('');
   await waitFor(() => expect(result.current.available).toBe(true));
-  act(() => retry());
+  await act(() => retry());
   expect(first.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(1);
   expect(second.gateway.canChooseLibraryPhoto).toHaveBeenCalledTimes(1);
 });
@@ -476,7 +478,7 @@ it('aborts an explicitly superseded eligibility read and discards its late resul
     }),
   };
   const { result, options, rerender } = await mounted({ gateway });
-  rerender({ ...options, eligibilityRevision: {} });
+  await rerender({ ...options, eligibilityRevision: {} });
   expect(signals).toHaveLength(2);
   expect(signals[0].aborted).toBe(true);
   expect(signals[1].aborted).toBe(false);

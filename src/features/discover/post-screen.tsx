@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { nativeBackFallback } from '@/components/ui/native-back';
+import { NativeBackOptions } from '@/components/ui/native-back';
 import { useAuth } from '@/features/auth/auth-provider';
 import { serverScope } from '@/lib/server-cache';
 import { feedGateway, type FeedIdentity } from '@/services/discover';
@@ -34,7 +34,7 @@ export function PostScreen() {
     account.languages.find((item) => item.id === identity.targetLanguageId)?.name ?? 'Photo';
   return (
     <>
-      <Stack.Screen options={{ headerLeft: nativeBackFallback() }} />
+      <NativeBackOptions />
       {id ? (
         <PostAccess key={postCacheKey(identity, id)} {...identity} id={id} language={language} />
       ) : (

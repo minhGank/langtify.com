@@ -1,8 +1,8 @@
+import type * as LinkingModule from 'expo-linking';
 import { Platform } from 'react-native';
 import { getLinkingConfig } from 'expo-router/build/getLinkingConfig';
 import { getExactRoutes } from 'expo-router/build/getRoutes';
 import { getMockContext } from 'expo-router/build/testing-library/mock-config';
-import { defaultRouteInfo } from 'expo-router/build/global-state/getRouteInfoFromState';
 import { extractExpoPathFromURL } from 'expo-router/build/fork/extractPathFromURL';
 import { redirectSystemPath } from '../app/+native-intent';
 import { listenOAuthReturns } from '@/features/auth/oauth/return-queue';
@@ -11,6 +11,7 @@ let mockInitialUrl = '';
 let mockUrlEvent: (event: { url: string }) => void | Promise<void> = () => {};
 const mockRemove = jest.fn();
 jest.mock('expo-linking', () => ({
+  ...jest.requireActual<typeof LinkingModule>('expo-linking'),
   getLinkingURL: () => mockInitialUrl,
   createURL: () => 'langtify://',
   addEventListener: (_type: string, callback: typeof mockUrlEvent) => {
@@ -18,9 +19,13 @@ jest.mock('expo-linking', () => ({
     return { remove: mockRemove };
   },
 }));
-jest.mock('decode-uri-component', () => () => {
-  throw new Error('Vulnerable decoder reached through configured native linking');
-});
+jest.mock(
+  'decode-uri-component',
+  () => () => {
+    throw new Error('Vulnerable decoder reached through configured native linking');
+  },
+  { virtual: true },
+);
 
 function linkingConfiguration() {
   // Exercise Expo's real config factory and Langtify's real native-intent hook.
@@ -33,7 +38,7 @@ function linkingConfiguration() {
   });
   const routes = getExactRoutes(context);
   if (!routes) throw new Error('Missing linking test routes');
-  return getLinkingConfig(routes, context, () => defaultRouteInfo, {
+  return getLinkingConfig(routes, context, {
     metaOnly: true,
     skipGenerated: true,
     sitemap: false,

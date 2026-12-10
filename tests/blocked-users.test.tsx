@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 it('uses one recognition avatar batch and opens a blocked route without unblocking', async () => {
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   await screen.findByText('@learner1');
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(1));
   expect(mockAvatars).toHaveBeenCalledWith(
@@ -77,7 +77,7 @@ it('uses one recognition avatar batch and opens a blocked route without unblocki
     expect.any(AbortSignal),
     'blocked',
   );
-  fireEvent.press(screen.getByLabelText('View blocked account @learner1'));
+  await fireEvent.press(screen.getByLabelText('View blocked account @learner1'));
   expect(router.push).toHaveBeenCalledWith({
     pathname: '/public-profile',
     params: { blockId: id(1) },
@@ -88,30 +88,30 @@ it('uses one recognition avatar batch and opens a blocked route without unblocki
 });
 it('shows only recognition while blocked and requires explicit unblock', async () => {
   mockParams = { blockId: id(1) };
-  render(<PublicProfileScreen />);
+  await render(<PublicProfileScreen />);
   await screen.findByText('Blocked account');
   expect(screen.getByText('@learner1')).toBeVisible();
   expect(screen.queryByText(/Level|Followers|Following|Public photos/)).toBeNull();
   expect(mockPublic).not.toHaveBeenCalled();
   expect(mockUnblock).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Unblock'));
+  await fireEvent.press(screen.getByText('Unblock'));
   await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
   expect(mockUnblock).toHaveBeenCalledWith(id(1), expect.any(AbortSignal));
 });
-it('rejects ambiguous or arbitrary blocked routes without attempting normal profile reads', () => {
+it('rejects ambiguous or arbitrary blocked routes without attempting normal profile reads', async () => {
   mockParams = { blockId: '../other', profileId: id(1) };
-  render(<PublicProfileScreen />);
+  await render(<PublicProfileScreen />);
   expect(screen.getByText('This blocked account is unavailable.')).toBeVisible();
   expect(mockPublic).not.toHaveBeenCalled();
   expect(mockProfile).not.toHaveBeenCalled();
 });
 it('retains the cached list when returning from a profile, without elapsed-time fetching', async () => {
   jest.useFakeTimers();
-  const first = render(<BlockedUsersScreen />);
+  const first = await render(<BlockedUsersScreen />);
   await act(async () => {});
-  first.unmount();
+  await first.unmount();
   await act(async () => jest.advanceTimersByTime(3600000));
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   await act(async () => {});
   expect(screen.getByText('@learner1')).toBeVisible();
   expect(mockBlocks).toHaveBeenCalledTimes(1);
@@ -128,10 +128,10 @@ it('bounds paginated identity rows to forty and preserves cursor after unblockin
     })),
     hasMore: true,
   }));
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   for (let i = 0; i < 3; i++) {
     const button = await screen.findByText('More accounts');
-    await act(async () => fireEvent.press(button));
+    await act(async () => await fireEvent.press(button));
   }
   const entry = blockedCache.entry(
     `${serverScope(mockSession.user.id, mockSession.access_token)}:blocked-users`,
@@ -141,10 +141,10 @@ it('bounds paginated identity rows to forty and preserves cursor after unblockin
   const tail = entry.getSnapshot().data?.items.at(-1);
   expect(tail?.id).toBe(id(80));
   // Virtualized rows may not mount the tail. Reconciliation must preserve its cursor.
-  act(() =>
+  await act(() =>
     unblockChanged({ userId: mockSession.user.id, token: mockSession.access_token }, id(80)),
   );
-  fireEvent.press(screen.getByText('More accounts'));
+  await fireEvent.press(screen.getByText('More accounts'));
   await waitFor(() => expect(mockBlocks).toHaveBeenLastCalledWith(id(80), expect.any(AbortSignal)));
 });
 it('does not install an old-account blocked profile or avatar response', async () => {
@@ -157,12 +157,12 @@ it('does not install an old-account blocked profile or avatar response', async (
     )
     .mockRejectedValue(new SafetyUnavailable());
   mockParams = { blockId: id(1) };
-  const view = render(<PublicProfileScreen />);
+  const view = await render(<PublicProfileScreen />);
   await waitFor(() => expect(mockProfile).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockProfile.mock.calls[0][1];
   mockSession = makeSession(id(99));
-  act(() => setServerScope(serverScope(mockSession.user.id, mockSession.access_token)));
-  view.rerender(<PublicProfileScreen />);
+  await act(() => setServerScope(serverScope(mockSession.user.id, mockSession.access_token)));
+  await view.rerender(<PublicProfileScreen />);
   await act(async () => finish(rows[0]));
   expect(signal.aborted).toBe(true);
   expect(screen.queryByText('@learner1')).toBeNull();
@@ -172,8 +172,8 @@ it('shows a concise empty state and a retry action on a genuine failure', async 
   mockBlocks
     .mockRejectedValueOnce(new Error('offline'))
     .mockResolvedValue({ items: [], hasMore: false });
-  render(<BlockedUsersScreen />);
-  fireEvent.press(await screen.findByText('Refresh blocked accounts'));
+  await render(<BlockedUsersScreen />);
+  await fireEvent.press(await screen.findByText('Refresh blocked accounts'));
   await screen.findByText('No blocked accounts');
   expect(mockBlocks).toHaveBeenCalledTimes(2);
 });
@@ -181,10 +181,10 @@ it('shows a concise empty state and a retry action on a genuine failure', async 
 it('explicit refresh retries unavailable avatar batches and returns to the first page only on success', async () => {
   const scroll = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => {});
   mockAvatars.mockResolvedValueOnce({});
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(1));
   await act(async () => {});
-  fireEvent(screen.UNSAFE_getByType(FlatList), 'refresh');
+  await fireEvent(screen.getByTestId('blocked-users-list'), 'refresh');
   await waitFor(() => expect(mockAvatars).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(scroll).toHaveBeenCalledWith({ offset: 0, animated: false }));
   expect(mockBlocks).toHaveBeenCalledTimes(2);

@@ -34,8 +34,8 @@ beforeEach(() => {
   });
   jest.replaceProperty(Platform, 'OS', 'ios');
 });
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await cleanup();
   jest.restoreAllMocks();
   if (initialAppState) Object.defineProperty(AppState, 'currentState', initialAppState);
 });
@@ -72,7 +72,7 @@ it('shares one preference subscription and ignores an initial answer older than 
       answer = resolve;
     }),
   );
-  const view = render(
+  const view = await render(
     <View>
       <Preference label="one" />
       <Preference label="two" />
@@ -85,15 +85,15 @@ it('shares one preference subscription and ignores an initial answer older than 
     answer(false);
   });
   expect(screen.getByText('two: reduced')).toBeVisible();
-  act(() => os.emit(false));
+  await act(() => os.emit(false));
   expect(screen.getByText('one: full')).toBeVisible();
-  view.unmount();
+  await view.unmount();
   expect(os.remove).toHaveBeenCalledTimes(1);
 });
 
 it('stays reduced if preference lookup fails', async () => {
   accessibility(Promise.reject(new Error('unavailable')));
-  render(<Preference label="motion" />);
+  await render(<Preference label="motion" />);
   await act(async () => {});
   expect(screen.getByText('motion: reduced')).toBeVisible();
 });
@@ -102,14 +102,14 @@ it('animates a deliberate change only, stops on reduce-motion changes and never 
   const os = accessibility();
   const animation = { start: jest.fn(), stop: jest.fn(), reset: jest.fn() };
   const timing = jest.spyOn(Animated, 'timing').mockReturnValue(animation);
-  const view = render(
+  const view = await render(
     <MotionView trigger={0} kind="step">
       <Text>Choose a language</Text>
     </MotionView>,
   );
   await act(async () => {});
   expect(timing).not.toHaveBeenCalled();
-  view.rerender(
+  await view.rerender(
     <MotionView trigger={1} kind="step">
       <Text>Your level</Text>
     </MotionView>,
@@ -119,10 +119,10 @@ it('animates a deliberate change only, stops on reduce-motion changes and never 
     expect.objectContaining({ useNativeDriver: true, isInteraction: false }),
   );
   expect(screen.getByText('Your level')).toBeVisible();
-  act(() => os.emit(true));
+  await act(() => os.emit(true));
   expect(animation.stop).toHaveBeenCalled();
   timing.mockClear();
-  view.rerender(
+  await view.rerender(
     <MotionView trigger={2} kind="step">
       <Text>Your username</Text>
     </MotionView>,
@@ -140,20 +140,20 @@ it('finishes visible when an in-flight reward backgrounds and never replays on r
   });
   const animation = { start: jest.fn(), stop: jest.fn(), reset: jest.fn() };
   const spring = jest.spyOn(Animated, 'spring').mockReturnValue(animation);
-  const view = render(
+  const view = await render(
     <MotionView trigger={null} kind="reward">
       <Text>Complete</Text>
     </MotionView>,
   );
   await act(async () => {});
-  view.rerender(
+  await view.rerender(
     <MotionView trigger="receipt" kind="reward">
       <Text>Complete</Text>
     </MotionView>,
   );
   expect(spring).toHaveBeenCalledTimes(1);
-  act(() => state('background'));
-  act(() => state('active'));
+  await act(() => state('background'));
+  await act(() => state('active'));
   expect(animation.stop).toHaveBeenCalled();
   expect(spring).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Complete')).toBeVisible();
@@ -171,18 +171,18 @@ it('does not truncate an admitted entrance on an unrelated parent render', async
       </MotionView>
     </View>
   );
-  const view = render(
+  const view = await render(
     <View>
       <Preference label="motion" />
     </View>,
   );
   await act(async () => {});
-  view.rerender(content(true));
+  await view.rerender(content(true));
   expect(spring).toHaveBeenCalledTimes(1);
-  view.rerender(content(false));
+  await view.rerender(content(false));
   expect(animation.stop).not.toHaveBeenCalled();
   expect(spring).toHaveBeenCalledTimes(1);
-  act(() => os.emit(true));
+  await act(() => os.emit(true));
   expect(animation.stop).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Reward')).toBeVisible();
 });
@@ -195,12 +195,12 @@ it('releases a pressed button if backgrounding interrupts the press-out event', 
     return { remove: jest.fn() };
   });
   const timing = jest.spyOn(Animated, 'timing');
-  render(<Button label="Continue" onPress={jest.fn()} />);
+  await render(<Button label="Continue" onPress={jest.fn()} />);
   await act(async () => {});
-  fireEvent(screen.getByRole('button', { name: 'Continue' }), 'pressIn');
+  await fireEvent(screen.getByRole('button', { name: 'Continue' }), 'pressIn');
   const scale = timing.mock.calls[0][0];
   const reset = jest.spyOn(scale, 'setValue');
-  act(() => state('background'));
+  await act(() => state('background'));
   expect(reset).toHaveBeenCalledWith(1);
   expect(Haptics.impactAsync).not.toHaveBeenCalled();
 });
@@ -208,20 +208,20 @@ it('releases a pressed button if backgrounding interrupts the press-out event', 
 it('keeps routine button navigation silent and busy buttons unavailable during press feedback', async () => {
   accessibility();
   const press = jest.fn();
-  const view = render(<Button label="Open profile" onPress={press} />);
+  const view = await render(<Button label="Open profile" onPress={press} />);
   await act(async () => {});
-  fireEvent.press(screen.getByRole('button', { name: 'Open profile' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Open profile' }));
   expect(press).toHaveBeenCalledTimes(1);
   expect(Haptics.selectionAsync).not.toHaveBeenCalled();
   expect(Haptics.impactAsync).not.toHaveBeenCalled();
-  view.rerender(<Button label="Open profile" onPress={press} loading />);
-  fireEvent.press(screen.getByRole('button'));
+  await view.rerender(<Button label="Open profile" onPress={press} loading />);
+  await fireEvent.press(screen.getByRole('button'));
   expect(press).toHaveBeenCalledTimes(1);
 });
 
-it('keeps unchanged or disabled choices silent and emits one tick for a changed choice', () => {
+it('keeps unchanged or disabled choices silent and emits one tick for a changed choice', async () => {
   const change = jest.fn();
-  render(
+  await render(
     <ChoiceField
       label="Level"
       value="A1"
@@ -232,9 +232,9 @@ it('keeps unchanged or disabled choices silent and emits one tick for a changed 
       ]}
     />,
   );
-  fireEvent.press(screen.getByRole('radio', { name: 'A1' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'A1' }));
   expect(Haptics.selectionAsync).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('radio', { name: 'A2' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'A2' }));
   expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   expect(change).toHaveBeenCalledWith('A2');
 });
@@ -287,12 +287,12 @@ it('ignores unsupported hardware and never vibrates on web or in the background'
 it('keeps sheet controls accessible with motion disabled', async () => {
   accessibility(Promise.resolve(true));
   const close = jest.fn();
-  render(
+  await render(
     <Sheet title="Choose level" visible onClose={close}>
       <Text>Options</Text>
     </Sheet>,
   );
   await act(async () => {});
-  fireEvent.press(screen.getByRole('button', { name: 'Close Choose level' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close Choose level' }));
   expect(close).toHaveBeenCalledTimes(1);
 });

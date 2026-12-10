@@ -45,12 +45,14 @@ function change(state: AppStateStatus) {
 it('keeps loaded metadata through stale timestamps, tab returns and rerenders; only explicit refresh or relevant mutation rereads', async () => {
   const entry = createServerCache<string>().entry('viewer:session:profile', ['public-profile']);
   const load = jest.fn(async () => 'saved profile');
-  const { result, rerender } = renderHook(() => useServerQuery(entry, load, { staleTime: 30000 }));
+  const { result, rerender } = await renderHook(() =>
+    useServerQuery(entry, load, { staleTime: 30000 }),
+  );
   await act(async () => {});
   await act(async () => jest.advanceTimersByTime(30 * 60000));
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   await act(async () => mockFocus?.());
-  rerender({});
+  await rerender({});
   expect(result.current.data).toBe('saved profile');
   expect(load).toHaveBeenCalledTimes(1);
   await act(async () => invalidateServerData(['unrelated']));
@@ -64,20 +66,20 @@ it('keeps loaded metadata through stale timestamps, tab returns and rerenders; o
 it('reconciles after an actual long background, not brief inactive/native-sheet or foreground time', async () => {
   const entry = createServerCache<string>().entry('viewer:session:profile', ['public-profile']);
   const load = jest.fn(async () => 'profile');
-  renderHook(() => {
+  await renderHook(() => {
     useResumeRevalidation();
     return useServerQuery(entry, load, { staleTime: 30000 });
   });
   await act(async () => {});
-  act(() => change('inactive'));
+  await act(() => change('inactive'));
   await act(async () => jest.advanceTimersByTime(LONG_BACKGROUND_MS + 1));
   await act(async () => change('active'));
   expect(load).toHaveBeenCalledTimes(1);
-  act(() => change('background'));
+  await act(() => change('background'));
   await act(async () => jest.advanceTimersByTime(1000));
   await act(async () => change('active'));
   expect(load).toHaveBeenCalledTimes(1);
-  act(() => change('background'));
+  await act(() => change('background'));
   await act(async () => jest.advanceTimersByTime(LONG_BACKGROUND_MS));
   await act(async () => change('active'));
   expect(load).toHaveBeenCalledTimes(2);

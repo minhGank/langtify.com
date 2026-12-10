@@ -36,6 +36,7 @@ export function RatingPalette({
   const vertical = width < 360 || fontScale > 1.2;
   return (
     <Modal
+      testID="rating-modal"
       visible
       transparent
       animationType={reducedMotion ? 'none' : 'fade'}

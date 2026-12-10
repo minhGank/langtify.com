@@ -128,18 +128,18 @@ beforeEach(() => {
 it.each([false, true])(
   'saves a %s changed username from the normal Profile stack without resetting auth/navigation',
   async (changed) => {
-    const app = renderRouter(routes, { initialUrl: '/profile' });
+    const app = await renderRouter(routes, { initialUrl: '/profile' });
     await screen.findByText('@learner');
-    fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
     await screen.findByLabelText('Username');
     expect(app.getPathname()).toBe('/edit-profile');
-    if (changed) fireEvent.changeText(screen.getByLabelText('Username'), 'New_Name');
-    if (changed) fireEvent.press(screen.getByText('Save username'));
+    if (changed) await fireEvent.changeText(screen.getByLabelText('Username'), 'New_Name');
+    if (changed) await fireEvent.press(screen.getByText('Save username'));
     else {
       expect(screen.getByRole('button', { name: 'Save username' })).toBeDisabled();
-      fireEvent.press(screen.getByText('Save username'));
+      await fireEvent.press(screen.getByText('Save username'));
       expect(app.getPathname()).toBe('/edit-profile');
-      fireEvent.press(screen.getByLabelText('Back to Profile'));
+      await fireEvent.press(screen.getByLabelText('Back to Profile'));
     }
     await waitFor(() => expect(app.getPathname()).toBe('/profile'));
     await screen.findByText(changed ? '@new_name' : '@learner');
@@ -156,18 +156,18 @@ it.each([false, true])(
   async (changed) => {
     // Ready state is restored before protected direct navigation, matching a
     // warm/deep-linked ready account without a Profile screen in its back stack.
-    const app = renderRouter(routes, { initialUrl: '/profile' });
+    const app = await renderRouter(routes, { initialUrl: '/profile' });
     await screen.findByText('@learner');
-    act(() => router.replace('/edit-profile'));
+    await act(() => router.replace('/edit-profile'));
     await screen.findByLabelText('Username');
     expect(router.canGoBack()).toBe(false);
-    if (changed) fireEvent.changeText(screen.getByLabelText('Username'), 'new_name');
-    if (changed) fireEvent.press(screen.getByText('Save username'));
+    if (changed) await fireEvent.changeText(screen.getByLabelText('Username'), 'new_name');
+    if (changed) await fireEvent.press(screen.getByText('Save username'));
     else {
       expect(screen.getByRole('button', { name: 'Save username' })).toBeDisabled();
-      fireEvent.press(screen.getByText('Save username'));
+      await fireEvent.press(screen.getByText('Save username'));
       expect(app.getPathname()).toBe('/edit-profile');
-      fireEvent.press(screen.getByLabelText('Back to Profile'));
+      await fireEvent.press(screen.getByLabelText('Back to Profile'));
     }
     await waitFor(() => expect(app.getPathname()).toBe('/profile'));
     expect(mockUpdateUsername).toHaveBeenCalledTimes(changed ? 1 : 0);
@@ -177,13 +177,13 @@ it.each([false, true])(
 );
 
 it('treats equivalent normalized usernames as a no-op and ignores duplicate save presses', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
-  fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
-  fireEvent.changeText(await screen.findByLabelText('Username'), ' LEARNER ');
+  await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
+  await fireEvent.changeText(await screen.findByLabelText('Username'), ' LEARNER ');
   const save = screen.getByText('Save username');
-  fireEvent.press(save);
-  fireEvent.press(save);
+  await fireEvent.press(save);
+  await fireEvent.press(save);
   expect(screen.getByRole('button', { name: 'Save username' })).toBeDisabled();
   expect(app.getPathname()).toBe('/edit-profile');
   expect(mockUpdateUsername).not.toHaveBeenCalled();
@@ -191,10 +191,10 @@ it('treats equivalent normalized usernames as a no-op and ignores duplicate save
 });
 
 it('waits for one authoritative account refresh while retaining the Edit Profile route', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
-  fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
-  fireEvent.changeText(await screen.findByLabelText('Username'), 'new_name');
+  await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
+  await fireEvent.changeText(await screen.findByLabelText('Username'), 'new_name');
   let finish = () => {};
   mockAccountRead.mockImplementationOnce(
     () =>
@@ -202,7 +202,7 @@ it('waits for one authoritative account refresh while retaining the Edit Profile
         finish = () => resolve(mockAccount);
       }),
   );
-  fireEvent.press(screen.getByText('Save username'));
+  await fireEvent.press(screen.getByText('Save username'));
   await waitFor(() => expect(mockAccountRead).toHaveBeenCalledTimes(2));
   expect(app.getPathname()).toBe('/edit-profile');
   expect(screen.queryByText('Restoring account')).toBeNull();
@@ -212,44 +212,44 @@ it('waits for one authoritative account refresh while retaining the Edit Profile
 });
 
 it('opens Edit Profile through the accessible profile-photo action', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
-  fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
   expect(await screen.findByLabelText('Username')).toBeVisible();
   expect(app.getPathname()).toBe('/edit-profile');
 });
 
 it('opens follower lists from own and public profiles without blur cleanup popping the next route', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
-  fireEvent.press(screen.getByRole('button', { name: '0 followers' }));
+  await fireEvent.press(screen.getByRole('button', { name: '0 followers' }));
   await screen.findByText('Connection list');
   expect(app.getPathname()).toBe('/connections');
-  fireEvent.press(screen.getByRole('button', { name: 'Back to profile' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to profile' }));
   await waitFor(() => expect(app.getPathname()).toBe('/profile'));
   expect(mockProfileRead).toHaveBeenCalledTimes(1);
-  act(() => router.push('/public-profile'));
+  await act(() => router.push('/public-profile'));
   await waitFor(() => expect(app.getPathname()).toBe('/public-profile'));
-  fireEvent.press(screen.getByRole('button', { name: '0 following' }));
+  await fireEvent.press(screen.getByRole('button', { name: '0 following' }));
   await screen.findByText('Connection list');
   await act(async () => {});
   expect(app.getPathname()).toBe('/connections');
-  fireEvent.press(screen.getByRole('button', { name: 'Back to profile' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to profile' }));
   await waitFor(() => expect(app.getPathname()).toBe('/public-profile'));
 });
 
 it('disables Save again after changing a username back and removes redundant profile actions', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
   expect(screen.getAllByRole('button', { name: 'Edit profile' })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: 'View public profile' })).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
   const input = await screen.findByLabelText('Username');
-  fireEvent.changeText(input, 'another_name');
+  await fireEvent.changeText(input, 'another_name');
   expect(screen.getByRole('button', { name: 'Save username' })).toBeEnabled();
-  fireEvent.changeText(input, ' LEARNER ');
+  await fireEvent.changeText(input, ' LEARNER ');
   expect(screen.getByRole('button', { name: 'Save username' })).toBeDisabled();
-  fireEvent.press(screen.getByText('Save username'));
+  await fireEvent.press(screen.getByText('Save username'));
   expect(mockUpdateUsername).not.toHaveBeenCalled();
   expect(app.getPathname()).toBe('/edit-profile');
 });

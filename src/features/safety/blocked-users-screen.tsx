@@ -101,6 +101,7 @@ function BlockedUsers({ identity }: { identity: SafetyIdentity }) {
         <AppText variant="heading">Blocked accounts</AppText>
       </View>
       <FlatList
+        testID="blocked-users-list"
         ref={list}
         data={page?.items ?? []}
         keyExtractor={(item) => item.id}
@@ -177,7 +178,7 @@ function BlockedUsers({ identity }: { identity: SafetyIdentity }) {
                 <AppText variant="subtitle">No blocked accounts</AppText>
               )}
             </View>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           <View style={styles.messages}>

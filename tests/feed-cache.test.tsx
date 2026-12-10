@@ -68,13 +68,13 @@ it('shares an authoritative rating between Discover and public-profile windows o
     canRate: true,
   }));
   const gateway = { load, previews, rate };
-  const feed = renderHook(() =>
+  const feed = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:discover:fr', 'viewer:session'),
   );
-  const profile = renderHook(() =>
+  const profile = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:public-posts:person:fr', 'viewer:session'),
   );
-  const other = renderHook(() =>
+  const other = await renderHook(() =>
     useDiscover(gateway, 'other:session:discover:fr', 'other:session'),
   );
   await act(async () => {});
@@ -117,10 +117,10 @@ it('restarts interrupted pagination when a sibling window receives a rating rece
     )
     .mockResolvedValueOnce({ items: [{ ...item, id: 'two' }], hasMore: false });
   const profileGateway = { load: profileLoad, previews, rate };
-  const feed = renderHook(() =>
+  const feed = await renderHook(() =>
     useDiscover(feedGateway, 'viewer:session:discover:fr', 'viewer:session'),
   );
-  const profile = renderHook(() =>
+  const profile = await renderHook(() =>
     useDiscover(profileGateway, 'viewer:session:public-posts:person:fr', 'viewer:session'),
   );
   await act(async () => {});
@@ -173,25 +173,25 @@ it('reconciles a rating cancelled on blur on next visit, including cached siblin
       }),
   );
   const gateway = { load, previews, rate };
-  const sibling = renderHook(() =>
+  const sibling = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:public-posts:person:fr', 'viewer:session'),
   );
   await act(async () => {});
-  sibling.unmount();
-  const feed = renderHook(() =>
+  await sibling.unmount();
+  const feed = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:discover:fr', 'viewer:session'),
   );
   await act(async () => {});
   await act(async () => {
     void feed.result.current.rate(item.id, 4);
   });
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   expect(load).toHaveBeenCalledTimes(2);
   committed = true;
   await act(async () => mockFocus?.());
   expect(load).toHaveBeenCalledTimes(3);
   expect(feed.result.current.items[0].viewerRating).toBe(4);
-  const revisit = renderHook(() =>
+  const revisit = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:public-posts:person:fr', 'viewer:session'),
   );
   await act(async () => {});
@@ -211,13 +211,13 @@ it('removes newly unavailable signed-photo rows from sibling windows without res
     photos: { [item.id]: 'downloaded-photo' },
   }));
   const gateway = { load, previews, rate: jest.fn() };
-  const feed = renderHook(() =>
+  const feed = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:discover:fr', 'viewer:session'),
   );
-  const profile = renderHook(() =>
+  const profile = await renderHook(() =>
     useDiscover(gateway, 'viewer:session:public-posts:person:fr', 'viewer:session'),
   );
-  const other = renderHook(() =>
+  const other = await renderHook(() =>
     useDiscover(gateway, 'other:session:discover:fr', 'other:session'),
   );
   await act(async () => {});
@@ -239,7 +239,7 @@ it('removes a visible Discover window and capabilities after a related permissio
   const load = jest.fn(async () => ({ items: [item], hasMore: false }));
   const previews = jest.fn(async () => ({ items: [item], photos: { [item.id]: 'photo' } }));
   const gateway = { load, previews, rate: jest.fn() };
-  const { result } = renderHook(() => useDiscover(gateway, 'viewer:session:discover:fr'));
+  const { result } = await renderHook(() => useDiscover(gateway, 'viewer:session:discover:fr'));
   await act(async () => {});
   expect(result.current.items).toEqual([item]);
   await act(async () => discardServerData(['discover'], { scope: 'viewer:session' }));
@@ -263,18 +263,18 @@ it('returns to the same Discover page after twenty minutes without reading or si
       photos: Object.fromEntries(ids.map((id) => [id, `https://example.test/${id}`])),
     }));
   const gateway: FeedGateway = { load, previews, rate: jest.fn() };
-  const { result } = renderHook(() => useDiscover(gateway, 'viewer:session:fr'));
+  const { result } = await renderHook(() => useDiscover(gateway, 'viewer:session:fr'));
   await act(async () => {});
   await act(async () => {
     await result.current.loadMore();
   });
   expect(result.current.items.map(({ id }) => id)).toEqual(['one', 'two']);
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   await act(async () => mockFocus?.());
   expect(load).toHaveBeenCalledTimes(2);
   expect(previews).toHaveBeenCalledTimes(2);
   expect(result.current.items.map(({ id }) => id)).toEqual(['one', 'two']);
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   await act(async () => jest.advanceTimersByTime(20 * 60000));
   expect(previews).toHaveBeenCalledTimes(2);
   expect(result.current.photos).toEqual({});
@@ -296,12 +296,12 @@ it('retains the exact Vocabulary cursor across navigation and targets mutation i
       Object.fromEntries(ids.map((id) => [id, `https://example.test/${id}`])),
     );
   const gateway = { load, previews };
-  const { result } = renderHook(() => useVocabulary(gateway, 'viewer:session:all'));
+  const { result } = await renderHook(() => useVocabulary(gateway, 'viewer:session:all'));
   await act(async () => {});
   await act(async () => {
     await result.current.next();
   });
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   await act(async () => mockFocus?.());
   expect(result.current.data?.items[0].id).toBe('older');
   expect(result.current.hasPrevious).toBe(true);
@@ -329,7 +329,7 @@ it('does not automatically retry a denied feed or restore a denied rating from c
     .fn<ReturnType<FeedGateway['rate']>, Parameters<FeedGateway['rate']>>()
     .mockRejectedValueOnce(new RatingUnavailable());
   const gateway = { load, previews, rate };
-  const { result } = renderHook(() => useDiscover(gateway, 'denial-session:fr'));
+  const { result } = await renderHook(() => useDiscover(gateway, 'denial-session:fr'));
   await act(async () => {});
   expect(load).toHaveBeenCalledTimes(1);
   expect(result.current.settingsChanged).toBe(true);
@@ -342,7 +342,7 @@ it('does not automatically retry a denied feed or restore a denied rating from c
   });
   expect(result.current.items).toEqual([]);
   load.mockReturnValueOnce(new Promise(() => {}));
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   await act(async () => mockFocus?.());
   expect(result.current.items).toEqual([]);
 });

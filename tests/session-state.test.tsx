@@ -46,11 +46,13 @@ function gatewayFixture() {
 }
 it('refreshes account fields after an older admission read without resetting the ready route or duplicating explicit refreshes', async () => {
   const fixture = gatewayFixture();
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('ready'));
   const admission = deferred<Account>();
   fixture.load.mockReturnValueOnce(admission.promise);
-  act(() => fixture.emit({ ...makeSession(), access_token: 'renewed-token' }, 'TOKEN_REFRESHED'));
+  await act(() =>
+    fixture.emit({ ...makeSession(), access_token: 'renewed-token' }, 'TOKEN_REFRESHED'),
+  );
   await waitFor(() => expect(fixture.load).toHaveBeenCalledTimes(2));
   const updated = makeAccount();
   if (!updated.profile) throw new Error('Missing fixture');
@@ -58,7 +60,7 @@ it('refreshes account fields after an older admission read without resetting the
   fixture.load.mockResolvedValueOnce(updated);
   let first: Promise<void>;
   let second: Promise<void>;
-  act(() => {
+  await act(() => {
     first = result.current.refreshAccount();
     second = result.current.refreshAccount();
   });
@@ -75,15 +77,15 @@ it('refreshes account fields after an older admission read without resetting the
 
 it('does not install a post-save account refresh into a different account', async () => {
   const fixture = gatewayFixture();
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('ready'));
   const pending = deferred<Account>();
   fixture.load.mockReturnValueOnce(pending.promise);
   let refresh: Promise<void>;
-  act(() => {
+  await act(() => {
     refresh = result.current.refreshAccount();
   });
-  act(() => fixture.emit(makeSession('another-account')));
+  await act(() => fixture.emit(makeSession('another-account')));
   await waitFor(() => expect(result.current.account?.profile?.id).toBe('another-account'));
   await act(async () => {
     pending.resolve(makeAccount());
@@ -101,12 +103,12 @@ it.each(['restore', 'account'])(
         account = deferred<Account>();
       if (stage === 'restore') fixture.restore.mockReturnValueOnce(restore.promise);
       else fixture.load.mockReturnValueOnce(account.promise);
-      const { result } = renderHook(() => useSessionState(fixture.gateway));
+      const { result } = await renderHook(() => useSessionState(fixture.gateway));
       await act(async () => {
         await jest.advanceTimersByTimeAsync(15002);
       });
       expect(result.current.status).toBe('error');
-      act(() => result.current.reload());
+      await act(() => result.current.reload());
       await act(async () => {
         await jest.advanceTimersByTimeAsync(2);
       });
@@ -125,7 +127,7 @@ it('blocks navigation while restoring and validates the restored account', async
   const fixture = gatewayFixture();
   const pending = deferred<Session | null>();
   fixture.restore.mockReturnValue(pending.promise);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   expect(result.current.status).toBe('loading');
   await act(async () => pending.resolve(makeSession()));
   await waitFor(() => expect(result.current.status).toBe('ready'));
@@ -134,38 +136,38 @@ it('blocks navigation while restoring and validates the restored account', async
 it('restores a signed-out state without loading account data', async () => {
   const fixture = gatewayFixture();
   fixture.restore.mockResolvedValue(null);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('signed-out'));
   expect(fixture.load).not.toHaveBeenCalled();
 });
 it('routes missing or partial onboarding back to setup', async () => {
   const fixture = gatewayFixture();
   fixture.load.mockResolvedValue({ profile: null, learning: null, languages: [] });
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('onboarding'));
 });
 it('does not interpret a network failure as completed onboarding and supports retry', async () => {
   const fixture = gatewayFixture();
   fixture.load.mockRejectedValueOnce(new Error('network'));
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('error'));
-  act(() => result.current.reload());
+  await act(() => result.current.reload());
   await waitFor(() => expect(result.current.status).toBe('ready'));
 });
 it('supports retry after session storage/restore errors', async () => {
   const fixture = gatewayFixture();
   fixture.restore.mockRejectedValueOnce(new Error('storage'));
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('error'));
-  act(() => result.current.reload());
+  await act(() => result.current.reload());
   await waitFor(() => expect(result.current.status).toBe('ready'));
 });
 it('sign-out wins over a slow startup session read', async () => {
   const fixture = gatewayFixture();
   const pending = deferred<Session | null>();
   fixture.restore.mockReturnValue(pending.promise);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
-  act(() => fixture.emit(null));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
+  await act(() => fixture.emit(null));
   await act(async () => pending.resolve(makeSession()));
   expect(result.current.status).toBe('signed-out');
   expect(result.current.account).toBeNull();
@@ -174,9 +176,9 @@ it('sign-out invalidates an in-flight profile load', async () => {
   const fixture = gatewayFixture();
   const pending = deferred<Account>();
   fixture.load.mockReturnValue(pending.promise);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(fixture.load).toHaveBeenCalled());
-  act(() => fixture.emit(null));
+  await act(() => fixture.emit(null));
   await act(async () => pending.resolve(makeAccount()));
   expect(result.current.status).toBe('signed-out');
   expect(result.current.account).toBeNull();
@@ -185,17 +187,17 @@ it('cannot restore stale account data after switching users', async () => {
   const fixture = gatewayFixture();
   const pending = deferred<Account>();
   fixture.load.mockReturnValueOnce(pending.promise);
-  const { result, unmount } = renderHook(() => useSessionState(fixture.gateway));
+  const { result, unmount } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(fixture.load).toHaveBeenCalledTimes(1));
-  act(() => fixture.emit(makeSession('second-user')));
+  await act(() => fixture.emit(makeSession('second-user')));
   await waitFor(() => expect(result.current.status).toBe('ready'));
   await act(async () => pending.resolve(makeAccount()));
   expect(result.current.account?.profile?.id).toBe('second-user');
-  unmount();
+  await unmount();
   expect(fixture.unsubscribe).toHaveBeenCalled();
 });
-it('shows configuration state without creating a fake session', () => {
-  const { result } = renderHook(() => useSessionState(null));
+it('shows configuration state without creating a fake session', async () => {
+  const { result } = await renderHook(() => useSessionState(null));
   expect(result.current.status).toBe('unconfigured');
   expect(result.current.session).toBeNull();
 });
@@ -204,8 +206,8 @@ it('does not treat INITIAL_SESSION(null) from a restore error as a sign-out', as
   const fixture = gatewayFixture();
   const pending = deferred<Session | null>();
   fixture.restore.mockReturnValue(pending.promise);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
-  act(() => fixture.emit(null, 'INITIAL_SESSION'));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
+  await act(() => fixture.emit(null, 'INITIAL_SESSION'));
   await act(async () => pending.reject(new Error('Offline during restoration')));
   expect(result.current.status).toBe('error');
 });
@@ -213,11 +215,11 @@ it('does not reset the onboarding screen while refreshing the same account', asy
   const fixture = gatewayFixture();
   const account = { ...makeAccount(), learning: null };
   fixture.load.mockResolvedValueOnce(account);
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await waitFor(() => expect(result.current.status).toBe('onboarding'));
   const pending = deferred<Account>();
   fixture.load.mockReturnValueOnce(pending.promise);
-  act(() =>
+  await act(() =>
     fixture.emit({ ...makeSession(), access_token: 'refreshed-test-token' }, 'TOKEN_REFRESHED'),
   );
   expect(result.current.status).toBe('onboarding');
@@ -233,7 +235,7 @@ it('gives a synchronous auth event precedence over stale restoration', async () 
     listener(null, 'SIGNED_OUT');
     return jest.fn();
   };
-  const { result } = renderHook(() => useSessionState(fixture.gateway));
+  const { result } = await renderHook(() => useSessionState(fixture.gateway));
   await act(async () => {});
   expect(result.current.status).toBe('signed-out');
   expect(fixture.load).not.toHaveBeenCalled();

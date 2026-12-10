@@ -15,7 +15,7 @@ RPCs, private avatar authority and bounded session-scoped server caching. The [Q
 New UI lives in `src/features/social/` and `src/features/profile/`; cache code lives
 in `src/lib/server-cache.ts`, `src/lib/image-memory.ts` and `src/hooks/use-server-query.ts`.
 
-Langtify uses Expo SDK 57, React Native, strict TypeScript, npm, and Expo Router.
+Langtify uses Expo SDK 58, React Native, strict TypeScript, npm, and Expo Router.
 The supplied wordmark lives in `assets/branding/`; shared `BrandLogo` renders
 local light/dark PNG derivatives without a native SVG dependency. Native icon,
 splash and favicon paths are explicit in `app.json`. See the asset README for

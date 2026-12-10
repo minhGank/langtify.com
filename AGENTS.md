@@ -87,7 +87,7 @@ completion to show a fact or add facts to ordinary mutations/page fetches. See
 - Use npm and keep `package-lock.json` in sync. Use `npm ci` on existing checkouts.
 - Use `npx expo install` for SDK-compatible dependencies; justify additions.
 - Consult the installed SDK's versioned documentation before changing Expo APIs:
-  <https://docs.expo.dev/versions/v57.0.0/>. Update this link on an SDK upgrade.
+  <https://docs.expo.dev/versions/v58.0.0/>. Update this link on an SDK upgrade.
 - Keep TypeScript strict. Avoid `any`, unchecked casts, and lint/type suppressions.
 - Keep `app/` for routes and layouts; shared code belongs in `src/`.
 - Keep components small and typed. Prefer existing primitives and system APIs.

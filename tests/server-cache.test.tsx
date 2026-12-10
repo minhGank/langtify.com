@@ -54,7 +54,7 @@ it('discards denied public data without a refetch loop or clearing a different s
   const other = cache.entry('second:profile', ['public-profile']);
   other.set('other account');
   const load = jest.fn(async () => 'formerly eligible');
-  const { result } = renderHook(() => useServerQuery(denied, load, { staleTime: 60000 }));
+  const { result } = await renderHook(() => useServerQuery(denied, load, { staleTime: 60000 }));
   await act(async () => {});
   await act(async () => discardServerData(['public-profile'], { scope: 'first' }));
   expect(result.current.data).toBeNull();
@@ -89,7 +89,7 @@ it('does not let a partial receipt erase a pending resource invalidation', async
   expect(entry.getSnapshot().data).toEqual({ username: 'old_name', score: 4 });
   expect(entry.getSnapshot().updatedAt).toBe(-Infinity);
   const load = jest.fn(async () => ({ username: 'new_name', score: 4 }));
-  const { result } = renderHook(() => useServerQuery(entry, load, { staleTime: 60000 }));
+  const { result } = await renderHook(() => useServerQuery(entry, load, { staleTime: 60000 }));
   await act(async () => {});
   expect(load).toHaveBeenCalledTimes(1);
   expect(result.current.data?.username).toBe('new_name');
@@ -99,10 +99,10 @@ it('preserves a cached page across blur/refocus and short background without ano
   const entry = createServerCache<string[]>().entry('vocabulary', ['vocabulary']);
   const load = jest.fn(async () => ['page-two']);
   const listeners = jest.mocked(AppState.addEventListener);
-  const { result } = renderHook(() => useServerQuery(entry, load, { staleTime: 60000 }));
+  const { result } = await renderHook(() => useServerQuery(entry, load, { staleTime: 60000 }));
   await act(async () => {});
   const listener = listeners.mock.calls.at(-1)?.[1];
-  act(() => mockBlur?.());
+  await act(() => mockBlur?.());
   expect(result.current.data).toEqual(['page-two']);
   await act(async () => mockFocus?.());
   await act(async () => {
@@ -120,7 +120,7 @@ it('invalidates only related resources and updates the visible query without ful
   const load = jest.fn(async () => 1);
   const unrelated = jest.fn(async () => 8);
   await comments.read(unrelated, { staleTime: 30000 });
-  const { result } = renderHook(() => useServerQuery(profile, load, { staleTime: 60000 }));
+  const { result } = await renderHook(() => useServerQuery(profile, load, { staleTime: 60000 }));
   await act(async () => {});
   load.mockResolvedValueOnce(2);
   await act(async () => invalidateServerData(['profile']));

@@ -40,14 +40,14 @@ it('strips callback codes from native Router paths and delivers a queued cold re
 it('receives warm and cold exact links without consuming unrelated links', async () => {
   const raw = 'langtify://auth/callback?code=sensitive-test-code';
   mockInitial.mockResolvedValue(raw);
-  const app = render(<OAuthBridge />);
+  const app = await render(<OAuthBridge />);
   await act(async () => {});
   expect(mockReceive).toHaveBeenCalledWith(raw);
-  act(() => mockLink({ url: 'https://evil.test/auth/callback?code=bad-code' }));
+  await act(() => mockLink({ url: 'https://evil.test/auth/callback?code=bad-code' }));
   expect(mockReceive).toHaveBeenCalledTimes(1);
-  act(() => mockLink({ url: raw }));
+  await act(() => mockLink({ url: raw }));
   expect(mockReceive).toHaveBeenCalledTimes(2);
-  app.unmount();
+  await app.unmount();
   expect(mockRemove).toHaveBeenCalled();
 });
 it('ignores late initial URL lookup after bridge unmount', async () => {
@@ -57,8 +57,8 @@ it('ignores late initial URL lookup after bridge unmount', async () => {
       resolve = yes;
     }),
   );
-  const app = render(<OAuthBridge />);
-  app.unmount();
+  const app = await render(<OAuthBridge />);
+  await app.unmount();
   await act(async () => resolve('langtify://auth/callback?code=sensitive-test-code'));
   expect(mockReceive).not.toHaveBeenCalled();
   expect(mockAccountChanged).toHaveBeenCalled();

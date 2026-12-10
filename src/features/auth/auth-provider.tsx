@@ -26,7 +26,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!supabase || Platform.OS === 'web') return;
     const client = supabase;
-    const refresh = (status: string) => {
+    const refresh = (status: string | null | undefined) => {
       if (status === 'active') void client.auth.startAutoRefresh();
       else void client.auth.stopAutoRefresh();
     };

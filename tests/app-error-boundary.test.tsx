@@ -6,10 +6,10 @@ it('shows safe recovery without exposing an unexpected error or its stack', asyn
   const error = new Error('PostgreSQL private detail https://example.test/?token=secret');
   error.stack = 'private storage path and stack trace';
   const retry = jest.fn().mockResolvedValue(undefined);
-  render(<AppErrorBoundary error={error} retry={retry} />);
+  await render(<AppErrorBoundary error={error} retry={retry} />);
   expect(screen.getByText('We couldn’t open this screen')).toBeVisible();
   expect(screen.queryByText(/PostgreSQL|private|token=|stack trace/)).toBeNull();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Try again' })));
+  await act(async () => await fireEvent.press(screen.getByRole('button', { name: 'Try again' })));
   expect(retry).toHaveBeenCalledTimes(1);
 });
 
@@ -21,9 +21,9 @@ it('handles rejected retries without exposing their error or overlapping attempt
         rejectRetry = reject;
       }),
   );
-  render(<AppErrorBoundary error={new Error('private original')} retry={retry} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await render(<AppErrorBoundary error={new Error('private original')} retry={retry} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(retry).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled();
   await act(async () => rejectRetry(new Error('private retry')));

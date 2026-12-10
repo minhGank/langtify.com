@@ -15,40 +15,40 @@ beforeEach(() => {
   mockStatus = 'ready';
   mockDelete.mockReset().mockResolvedValue(undefined);
 });
-it('requires explicit typed confirmation and allows cancellation', () => {
-  render(<AccountSettingsScreen />);
-  fireEvent.press(screen.getByText('Delete Account'));
+it('requires explicit typed confirmation and allows cancellation', async () => {
+  await render(<AccountSettingsScreen />);
+  await fireEvent.press(screen.getByText('Delete Account'));
   expect(screen.getByText(/This cannot be undone/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Permanently delete account' })).toBeDisabled();
-  fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
-  fireEvent.press(screen.getByText('Cancel'));
+  await fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+  await fireEvent.press(screen.getByText('Cancel'));
   expect(mockDelete).not.toHaveBeenCalled();
   expect(screen.getByText('Delete Account')).toBeVisible();
 });
 it('dispatches once and shows loading until deletion completes', async () => {
   mockDelete.mockReturnValue(new Promise(() => {}));
-  render(<AccountSettingsScreen />);
-  fireEvent.press(screen.getByText('Delete Account'));
-  fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
-  fireEvent.press(screen.getByText('Permanently delete account'));
-  fireEvent.press(screen.getByText('Permanently delete account'));
+  await render(<AccountSettingsScreen />);
+  await fireEvent.press(screen.getByText('Delete Account'));
+  await fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+  await fireEvent.press(screen.getByText('Permanently delete account'));
+  await fireEvent.press(screen.getByText('Permanently delete account'));
   expect(mockDelete).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
 });
 it('reports uncertain failure without displaying provider errors and permits retry', async () => {
   mockDelete.mockRejectedValueOnce(new Error('private provider error'));
-  render(<AccountSettingsScreen />);
-  fireEvent.press(screen.getByText('Delete Account'));
-  fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
-  fireEvent.press(screen.getByText('Permanently delete account'));
+  await render(<AccountSettingsScreen />);
+  await fireEvent.press(screen.getByText('Delete Account'));
+  await fireEvent.changeText(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+  await fireEvent.press(screen.getByText('Permanently delete account'));
   await screen.findByText(/We couldn’t confirm deletion/);
   expect(screen.queryByText('private provider error')).toBeNull();
-  fireEvent.press(screen.getByText('Permanently delete account'));
+  await fireEvent.press(screen.getByText('Permanently delete account'));
   await waitFor(() => expect(mockDelete).toHaveBeenCalledTimes(2));
 });
 
-it('also offers deletion before onboarding is complete', () => {
+it('also offers deletion before onboarding is complete', async () => {
   mockStatus = 'onboarding';
-  render(<AccountSettingsScreen />);
+  await render(<AccountSettingsScreen />);
   expect(screen.getByRole('button', { name: 'Delete Account' })).toBeVisible();
 });

@@ -99,15 +99,15 @@ it('shows a comment case and audited removal without requesting private photo in
     commentExists: true,
     commentRemoved: false,
   });
-  render(<ModerationScreen />);
-  fireEvent.press(
+  await render(<ModerationScreen />);
+  await fireEvent.press(
     await screen.findByLabelText(`Review comment report: @learner · le chien · Privacy concern`),
   );
   await screen.findByText('Reported text');
   expect(mockGateway.photo).not.toHaveBeenCalled();
   expect(screen.queryByText('Remove photo from public view')).toBeNull();
-  fireEvent.press(screen.getByText('Remove comment'));
-  fireEvent.press(screen.getByText('Confirm moderation action'));
+  await fireEvent.press(screen.getByText('Remove comment'));
+  await fireEvent.press(screen.getByText('Confirm moderation action'));
   await waitFor(() =>
     expect(mockGateway.moderate).toHaveBeenCalledWith(
       id,
@@ -122,14 +122,19 @@ it('shows a comment case and audited removal without requesting private photo in
 it.each(['Report photo', 'Report user'])(
   'requires category and confirmation for %s without exposing outcome',
   async (label) => {
-    render(<CardActions identity={identity} item={item} close={jest.fn()} blocked={jest.fn()} />);
-    fireEvent.press(screen.getByText(label));
-    fireEvent.press(screen.getByLabelText('Privacy concern'));
-    fireEvent.changeText(screen.getByLabelText('Additional details (optional)'), 'Some context');
+    await render(
+      <CardActions identity={identity} item={item} close={jest.fn()} blocked={jest.fn()} />,
+    );
+    await fireEvent.press(screen.getByText(label));
+    await fireEvent.press(screen.getByLabelText('Privacy concern'));
+    await fireEvent.changeText(
+      screen.getByLabelText('Additional details (optional)'),
+      'Some context',
+    );
     expect(mockGateway.report).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('Review report'));
+    await fireEvent.press(screen.getByText('Review report'));
     expect(screen.getByText(/Only moderators can see your report/)).toBeVisible();
-    fireEvent.press(screen.getByText('Confirm report'));
+    await fireEvent.press(screen.getByText('Confirm report'));
     expect(
       await screen.findByText('Thanks for letting us know. A moderator can review your report.'),
     ).toBeVisible();
@@ -150,14 +155,14 @@ it('makes blocking explicit and suppresses duplicate taps while pending', async 
     }),
   );
   const blocked = jest.fn();
-  render(<CardActions identity={identity} item={item} close={jest.fn()} blocked={blocked} />);
-  fireEvent.press(screen.getByText('Block user'));
+  await render(<CardActions identity={identity} item={item} close={jest.fn()} blocked={blocked} />);
+  await fireEvent.press(screen.getByText('Block user'));
   expect(screen.getByText('Block @learner?')).toBeVisible();
   expect(screen.getByText(/each other’s public activity/)).toBeVisible();
   expect(mockGateway.block).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Confirm block'));
+  await fireEvent.press(screen.getByText('Confirm block'));
   expect(screen.getByLabelText('Confirm block')).toBeDisabled();
-  fireEvent.press(screen.getByText('Confirm block'));
+  await fireEvent.press(screen.getByText('Confirm block'));
   expect(mockGateway.block).toHaveBeenCalledTimes(1);
   await act(async () => finish());
   expect(blocked).toHaveBeenCalledTimes(1);
@@ -172,21 +177,21 @@ it('closes a backgrounded safety dialog and discards its late block result', asy
   );
   const close = jest.fn(),
     blocked = jest.fn();
-  render(<CardActions identity={identity} item={item} close={close} blocked={blocked} />);
-  fireEvent.press(screen.getByText('Block user'));
-  fireEvent.press(screen.getByText('Confirm block'));
+  await render(<CardActions identity={identity} item={item} close={close} blocked={blocked} />);
+  await fireEvent.press(screen.getByText('Block user'));
+  await fireEvent.press(screen.getByText('Confirm block'));
   const signal: AbortSignal = mockGateway.block.mock.calls[0][1];
-  act(() => listeners.mock.calls.at(-1)?.[1]('background'));
+  await act(() => listeners.mock.calls.at(-1)?.[1]('background'));
   expect(signal.aborted).toBe(true);
   expect(close).toHaveBeenCalledTimes(1);
   await act(async () => finish());
   expect(blocked).not.toHaveBeenCalled();
 });
 it('unblocks explicitly, removes the row and gives feedback without another list request', async () => {
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   await screen.findByText('@learner');
   expect(mockGateway.unblock).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByLabelText('Unblock @learner'));
+  await fireEvent.press(screen.getByLabelText('Unblock @learner'));
   expect(await screen.findByText('No blocked accounts')).toBeVisible();
   expect(screen.getByText('@learner unblocked')).toBeVisible();
   expect(mockGateway.unblock).toHaveBeenCalledWith(id, expect.any(AbortSignal));
@@ -202,8 +207,8 @@ it('invalidates only this account’s public relationship caches after confirmed
   entry.set('old relationship counts');
   other.set('other counts');
   privateHistory.set('private history');
-  render(<BlockedUsersScreen />);
-  fireEvent.press(await screen.findByLabelText('Unblock @learner'));
+  await render(<BlockedUsersScreen />);
+  await fireEvent.press(await screen.findByLabelText('Unblock @learner'));
   await screen.findByText('No blocked accounts');
   expect(entry.getSnapshot().updatedAt).toBe(Number.NEGATIVE_INFINITY);
   expect(other.getSnapshot().data).toBe('other counts');
@@ -217,24 +222,24 @@ it('appends bounded blocked pages without losing identity or the server cursor',
       items: [{ id: 'next', username: 'other', avatarId: null }],
       hasMore: false,
     });
-  render(<BlockedUsersScreen />);
-  fireEvent.press(await screen.findByText('More accounts'));
+  await render(<BlockedUsersScreen />);
+  await fireEvent.press(await screen.findByText('More accounts'));
   expect(await screen.findByLabelText('Unblock @other')).toBeVisible();
   expect(screen.getByText('@learner')).toBeVisible();
   expect(mockGateway.blocks).toHaveBeenLastCalledWith(id, expect.any(AbortSignal));
 });
 async function openCase() {
-  render(<ModerationScreen />);
-  fireEvent.press(await screen.findByLabelText(/Review photo report:/));
+  await render(<ModerationScreen />);
+  await fireEvent.press(await screen.findByLabelText(/Review photo report:/));
   await screen.findByLabelText('Reported photo');
 }
 it('discards public content after confirmed moderation even if case reconciliation fails', async () => {
   const entry = createServerCache<string>().entry('comments', ['comments']);
   entry.set('previously visible comment');
   await openCase();
-  fireEvent.press(screen.getByText('Remove photo from public view'));
+  await fireEvent.press(screen.getByText('Remove photo from public view'));
   mockGateway.detail.mockRejectedValueOnce(new Error('offline after commit'));
-  fireEvent.press(screen.getByText('Confirm moderation action'));
+  await fireEvent.press(screen.getByText('Confirm moderation action'));
   await screen.findByText(/couldn’t confirm the change/);
   expect(entry.getSnapshot().data).toBeNull();
 });
@@ -245,16 +250,16 @@ it('does not let a late moderation acknowledgement clear a subsequent account ca
       finish = resolve;
     }),
   );
-  const view = render(<ModerationScreen />);
-  fireEvent.press(await screen.findByLabelText(/Review photo report:/));
+  const view = await render(<ModerationScreen />);
+  await fireEvent.press(await screen.findByLabelText(/Review photo report:/));
   await screen.findByLabelText('Reported photo');
-  fireEvent.press(screen.getByText('Remove photo from public view'));
-  fireEvent.press(screen.getByText('Confirm moderation action'));
+  await fireEvent.press(screen.getByText('Remove photo from public view'));
+  await fireEvent.press(screen.getByText('Confirm moderation action'));
   await waitFor(() => expect(mockGateway.moderate).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockGateway.moderate.mock.calls[0][4];
   mockSession = makeSession('other');
   mockGateway.access.mockResolvedValue({ moderator: false, restricted: false });
-  view.rerender(<ModerationScreen />);
+  await view.rerender(<ModerationScreen />);
   await screen.findByText('You don’t have access to moderation.');
   const entry = createServerCache<string>().entry('new-account', ['comments']);
   entry.set('new account content');
@@ -265,13 +270,16 @@ it('does not let a late moderation acknowledgement clear a subsequent account ca
 });
 it('requires explicit moderator action confirmation and retries the same request identity', async () => {
   await openCase();
-  fireEvent.changeText(screen.getByLabelText('Moderation reason (optional)'), 'Confirmed context');
-  fireEvent.press(screen.getByText('Remove photo from public view'));
+  await fireEvent.changeText(
+    screen.getByLabelText('Moderation reason (optional)'),
+    'Confirmed context',
+  );
+  await fireEvent.press(screen.getByText('Remove photo from public view'));
   expect(mockGateway.moderate).not.toHaveBeenCalled();
   mockGateway.moderate.mockRejectedValueOnce(new Error('lost response'));
-  fireEvent.press(screen.getByText('Confirm moderation action'));
+  await fireEvent.press(screen.getByText('Confirm moderation action'));
   await screen.findByText(/couldn’t confirm the change/);
-  fireEvent.press(screen.getByText('Confirm moderation action'));
+  await fireEvent.press(screen.getByText('Confirm moderation action'));
   await waitFor(() => expect(mockGateway.moderate).toHaveBeenCalledTimes(2));
   expect(mockGateway.moderate.mock.calls[0].slice(0, 4)).toEqual([
     id,
@@ -297,19 +305,19 @@ it('keeps a renewed moderator preview when an old image error arrives late', asy
   await openCase();
   const obsoleteError = screen.getByLabelText('Reported photo').props.onError;
   mockGateway.photo.mockResolvedValue('https://api.test/renewed');
-  fireEvent.press(screen.getByText('Reload case and photo'));
+  await fireEvent.press(screen.getByText('Reload case and photo'));
   await waitFor(() =>
     expect(screen.getByLabelText('Reported photo').props.source.uri).toBe(
       'https://api.test/renewed',
     ),
   );
-  act(() => obsoleteError());
+  await act(() => obsoleteError());
   expect(screen.getByLabelText('Reported photo').props.source.uri).toBe('https://api.test/renewed');
 });
 it('removes moderator context and controls on revoked access', async () => {
   await openCase();
   mockGateway.detail.mockRejectedValueOnce(new SafetyUnavailable('Moderator access revoked.'));
-  fireEvent.press(screen.getByText('Reload case and photo'));
+  await fireEvent.press(screen.getByText('Reload case and photo'));
   expect(await screen.findByText('Moderator access revoked.')).toBeVisible();
   expect(screen.queryByLabelText('Reported photo')).toBeNull();
   expect(screen.queryByText('Review this context')).toBeNull();
@@ -317,15 +325,15 @@ it('removes moderator context and controls on revoked access', async () => {
 });
 it('does not reuse another report status page or cursor after a failed filter change', async () => {
   mockGateway.queue.mockResolvedValueOnce({ items: [caseValue.report], hasMore: true });
-  render(<ModerationScreen />);
+  await render(<ModerationScreen />);
   await screen.findByText('Next reports');
   mockGateway.queue.mockRejectedValueOnce(new Error('offline'));
-  fireEvent.press(screen.getByLabelText('Dismissed'));
+  await fireEvent.press(screen.getByLabelText('Dismissed'));
   await screen.findByText(/couldn’t confirm the change/);
   expect(screen.queryByLabelText(/Review photo report:/)).toBeNull();
   expect(screen.queryByText('Next reports')).toBeNull();
   mockGateway.queue.mockResolvedValue({ items: [], hasMore: false });
-  fireEvent.press(screen.getByLabelText('Refresh moderation'));
+  await fireEvent.press(screen.getByLabelText('Refresh moderation'));
   await screen.findByText('No reports on this page.');
   expect(mockGateway.queue).toHaveBeenLastCalledWith('dismissed', null, expect.any(AbortSignal));
 });
@@ -336,13 +344,13 @@ it('cannot install an old moderator case after switching to an ordinary account'
       finish = resolve;
     }),
   );
-  const { rerender } = render(<ModerationScreen />);
-  fireEvent.press(await screen.findByLabelText(/Review photo report:/));
+  const { rerender } = await render(<ModerationScreen />);
+  await fireEvent.press(await screen.findByLabelText(/Review photo report:/));
   await waitFor(() => expect(mockGateway.detail).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockGateway.detail.mock.calls[0][1];
   mockSession = makeSession('other');
   mockGateway.access.mockResolvedValue({ moderator: false, restricted: false });
-  rerender(<ModerationScreen />);
+  await rerender(<ModerationScreen />);
   await screen.findByText('You don’t have access to moderation.');
   await act(async () => finish(caseValue));
   expect(signal.aborted).toBe(true);
@@ -353,8 +361,8 @@ it('times out uncertain writes without automatic replay and rejects obsolete cal
   jest.useFakeTimers();
   const work = jest.fn(() => new Promise<void>(() => {})),
     accept = jest.fn();
-  const { result, unmount } = renderHook(() => useSafetyTask(jest.fn()));
-  act(() => {
+  const { result, unmount } = await renderHook(() => useSafetyTask(jest.fn()));
+  await act(() => {
     void result.current.run(work, accept);
     void result.current.run(work, accept);
   });
@@ -367,22 +375,22 @@ it('times out uncertain writes without automatic replay and rejects obsolete cal
   expect(accept).not.toHaveBeenCalled();
   expect(work).toHaveBeenCalledTimes(1);
   const old = result.current.run;
-  unmount();
+  await unmount();
   await old(work, accept);
   expect(work).toHaveBeenCalledTimes(1);
 });
 it('never starts safety work from a background-mounted screen', async () => {
   AppState.currentState = 'background';
-  render(<BlockedUsersScreen />);
+  await render(<BlockedUsersScreen />);
   await act(async () => {});
   expect(mockGateway.blocks).not.toHaveBeenCalled();
 });
 it('ignores retained foreground callbacks after the safety screen unmounts', async () => {
   const listeners = jest.spyOn(AppState, 'addEventListener');
-  const { unmount } = render(<BlockedUsersScreen />);
+  const { unmount } = await render(<BlockedUsersScreen />);
   await screen.findByLabelText('Unblock @learner');
   const obsolete = listeners.mock.calls.at(-1)?.[1];
-  unmount();
+  await unmount();
   const calls = mockGateway.blocks.mock.calls.length;
   await act(async () => obsolete?.('active'));
   expect(mockGateway.blocks).toHaveBeenCalledTimes(calls);

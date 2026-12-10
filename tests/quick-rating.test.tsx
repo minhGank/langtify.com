@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Modal } from 'react-native';
+
 import { QuickRating } from '@/features/ratings/quick-rating';
 import { ratingOptions, type RatingSummary } from '@/features/ratings/rating';
 
@@ -22,7 +22,7 @@ const unrated: RatingSummary = {
 
 it('keeps the feed compact and reveals accessible semantic choices only on demand', async () => {
   const onRate = jest.fn();
-  render(
+  await render(
     <QuickRating
       word="Le chien"
       summary={unrated}
@@ -34,13 +34,13 @@ it('keeps the feed compact and reveals accessible semantic choices only on deman
   await act(async () => {});
   expect(screen.getByText('4.0 / 5 · 2 ratings')).toBeVisible();
   expect(screen.queryByRole('radio')).toBeNull();
-  fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
   for (const option of ratingOptions) {
     expect(
       screen.getByRole('radio', { name: `${option.score} — ${option.label} for Le chien` }),
     ).toBeVisible();
   }
-  fireEvent.press(screen.getByRole('radio', { name: '4 — Clear match for Le chien' }));
+  await fireEvent.press(screen.getByRole('radio', { name: '4 — Clear match for Le chien' }));
   expect(onRate).toHaveBeenCalledTimes(1);
   expect(onRate).toHaveBeenCalledWith(4);
   expect(screen.queryByRole('radio')).toBeNull();
@@ -49,9 +49,9 @@ it('keeps the feed compact and reveals accessible semantic choices only on deman
   expect(screen.getByText('4.0 / 5 · 2 ratings')).toBeVisible();
 });
 
-it('shows the confirmed score, edits immediately and does not resend the same selection', () => {
+it('shows the confirmed score, edits immediately and does not resend the same selection', async () => {
   const onRate = jest.fn();
-  render(
+  await render(
     <QuickRating
       word="Le chien"
       summary={{ ...unrated, viewerRating: 4 }}
@@ -62,18 +62,18 @@ it('shows the confirmed score, edits immediately and does not resend the same se
   );
   const button = () =>
     screen.getByRole('button', { name: 'Your rating: 4 — Clear match. Edit rating for Le chien' });
-  fireEvent.press(button());
+  await fireEvent.press(button());
   expect(screen.getByRole('radio', { name: '4 — Clear match for Le chien' })).toBeChecked();
-  fireEvent.press(screen.getByRole('radio', { name: '4 — Clear match for Le chien' }));
+  await fireEvent.press(screen.getByRole('radio', { name: '4 — Clear match for Le chien' }));
   expect(onRate).not.toHaveBeenCalled();
-  fireEvent.press(button());
-  fireEvent.press(screen.getByRole('radio', { name: '5 — Perfect match for Le chien' }));
+  await fireEvent.press(button());
+  await fireEvent.press(screen.getByRole('radio', { name: '5 — Perfect match for Le chien' }));
   expect(onRate).toHaveBeenCalledWith(5);
 });
 
-it('dismisses without a mutation and forbids self-rating', () => {
+it('dismisses without a mutation and forbids self-rating', async () => {
   const onRate = jest.fn();
-  const view = render(
+  const view = await render(
     <QuickRating
       word="Le chien"
       summary={unrated}
@@ -82,10 +82,10 @@ it('dismisses without a mutation and forbids self-rating', () => {
       onRate={onRate}
     />,
   );
-  fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
-  fireEvent.press(screen.getByLabelText('Close rating'));
+  await fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('Close rating'));
   expect(onRate).not.toHaveBeenCalled();
-  view.rerender(
+  await view.rerender(
     <QuickRating
       word="Le chien"
       summary={{ ...unrated, canRate: false }}
@@ -98,9 +98,9 @@ it('dismisses without a mutation and forbids self-rating', () => {
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('prevents duplicate pending writes and preserves the confirmed score after uncertainty', () => {
+it('prevents duplicate pending writes and preserves the confirmed score after uncertainty', async () => {
   const onRate = jest.fn();
-  const view = render(
+  const view = await render(
     <QuickRating
       word="Le chien"
       summary={{ ...unrated, viewerRating: 3 }}
@@ -110,10 +110,10 @@ it('prevents duplicate pending writes and preserves the confirmed score after un
     />,
   );
   expect(screen.getByRole('button')).toBeDisabled();
-  fireEvent.press(screen.getByRole('button'));
+  await fireEvent.press(screen.getByRole('button'));
   expect(onRate).not.toHaveBeenCalled();
   expect(screen.queryByRole('radio')).toBeNull();
-  view.rerender(
+  await view.rerender(
     <QuickRating
       word="Le chien"
       summary={{ ...unrated, viewerRating: 3 }}
@@ -132,10 +132,10 @@ it('prevents duplicate pending writes and preserves the confirmed score after un
 
 it.each([true, false])(
   'respects reduced motion (%s) while keeping all rating choices available',
-  (reduced) => {
+  async (reduced) => {
     mockReducedMotion = reduced;
     const onRate = jest.fn();
-    render(
+    await render(
       <QuickRating
         word="Le chien"
         summary={unrated}
@@ -144,10 +144,10 @@ it.each([true, false])(
         onRate={onRate}
       />,
     );
-    fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
-    expect(screen.UNSAFE_getByType(Modal).props.animationType).toBe(reduced ? 'none' : 'fade');
+    await fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
+    expect(screen.getByTestId('rating-modal').props.animationType).toBe(reduced ? 'none' : 'fade');
     expect(screen.getAllByRole('radio')).toHaveLength(5);
-    fireEvent.press(screen.getByLabelText('Close rating'));
+    await fireEvent.press(screen.getByLabelText('Close rating'));
     expect(onRate).not.toHaveBeenCalled();
   },
 );

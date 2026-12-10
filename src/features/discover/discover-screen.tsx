@@ -88,6 +88,7 @@ function DiscoverContent({
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <FlatList
+        testID="discover-list"
         data={state.items}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.content}
@@ -174,7 +175,7 @@ function DiscoverContent({
                   : 'Shared photos will appear here.'}
               </AppText>
             </View>
-          ) : null
+          ) : undefined
         }
         ListFooterComponent={
           <View style={styles.footer}>

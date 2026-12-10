@@ -54,6 +54,7 @@ export function InboxContent({ identity }: { identity: SafetyIdentity }) {
         </View>
       </View>
       <FlatList
+        testID="inbox-list"
         ref={list}
         data={state.data?.items ?? []}
         keyExtractor={(item) => item.id}
@@ -82,7 +83,7 @@ export function InboxContent({ identity }: { identity: SafetyIdentity }) {
                 disabled={disabled}
               />
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <View style={styles.empty}>

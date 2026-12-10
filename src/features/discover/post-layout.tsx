@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/hooks/use-app-theme';
@@ -20,7 +21,7 @@ export function PostLayout({
   hidden?: boolean;
 }) {
   const { colors } = useAppTheme();
-  const frame = useRef<View>(null);
+  const frame = useRef<ViewInstance>(null);
   const [top, setTop] = useState(0);
   const [keyboardVisible, setKeyboardVisible] = useState(Keyboard.isVisible());
   useEffect(() => {
@@ -40,6 +41,7 @@ export function PostLayout({
       }}
     >
       <KeyboardAvoidingView
+        testID="post-keyboard"
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={top}
@@ -47,6 +49,7 @@ export function PostLayout({
         importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
       >
         <ScrollView
+          testID="post-content"
           style={styles.fill}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
@@ -56,6 +59,7 @@ export function PostLayout({
         </ScrollView>
         {composer && (
           <SafeAreaView
+            testID="post-composer-safe-area"
             edges={keyboardVisible ? ['left', 'right'] : ['left', 'right', 'bottom']}
             style={{ backgroundColor: colors.surface }}
           >

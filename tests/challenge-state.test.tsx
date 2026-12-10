@@ -11,7 +11,7 @@ function fixture() {
 it('loads authoritative data and retries a controlled empty pool', async () => {
   const gateway = fixture();
   gateway.load.mockRejectedValueOnce({ message: 'insufficient_vocabulary' });
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
@@ -25,7 +25,7 @@ it('loads authoritative data and retries a controlled empty pool', async () => {
 it('preserves the saved card on a failed replacement and allows retry', async () => {
   const gateway = fixture();
   gateway.replace.mockRejectedValueOnce({ message: 'insufficient_vocabulary' });
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
     await result.current.replace('assignment-review');
@@ -47,16 +47,16 @@ it('ignores an old account response after the gateway changes', async () => {
       resolve = done;
     }),
   );
-  const { result, rerender } = renderHook(
+  const { result, rerender } = await renderHook(
     ({ gateway }: { gateway: ChallengeGateway }) => useTodayChallenge(gateway),
     {
       initialProps: { gateway: first },
     },
   );
-  act(() => {
+  await act(() => {
     void result.current.refresh();
   });
-  rerender({ gateway: second });
+  await rerender({ gateway: second });
   await act(async () => {
     await result.current.refresh();
     resolve(makeChallenge());
@@ -71,11 +71,11 @@ it('blocks duplicate replacements and background polling during an in-flight wri
       resolve = done;
     }),
   );
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.replace('assignment-review');
     void result.current.replace('assignment-review');
     void result.current.refresh(true);
@@ -94,14 +94,14 @@ it('does not apply a late replacement after unmount', async () => {
       resolve = done;
     }),
   );
-  const { result, unmount } = renderHook(() => useTodayChallenge(gateway));
+  const { result, unmount } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.replace('assignment-review');
   });
-  unmount();
+  await unmount();
   await act(async () => {
     resolve(makeChallenge());
   });
@@ -118,11 +118,11 @@ it('accepts replacement while a background read is pending and discards that old
     }),
   );
   gateway.replace.mockResolvedValueOnce(updated);
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.refresh(true);
   });
   await act(async () => {
@@ -144,11 +144,11 @@ it('queues a foreground refresh until the pending replacement settles', async ()
       finishWrite = resolve;
     }),
   );
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.replace('assignment-review');
     void result.current.refresh();
   });
@@ -172,18 +172,18 @@ it('reconciles a pending write with the refreshed-token gateway', async () => {
       finish = resolve;
     }),
   );
-  const { result, rerender } = renderHook(
+  const { result, rerender } = await renderHook(
     ({ gateway }: { gateway: ChallengeGateway }) => useTodayChallenge(gateway),
     { initialProps: { gateway: first } },
   );
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.replace('assignment-review');
   });
-  rerender({ gateway: refreshed });
-  act(() => {
+  await rerender({ gateway: refreshed });
+  await act(() => {
     void result.current.refresh();
   });
   expect(refreshed.load).not.toHaveBeenCalled();
@@ -202,11 +202,11 @@ it('still runs a queued refresh when the write response fails', async () => {
       reject = no;
     }),
   );
-  const { result } = renderHook(() => useTodayChallenge(gateway));
+  const { result } = await renderHook(() => useTodayChallenge(gateway));
   await act(async () => {
     await result.current.refresh();
   });
-  act(() => {
+  await act(() => {
     void result.current.replace('assignment-review');
     void result.current.refresh();
   });

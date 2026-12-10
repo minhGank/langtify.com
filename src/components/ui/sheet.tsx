@@ -29,6 +29,7 @@ export function Sheet({ title, visible, onClose, children, scroll = true }: Shee
 
   return (
     <Modal
+      testID="sheet-modal"
       visible={visible}
       animationType={reduced ? 'none' : 'slide'}
       transparent={!nativeSheet}

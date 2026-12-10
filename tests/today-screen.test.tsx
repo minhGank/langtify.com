@@ -42,7 +42,7 @@ beforeEach(() => {
 it('defers background startup until foreground instead of generating a challenge while inactive', async () => {
   AppState.currentState = 'background';
   const listeners = jest.spyOn(AppState, 'addEventListener');
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   await act(async () => {});
   expect(mockLoad).not.toHaveBeenCalled();
   AppState.currentState = 'active';
@@ -52,14 +52,14 @@ it('defers background startup until foreground instead of generating a challenge
   expect(await screen.findByText('La fenêtre')).toBeVisible();
 });
 it('renders linked vocabulary cards and accessible replacement actions', async () => {
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText('La fenêtre')).toBeVisible();
   expect(screen.getByText('Window')).toBeVisible();
   expect(screen.getByText('Review · A2')).toBeVisible();
   expect(screen.getByText('Target · B1')).toBeVisible();
   expect(screen.getByText('Stretch · B2')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Refresh challenge' })).toBeNull();
-  fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('assignment-review'));
 });
 it('labels fallback cards by position and explicitly identifies C2 consolidation', async () => {
@@ -71,7 +71,7 @@ it('labels fallback cards by position and explicitly identifies C2 consolidation
     consolidation: true,
   }));
   mockLoad.mockResolvedValue(challenge);
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText('Word 1 · B2')).toBeVisible();
   expect(
     screen.getAllByText('B2 consolidation · New vocabulary from a nearby level.'),
@@ -88,10 +88,10 @@ it('keeps the previous word visible during replacement and transitions only the 
     }),
   );
   try {
-    render(<TodayScreen />);
+    await render(<TodayScreen />);
     await screen.findByText('La fenêtre');
     expect(timing).not.toHaveBeenCalled();
-    fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
     expect(screen.getByText('La fenêtre')).toBeVisible();
     expect(screen.queryByLabelText('Loading challenge')).toBeNull();
     expect(screen.queryByText('While you wait', { includeHiddenElements: true })).toBeNull();
@@ -116,13 +116,13 @@ it('keeps the previous word visible during replacement and transitions only the 
 });
 it('shows controlled failure and a working retry', async () => {
   mockLoad.mockRejectedValueOnce({ message: 'insufficient_vocabulary' });
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText(/enough new words are available/)).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Reload words' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Reload words' }));
   expect(await screen.findByText('La fenêtre')).toBeVisible();
 });
 it('clears cards across account and language-profile configuration changes', async () => {
-  const { rerender } = render(<TodayScreen />);
+  const { rerender } = await render(<TodayScreen />);
   await screen.findByText('La fenêtre');
   let finish: (value: TodayChallenge) => void = () => {};
   mockLoad.mockReturnValueOnce(
@@ -132,7 +132,7 @@ it('clears cards across account and language-profile configuration changes', asy
   );
   mockSession = makeSession('other');
   mockAccount = makeAccount('other');
-  rerender(<TodayScreen />);
+  await rerender(<TodayScreen />);
   expect(screen.queryByText('La fenêtre')).toBeNull();
   await act(async () => {
     finish(makeChallenge('other'));
@@ -143,7 +143,7 @@ it('clears cards across account and language-profile configuration changes', asy
     ...mockAccount,
     learning: mockAccount.learning ? { ...mockAccount.learning, cefr_level: 'C2' } : null,
   };
-  await act(async () => rerender(<TodayScreen />));
+  await act(async () => await rerender(<TodayScreen />));
   expect(screen.queryByText('La fenêtre')).toBeNull();
 });
 
@@ -151,14 +151,14 @@ it('shows completed cards with View Photo and no replacement action', async () =
   const challenge = makeChallenge();
   challenge.words[0].submission = { id: 'submission', status: 'completed', captureKind: 'daily' };
   mockLoad.mockResolvedValue(challenge);
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText('Completed')).toBeVisible();
   expect(
     screen
       .getAllByRole('button', { name: 'Replace' })
       .map((button) => button.props.accessibilityHint),
   ).not.toContain('Replace the review word: la fenêtre');
-  fireEvent.press(screen.getByRole('button', { name: 'View photo · review' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'View photo · review' }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/post',
     params: { submissionId: 'submission' },
@@ -168,7 +168,7 @@ it('offers recovery instead of replacement while an upload is pending', async ()
   const challenge = makeChallenge();
   challenge.words[0].submission = { id: 'submission', status: 'pending', captureKind: 'daily' };
   mockLoad.mockResolvedValue(challenge);
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByRole('button', { name: 'Resume photo · review' })).toBeVisible();
   expect(
     screen
@@ -185,11 +185,11 @@ it('shows Captured without daily completion when timezone travel brings a histor
     captureKind: 'historical',
   };
   mockLoad.mockResolvedValue(challenge);
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText('Captured')).toBeVisible();
   expect(screen.queryByText('Completed')).toBeNull();
   expect(screen.getAllByRole('button', { name: 'Replace' })).toHaveLength(2);
-  fireEvent.press(screen.getByRole('button', { name: 'View photo · review' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'View photo · review' }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/post',
     params: { submissionId: 'historical-photo' },
@@ -197,8 +197,8 @@ it('shows Captured without daily completion when timezone travel brings a histor
 });
 
 it('opens capture directly from the explicit Take photo action', async () => {
-  render(<TodayScreen />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Take photo · review' }));
+  await render(<TodayScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Take photo · review' }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/photo',
     params: { assignmentId: 'assignment-review', capture: '1' },
@@ -206,11 +206,11 @@ it('opens capture directly from the explicit Take photo action', async () => {
 });
 it('offers authoritative state recovery after an uncertain replacement without replaying it', async () => {
   mockReplace.mockRejectedValueOnce(new Error('network interrupted'));
-  render(<TodayScreen />);
-  fireEvent.press((await screen.findAllByRole('button', { name: 'Replace' }))[0]);
+  await render(<TodayScreen />);
+  await fireEvent.press((await screen.findAllByRole('button', { name: 'Replace' }))[0]);
   const check = await screen.findByRole('button', { name: 'Refresh Today' });
   const reads = mockLoad.mock.calls.length;
-  fireEvent.press(check);
+  await fireEvent.press(check);
   await waitFor(() => expect(mockLoad.mock.calls.length).toBeGreaterThan(reads));
   expect(mockReplace).toHaveBeenCalledTimes(1);
   expect(await screen.findByText('La fenêtre')).toBeVisible();
@@ -222,16 +222,16 @@ it('keeps server-authoritative challenges usable when device timezone data is ol
     ...mockAccount,
     learning: { ...mockAccount.learning, timezone: 'Server/New_Zone' },
   };
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   expect(await screen.findByText('La fenêtre')).toBeVisible();
   expect(mockLoad).toHaveBeenCalledTimes(1);
 });
 
 it('opens every assigned word in the canonical concept route with owned snapshot context', async () => {
-  render(<TodayScreen />);
+  await render(<TodayScreen />);
   for (const word of makeChallenge().words) {
     const label = word.targetTerm[0].toUpperCase() + word.targetTerm.slice(1);
-    fireEvent.press(await screen.findByRole('button', { name: `Explore ${label}` }));
+    await fireEvent.press(await screen.findByRole('button', { name: `Explore ${label}` }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/explore-concept',
       params: { conceptId: word.conceptId, assignmentId: word.id },
@@ -258,10 +258,10 @@ it('shows optional guidance and closes it when the assignment is replaced', asyn
   next.words[0].targetTerm = 'la porte';
   next.words[0].photoGuidance = { ...c.words[0].photoGuidance, primaryIdea: 'Show the door.' };
   mockReplace.mockResolvedValue(next);
-  render(<TodayScreen />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Photo idea for La fenêtre' }));
+  await render(<TodayScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Photo idea for La fenêtre' }));
   expect(screen.getByText('Never lean out.')).toBeVisible();
-  fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
   await screen.findByRole('button', { name: 'Photo idea for La porte' });
   expect(screen.queryByText('Show the door.')).toBeNull();
   expect(screen.queryByText('Show the window frame.')).toBeNull();

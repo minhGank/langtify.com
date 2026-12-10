@@ -9,6 +9,7 @@ import { stripJpegMetadata } from '@/features/photos/jpeg';
 import { photoAssignment, photoUser } from './photo-fixtures';
 const mockFiles = new Map<string, Uint8Array>();
 const mockTimes = new Map<string, number>();
+const mockWrite = jest.fn();
 const mockResize = jest.fn(),
   mockSave = jest.fn(),
   mockRender = jest.fn(),
@@ -48,7 +49,8 @@ jest.mock('expo-file-system', () => {
     create() {
       mockFiles.set(this.uri, new Uint8Array());
     }
-    write(bytes: Uint8Array) {
+    writeSync(bytes: Uint8Array) {
+      mockWrite(bytes);
       mockFiles.set(this.uri, bytes);
     }
     delete() {
@@ -73,6 +75,7 @@ jest.mock('expo-image-manipulator', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockRender.mockReset();
+  mockWrite.mockReset();
   mockSave.mockReset();
   mockFiles.clear();
   mockTimes.clear();
@@ -282,4 +285,39 @@ it('failed resizing releases both render resources and never writes an oversized
   expect(mockOrientedRelease).toHaveBeenCalledTimes(1);
   expect(mockRenderedRelease).toHaveBeenCalledTimes(1);
   expect(mockContextRelease).toHaveBeenCalledTimes(1);
+});
+
+it('finishes writing the new draft before removing the previous draft', async () => {
+  const jpeg = readFileSync(`${__dirname}/fixtures/photo.jpg`);
+  const previous = `file:///cache/langtify-photos/${photoUser}/${photoAssignment}-previous.jpg`;
+  mockFiles.set(previous, jpeg);
+  mockFiles.set('file:///normalized.jpg', jpeg);
+  mockWrite.mockImplementationOnce(() => expect(mockFiles.get(previous)).toEqual(jpeg));
+  const photo = await preparePhoto(
+    { uri: 'file:///camera.jpg', width: 4000, height: 3000 },
+    photoUser,
+    photoAssignment,
+  );
+  expect(mockWrite).toHaveBeenCalledTimes(1);
+  expect(mockFiles.has(previous)).toBe(false);
+  expect(mockFiles.get(photo.uri)).toEqual(photo.bytes);
+});
+
+it('preserves the previous recoverable draft if the replacement write fails', async () => {
+  const jpeg = readFileSync(`${__dirname}/fixtures/photo.jpg`);
+  const previous = `file:///cache/langtify-photos/${photoUser}/${photoAssignment}-previous.jpg`;
+  mockFiles.set(previous, jpeg);
+  mockFiles.set('file:///normalized.jpg', jpeg);
+  mockWrite.mockImplementationOnce(() => {
+    throw new Error('disk full');
+  });
+  await expect(
+    preparePhoto(
+      { uri: 'file:///camera.jpg', width: 4000, height: 3000 },
+      photoUser,
+      photoAssignment,
+    ),
+  ).rejects.toThrow('disk full');
+  expect(mockFiles.get(previous)).toEqual(jpeg);
+  expect((await loadDraft(photoUser, photoAssignment))?.uri).toBe(previous);
 });

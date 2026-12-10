@@ -68,16 +68,16 @@ afterEach(() => jest.restoreAllMocks());
 it('requires explicit saving after choosing an avatar and reuses the reservation on uncertain retry', async () => {
   const changed = jest.fn();
   mockApi.finalize.mockRejectedValueOnce(new Error('lost acknowledgement'));
-  render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
   await screen.findByRole('button', { name: 'Save photo' });
   expect(mockApi.reserve).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('button', { name: 'Save photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Save photo' }));
   await screen.findByRole('button', { name: 'Retry saving photo' });
   expect(changed).not.toHaveBeenCalled();
   expect(feedback.success).not.toHaveBeenCalled();
   mockApi.reserve.mockResolvedValue({ id, storagePath: `${id}.jpg`, current: true });
-  fireEvent.press(screen.getByRole('button', { name: 'Retry saving photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry saving photo' }));
   await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
   expect(mockApi.reserve.mock.calls[0][0]).toBe(mockApi.reserve.mock.calls[1][0]);
   expect(mockApi.upload).toHaveBeenCalledTimes(1);
@@ -92,9 +92,11 @@ it('ignores a selected photo returned after an account switch', async () => {
     }),
   );
   const changed = jest.fn();
-  const view = render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-  view.rerender(
+  const view = await render(
+    <AvatarEditor identity={identity} username="learner" onChanged={changed} />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await view.rerender(
     <AvatarEditor
       identity={{ userId: id, token: 'token-b' }}
       username="other"
@@ -115,11 +117,11 @@ it('confirms avatar removal only once after the server accepts it', async () => 
     }),
   );
   const changed = jest.fn();
-  render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Remove profile photo' }));
+  await render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Remove profile photo' }));
   expect(feedback.confirm).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
   expect(mockApi.remove).toHaveBeenCalledTimes(1);
   expect(feedback.confirm).not.toHaveBeenCalled();
   await act(async () => finish({ avatarId: null }));
@@ -130,13 +132,13 @@ it('confirms avatar removal only once after the server accepts it', async () => 
 it('reconciles an avatar that was saved before its acknowledgement was lost without replaying the write', async () => {
   mockApi.load.mockResolvedValueOnce({ avatarId: null }).mockResolvedValue({ avatarId: id });
   mockApi.finalize.mockRejectedValueOnce(new Error('lost acknowledgement'));
-  render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
+  await render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
   await waitFor(() => expect(mockApi.load).toHaveBeenCalledTimes(1));
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-  fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
   await screen.findByRole('button', { name: 'Retry saving photo' });
   await waitFor(() => expect(mockApi.load).toHaveBeenCalledTimes(2));
-  fireEvent.press(screen.getByRole('button', { name: 'Discard photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Discard photo' }));
   await screen.findByRole('button', { name: 'Remove profile photo' });
   expect(mockApi.finalize).toHaveBeenCalledTimes(1);
   expect(mockApi.reserve).toHaveBeenCalledTimes(1);
@@ -144,9 +146,9 @@ it('reconciles an avatar that was saved before its acknowledgement was lost with
 it('reconciles a removed avatar after a lost acknowledgement and closes the obsolete confirmation', async () => {
   mockApi.load.mockResolvedValueOnce({ avatarId: id }).mockResolvedValue({ avatarId: null });
   mockApi.remove.mockRejectedValueOnce(new Error('lost acknowledgement'));
-  render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
-  fireEvent.press(await screen.findByRole('button', { name: 'Remove profile photo' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
+  await render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Remove profile photo' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Remove photo' }));
   await waitFor(() => expect(mockApi.load).toHaveBeenCalledTimes(2));
   expect(screen.queryByRole('button', { name: 'Remove profile photo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Remove photo' })).toBeNull();
@@ -160,9 +162,11 @@ it('rejects stale finalization responses after an account switch', async () => {
     }),
   );
   const changed = jest.fn();
-  const view = render(<AvatarEditor identity={identity} username="learner" onChanged={changed} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-  fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
+  const view = await render(
+    <AvatarEditor identity={identity} username="learner" onChanged={changed} />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
   await waitFor(() => expect(mockApi.finalize).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockApi.finalize.mock.calls[0][1];
   const newAccountEntry = createServerCache<{ avatarId: string }>().entry(
@@ -170,7 +174,7 @@ it('rejects stale finalization responses after an account switch', async () => {
     ['avatars', 'public-profile'],
   );
   newAccountEntry.set({ avatarId: id });
-  view.rerender(
+  await view.rerender(
     <AvatarEditor
       identity={{ userId: id, token: 'token-b' }}
       username="other"
@@ -195,18 +199,18 @@ it('cancels an upload on background and never finalizes its late result', async 
       finish = resolve;
     }),
   );
-  render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
-  fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
+  await render(<AvatarEditor identity={identity} username="learner" onChanged={jest.fn()} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose profile photo' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Save photo' }));
   await waitFor(() => expect(mockApi.upload).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockApi.upload.mock.calls[0][2];
-  act(() => listeners.forEach((listener) => listener('background')));
+  await act(() => listeners.forEach((listener) => listener('background')));
   await act(async () => finish());
   expect(signal.aborted).toBe(true);
   expect(mockApi.finalize).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Retry saving photo' })).not.toBeDisabled();
   expect(mockApi.load).toHaveBeenCalledTimes(1);
-  act(() => listeners.forEach((listener) => listener('active')));
+  await act(() => listeners.forEach((listener) => listener('active')));
   await waitFor(() => expect(mockApi.load).toHaveBeenCalledTimes(2));
   expect(mockApi.finalize).not.toHaveBeenCalled();
   spy.mockRestore();
@@ -215,15 +219,15 @@ it('cancels an upload on background and never finalizes its late result', async 
 it('keeps downloaded avatar pixels cached when returning to the same profile', async () => {
   const uri = `https://example.test/storage/v1/object/sign/profile-avatars/${id}.jpg?token=test`;
   mockApi.previews.mockResolvedValue({ [id]: uri });
-  const view = render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
+  const view = await render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
   await waitFor(() =>
     expect(screen.getByLabelText("learner's profile photo")).toHaveProp('source', {
       uri: 'data:image/jpeg;base64,/9j/2Q==',
       cache: 'reload',
     }),
   );
-  view.unmount();
-  render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
+  await view.unmount();
+  await render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
   await screen.findByLabelText("learner's profile photo");
   expect(mockApi.previews).toHaveBeenCalledTimes(1);
   expect(mockImageFetch).toHaveBeenCalledTimes(1);
@@ -232,7 +236,9 @@ it('never refetches an already downloaded avatar because its original signed acc
   jest.useFakeTimers();
   try {
     mockApi.previews.mockResolvedValue({ [id]: `https://example.test/${id}?token=old` });
-    const view = render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
+    const view = await render(
+      <ProfileAvatar identity={identity} username="learner" avatarId={id} />,
+    );
     await waitFor(() =>
       expect(screen.getByLabelText("learner's profile photo")).toHaveProp('source', {
         uri: 'data:image/jpeg;base64,/9j/2Q==',
@@ -242,8 +248,8 @@ it('never refetches an already downloaded avatar because its original signed acc
     await act(async () => jest.advanceTimersByTime(600000));
     expect(mockApi.previews).toHaveBeenCalledTimes(1);
     expect(mockImageFetch).toHaveBeenCalledTimes(1);
-    view.unmount();
-    render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
+    await view.unmount();
+    await render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
     expect(screen.getByLabelText("learner's profile photo")).toHaveProp('source', {
       uri: 'data:image/jpeg;base64,/9j/2Q==',
       cache: 'reload',
@@ -253,7 +259,7 @@ it('never refetches an already downloaded avatar because its original signed acc
     // Revocation/long-background invalidation requires fresh authorization; it
     // cannot reuse either the discarded bitmap or its expired bearer URL.
     mockApi.previews.mockReturnValueOnce(new Promise(() => {}));
-    act(() => invalidateServerData(['media'], { discard: true }));
+    await act(() => invalidateServerData(['media'], { discard: true }));
     expect(screen.getByLabelText("learner's profile photo")).not.toHaveProp('source');
     await waitFor(() => expect(mockApi.previews).toHaveBeenCalledTimes(2));
     expect(mockImageFetch).toHaveBeenCalledTimes(1);
@@ -263,11 +269,11 @@ it('never refetches an already downloaded avatar because its original signed acc
 });
 it('discards replaced avatar pixels and never lets them cross a viewer account', async () => {
   mockApi.previews.mockResolvedValue({ [id]: `https://example.test/${id}?token=one` });
-  const view = render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
+  const view = await render(<ProfileAvatar identity={identity} username="learner" avatarId={id} />);
   await waitFor(() => expect(mockImageFetch).toHaveBeenCalledTimes(1));
   await act(async () => {});
   mockApi.previews.mockResolvedValue({});
-  view.rerender(
+  await view.rerender(
     <ProfileAvatar
       identity={{ userId: id, token: 'other-session' }}
       username="other"

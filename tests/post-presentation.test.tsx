@@ -2,18 +2,10 @@ import { PhotoOptions } from '@/features/photos/photo-options';
 import { useAssignmentPhoto } from '@/features/photos/use-assignment-photo';
 import { photoFixture, makeSubmission } from './photo-fixtures';
 import type * as ReactTypes from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
+
 import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react-native';
-import {
-  Appearance,
-  AppState,
-  Keyboard,
-  KeyboardAvoidingView,
-  ScrollView,
-  Share,
-  Text,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Appearance, AppState, Keyboard, Share, Text } from 'react-native';
+
 import { PostDetail } from '@/features/discover/post-detail';
 import { PostLayout } from '@/features/discover/post-layout';
 import { PostAuthor } from '@/features/discover/post-author';
@@ -75,16 +67,16 @@ beforeEach(() => {
 });
 
 it('keeps the full conversation inside scrolling content and the composer outside it', async () => {
-  render(<PostDetail {...props} />);
+  await render(<PostDetail {...props} />);
   await screen.findByText('No comments yet.');
-  const scroll = screen.UNSAFE_getByType(ScrollView);
+  const scroll = screen.getByTestId('post-content');
   expect(within(scroll).getByText('Comments')).toBeVisible();
   expect(within(scroll).getByLabelText('Photo of Le chien')).toBeVisible();
   expect(within(scroll).queryByLabelText('Add a comment')).toBeNull();
   expect(screen.getByLabelText('Add a comment')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Send comment' })).toBeDisabled();
   expect(screen.queryByRole('radio')).toBeNull();
-  fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
+  await fireEvent.press(screen.getByLabelText('Rate photo: Le chien'));
   expect(screen.getAllByRole('radio')).toHaveLength(5);
   expect(screen.getByLabelText('Rate how well the photo represents Le chien')).toHaveProp(
     'accessibilityRole',
@@ -93,15 +85,17 @@ it('keeps the full conversation inside scrolling content and the composer outsid
 });
 
 it('keeps safe sharing and report/block inside overflow instead of the conversation', async () => {
-  const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction });
-  render(<PostDetail {...props} />);
+  const share = jest
+    .spyOn(Share, 'share')
+    .mockResolvedValue({ activityType: undefined, action: Share.dismissedAction });
+  await render(<PostDetail {...props} />);
   await screen.findByText('Comments');
   expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Report photo' })).toBeNull();
-  fireEvent.press(screen.getByLabelText('More actions for @learner'));
+  await fireEvent.press(screen.getByLabelText('More actions for @learner'));
   expect(screen.getByRole('button', { name: 'Report photo' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Block user' })).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Share' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
   await act(async () => {});
   expect(share).toHaveBeenCalledWith({
     title: 'le chien · Langtify',
@@ -112,7 +106,7 @@ it('keeps safe sharing and report/block inside overflow instead of the conversat
 });
 
 it('keeps private owner content free of composer, public reads and share actions', async () => {
-  render(
+  await render(
     <PostDetail
       {...props}
       item={{ ...item, canRate: false }}
@@ -128,20 +122,20 @@ it('keeps private owner content free of composer, public reads and share actions
   expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
 });
 
-it('uses a recognizable author identity without per-row requests or sentence labels', () => {
+it('uses a recognizable author identity without per-row requests or sentence labels', async () => {
   const open = jest.fn();
-  render(<PostAuthor username="learner" onPress={open} />);
+  await render(<PostAuthor username="learner" onPress={open} />);
   expect(screen.getByText('@learner')).toBeVisible();
   expect(screen.getByText('L', { includeHiddenElements: true })).toBeTruthy();
   expect(screen.queryByText(/Photo by/)).toBeNull();
-  fireEvent.press(screen.getByLabelText('View @learner'));
+  await fireEvent.press(screen.getByLabelText('View @learner'));
   expect(open).toHaveBeenCalledTimes(1);
 });
 
-it('preserves native multiline entry, accessible send/retry state and a bounded composer', () => {
+it('preserves native multiline entry, accessible send/retry state and a bounded composer', async () => {
   const send = jest.fn(),
     change = jest.fn();
-  const view = render(
+  const view = await render(
     <CommentComposer
       value="   "
       change={change}
@@ -152,7 +146,7 @@ it('preserves native multiline entry, accessible send/retry state and a bounded 
     />,
   );
   expect(screen.getByRole('button', { name: 'Send comment' })).toBeDisabled();
-  view.rerender(
+  await view.rerender(
     <CommentComposer
       value="A clear example"
       change={change}
@@ -164,7 +158,7 @@ it('preserves native multiline entry, accessible send/retry state and a bounded 
   );
   expect(screen.getByRole('button', { name: 'Sending comment' })).toBeDisabled();
   expect(screen.getByLabelText('Add a comment')).toHaveProp('editable', false);
-  view.rerender(
+  await view.rerender(
     <CommentComposer
       value="A clear example"
       change={change}
@@ -175,55 +169,68 @@ it('preserves native multiline entry, accessible send/retry state and a bounded 
     />,
   );
   expect(screen.getByRole('alert')).toHaveTextContent('We couldn’t confirm your comment.');
-  fireEvent.press(screen.getByRole('button', { name: 'Retry comment' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry comment' }));
   expect(send).toHaveBeenCalledTimes(1);
   expect(screen.getByLabelText('Add a comment')).toHaveProp('submitBehavior', 'newline');
   expect(screen.getByLabelText('Add a comment')).toHaveStyle({ maxHeight: 144 });
 });
 
-it('keeps one keyboard avoidance owner and removes home-indicator padding above the keyboard', () => {
+it('keeps one keyboard avoidance owner and removes home-indicator padding above the keyboard', async () => {
   const listener = jest.spyOn(Keyboard, 'addListener');
-  render(
+  await render(
     <PostLayout composer={<Text>Composer</Text>}>
       <Text>Thread</Text>
     </PostLayout>,
   );
-  expect(screen.UNSAFE_getAllByType(KeyboardAvoidingView)).toHaveLength(1);
-  expect(screen.UNSAFE_getByType(ScrollView).props.automaticallyAdjustKeyboardInsets).not.toBe(
-    true,
-  );
+  expect(screen.getAllByTestId('post-keyboard')).toHaveLength(1);
+  expect(screen.getByTestId('post-content').props.automaticallyAdjustKeyboardInsets).not.toBe(true);
   const show = listener.mock.calls.find(([event]) => event === 'keyboardDidShow')?.[1];
   const hide = listener.mock.calls.find(([event]) => event === 'keyboardDidHide')?.[1];
   const event = {
     duration: 0,
     easing: 'keyboard' as const,
+    isEventFromThisApp: true,
+    startCoordinates: { screenX: 0, screenY: 700, width: 390, height: 0 },
     endCoordinates: { screenX: 0, screenY: 400, width: 390, height: 300 },
   };
-  act(() => show?.(event));
-  expect(screen.UNSAFE_getByType(SafeAreaView).props.edges).toEqual(['left', 'right']);
-  act(() => hide?.(event));
-  expect(screen.UNSAFE_getByType(SafeAreaView).props.edges).toEqual(['left', 'right', 'bottom']);
+  await act(() => show?.(event));
+  expect(screen.getByTestId('post-composer-safe-area').props.edges).toEqual({
+    left: 'additive',
+    right: 'additive',
+    bottom: 'off',
+    top: 'off',
+  });
+  await act(() => hide?.(event));
+  expect(screen.getByTestId('post-composer-safe-area').props.edges).toEqual({
+    left: 'additive',
+    right: 'additive',
+    bottom: 'additive',
+    top: 'off',
+  });
   listener.mockRestore();
 });
 
-it.each(['light', 'dark'] as const)('uses restrained semantic surfaces in %s mode', (mode) => {
-  const scheme = jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(mode);
-  const colors = palette[mode];
-  render(
-    <>
-      <SearchEmpty title="Find a word" />
-      <AccentBadge tone="energy" icon="flame" label="7 day streak" />
-      <AccentBadge tone="reward" icon="sparkles-outline" label="+10 XP" />
-    </>,
-  );
-  const icons = screen.UNSAFE_getAllByType(Ionicons);
-  expect(icons.find((node) => node.props.name === 'search-outline')?.props.color).toBe(
-    colors.textSecondary,
-  );
-  expect(screen.getByText('7 day streak')).toHaveStyle({ color: colors.textPrimary });
-  expect(screen.getByText('+10 XP')).toHaveStyle({ color: colors.textPrimary });
-  scheme.mockRestore();
-});
+it.each(['light', 'dark'] as const)(
+  'uses restrained semantic surfaces in %s mode',
+  async (mode) => {
+    const scheme = jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(mode);
+    const colors = palette[mode];
+    await render(
+      <>
+        <SearchEmpty title="Find a word" />
+        <AccentBadge tone="energy" icon="flame" label="7 day streak" />
+        <AccentBadge tone="reward" icon="sparkles-outline" label="+10 XP" />
+      </>,
+    );
+    expect(screen.getByTestId('search-empty-icon', { includeHiddenElements: true })).toHaveProp(
+      'color',
+      colors.textSecondary,
+    );
+    expect(screen.getByText('7 day streak')).toHaveStyle({ color: colors.textPrimary });
+    expect(screen.getByText('+10 XP')).toHaveStyle({ color: colors.textPrimary });
+    scheme.mockRestore();
+  },
+);
 
 it.each(['private', 'public'] as const)(
   'uses the same overflow trigger for an owner %s photo and another author',
@@ -233,7 +240,7 @@ it.each(['private', 'public'] as const)(
       const state = useAssignmentPhoto(fixture.gateway, fixture.drafts);
       return <PhotoOptions state={state} />;
     }
-    render(
+    await render(
       <>
         <OwnerOptions />
         <PostDetail {...props} />
@@ -249,7 +256,7 @@ it.each(['private', 'public'] as const)(
       borderRadius: 24,
       backgroundColor: 'transparent',
     });
-    fireEvent.press(owner);
+    await fireEvent.press(owner);
     expect(await screen.findByText('Delete photo')).toBeVisible();
     expect(screen.queryByText('Report photo')).toBeNull();
   },

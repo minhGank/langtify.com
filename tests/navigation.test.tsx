@@ -104,7 +104,7 @@ const routes = {
 };
 
 it('opens Today and navigates through all four tabs', async () => {
-  const app = renderRouter(routes, { initialUrl: '/' });
+  const app = await renderRouter(routes, { initialUrl: '/' });
 
   expect(await screen.findByRole('header', { name: "Today's Challenge" })).toBeVisible();
   expect(app.getPathname()).toBe('/');
@@ -115,7 +115,7 @@ it('opens Today and navigates through all four tabs', async () => {
     ['Profile', '/profile'],
     ['Today', '/'],
   ]) {
-    fireEvent.press(screen.getByLabelText(label));
+    await fireEvent.press(screen.getByLabelText(label));
     const title =
       label === 'Today' ? "Today's Challenge" : label === 'Vocabulary' ? 'My Vocabulary' : label;
     expect(await screen.findByRole('header', { name: title })).toBeVisible();
@@ -124,11 +124,11 @@ it('opens Today and navigates through all four tabs', async () => {
 });
 
 it('shows no moderator navigation or data to an ordinary learner', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   expect(await screen.findByText('Blocked users')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Moderation' })).toBeNull();
-  app.unmount();
-  renderRouter(routes, { initialUrl: '/moderation' });
+  await app.unmount();
+  await renderRouter(routes, { initialUrl: '/moderation' });
   expect(await screen.findByText('You don’t have access to moderation.')).toBeVisible();
   expect(mockModerationQueue).not.toHaveBeenCalled();
 });
@@ -148,17 +148,17 @@ it.each([
   '/explore-concept',
 ])('protects %s from signed-out sessions', async (path) => {
   mockState = { ...mockState, status: 'signed-out', session: null };
-  const app = renderRouter(routes, { initialUrl: path });
+  const app = await renderRouter(routes, { initialUrl: path });
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible();
   expect(app.getPathname()).toBe('/sign-in');
 });
 
 it('opens the in-app inbox from the global bell while native push is unavailable and returns to Profile', async () => {
-  const app = renderRouter(routes, { initialUrl: '/profile' });
-  fireEvent.press(await screen.findByLabelText('Notifications'));
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
+  await fireEvent.press(await screen.findByLabelText('Notifications'));
   expect(await screen.findByRole('header', { name: 'Notifications' })).toBeVisible();
   expect(app.getPathname()).toBe('/notifications');
-  fireEvent.press(screen.getByLabelText('Back'));
+  await fireEvent.press(screen.getByLabelText('Back'));
   expect(await screen.findByRole('header', { name: 'Profile' })).toBeVisible();
   expect(app.getPathname()).toBe('/profile');
 });
@@ -167,7 +167,7 @@ it.each(['/connections', '/notifications', '/post', '/explore', '/explore-concep
   'requires onboarding for direct entry into %s',
   async (route) => {
     mockState = { ...mockState, status: 'onboarding' };
-    const app = renderRouter(routes, { initialUrl: route });
+    const app = await renderRouter(routes, { initialUrl: route });
     expect(await screen.findByRole('header', { name: 'Make it yours' })).toBeVisible();
     expect(app.getPathname()).toBe('/onboarding');
   },
@@ -178,7 +178,7 @@ it.each([
   ['/vocabulary', 'My Vocabulary'],
   ['/profile', 'Profile'],
 ])('opens the %s route directly', async (path, title) => {
-  const app = renderRouter(routes, { initialUrl: path });
+  const app = await renderRouter(routes, { initialUrl: path });
   expect(await screen.findByRole('header', { name: title })).toBeVisible();
   expect(app.getPathname()).toBe(path);
 });
@@ -191,7 +191,7 @@ it.each([
   ['unconfigured', '/session', 'Langtify'],
 ] as const)('blocks a direct main route while %s', async (status, path, title) => {
   mockState = { ...mockState, status };
-  const app = renderRouter(routes, { initialUrl: '/profile' });
+  const app = await renderRouter(routes, { initialUrl: '/profile' });
   expect(
     await screen.findByRole(
       path === '/session' ? 'image' : path === '/sign-in' ? 'button' : 'header',
@@ -202,19 +202,19 @@ it.each([
   expect(screen.queryByRole('header', { name: 'Profile' })).toBeNull();
 });
 it('redirects completed users away from authentication', async () => {
-  const app = renderRouter(routes, { initialUrl: '/sign-in' });
+  const app = await renderRouter(routes, { initialUrl: '/sign-in' });
   expect(await screen.findByRole('header', { name: "Today's Challenge" })).toBeVisible();
   expect(app.getPathname()).toBe('/');
 });
 it('redirects incomplete authenticated users away from authentication', async () => {
   mockState = { ...mockState, status: 'onboarding' };
-  const app = renderRouter(routes, { initialUrl: '/sign-up' });
+  const app = await renderRouter(routes, { initialUrl: '/sign-up' });
   expect(await screen.findByRole('header', { name: 'Make it yours' })).toBeVisible();
   expect(app.getPathname()).toBe('/onboarding');
 });
 it('blocks direct photo routes without an authenticated onboarded account', async () => {
   mockState = { ...mockState, status: 'signed-out', session: null };
-  const app = renderRouter(routes, {
+  const app = await renderRouter(routes, {
     initialUrl: '/photo?assignmentId=45000000-0000-4000-8000-000000000002',
   });
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible();
@@ -226,7 +226,7 @@ it.each(['ready', 'onboarding'] as const)(
   'routes a Google return through the existing %s gate',
   async (status) => {
     mockState = { ...mockState, status };
-    const app = renderRouter(routes, { initialUrl: '/auth/callback' });
+    const app = await renderRouter(routes, { initialUrl: '/auth/callback' });
     expect(
       await screen.findByRole('header', {
         name: status === 'ready' ? "Today's Challenge" : 'Make it yours',
@@ -237,22 +237,22 @@ it.each(['ready', 'onboarding'] as const)(
 );
 it('keeps a malformed signed-out callback outside protected content', async () => {
   mockState = { ...mockState, status: 'signed-out', session: null, account: null };
-  const app = renderRouter(routes, { initialUrl: '/auth/callback' });
+  const app = await renderRouter(routes, { initialUrl: '/auth/callback' });
   expect(
     await screen.findByText(
       'This link is invalid or has expired. Return to Sign in to start again.',
     ),
   ).toBeVisible();
-  fireEvent.press(screen.getByRole('button', { name: 'Back to sign in' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Back to sign in' }));
   expect(await screen.findByRole('button', { name: 'Sign in' })).toBeVisible();
   expect(app.getPathname()).toBe('/sign-in');
 });
 
 it('opens Forgot password from login and denies direct password-setting without recovery', async () => {
   mockState = { status: 'signed-out', session: null, account: null };
-  const app = renderRouter(routes, { initialUrl: '/set-new-password' });
+  const app = await renderRouter(routes, { initialUrl: '/set-new-password' });
   expect(await screen.findByText('Welcome back')).toBeVisible();
-  fireEvent.press(screen.getByText('Forgot password?'));
+  await fireEvent.press(screen.getByText('Forgot password?'));
   expect(await screen.findByRole('header', { name: 'Reset password' })).toBeVisible();
   expect(app.getPathname()).toBe('/forgot-password');
 });
@@ -261,13 +261,13 @@ it('routes an admitted recovery to Set new password instead of normal authentica
   const snapshot = jest
     .spyOn(recovery, 'snapshot')
     .mockReturnValue({ phase: 'ready', message: '' });
-  const app = renderRouter(routes, { initialUrl: '/auth/callback' });
+  const app = await renderRouter(routes, { initialUrl: '/auth/callback' });
   try {
     expect(await screen.findByRole('header', { name: 'Set new password' })).toBeVisible();
     expect(app.getPathname()).toBe('/set-new-password');
     expect(screen.queryByText("Today's Challenge")).toBeNull();
   } finally {
-    app.unmount();
+    await app.unmount();
     snapshot.mockRestore();
   }
 });

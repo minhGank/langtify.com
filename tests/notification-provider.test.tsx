@@ -51,7 +51,7 @@ beforeEach(() => {
   mockToken.mockReset().mockResolvedValue('ExpoPushToken[fixture]');
 });
 it('routes a warm known notification to Today once and ignores routes/other recipients', async () => {
-  render(<NotificationProvider>{null}</NotificationProvider>);
+  await render(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() =>
     expect(mockSend).toHaveBeenCalledWith(
       expect.anything(),
@@ -61,11 +61,11 @@ it('routes a warm known notification to Today once and ignores routes/other reci
       expect.anything(),
     ),
   );
-  act(() =>
+  await act(() =>
     mockTap('one', { type: 'DAILY_WORDS', userId: mockSession.user.id, route: '/moderation' }),
   );
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(tabs)'));
-  act(() => {
+  await act(() => {
     mockTap('one', { type: 'DAILY_WORDS', userId: mockSession.user.id });
     mockTap('two', { type: 'UNKNOWN', userId: mockSession.user.id });
     mockTap('three', { type: 'STREAK_AT_RISK', userId: '10000000-0000-4000-8000-000000000002' });
@@ -74,20 +74,20 @@ it('routes a warm known notification to Today once and ignores routes/other reci
 });
 it('holds a cold notification until the matching account finishes authentication', async () => {
   mockStatus = 'signed-out';
-  const view = render(<NotificationProvider>{null}</NotificationProvider>);
-  act(() => mockTap('cold', { type: 'STREAK_AT_RISK', userId: mockSession.user.id }));
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
+  await act(() => mockTap('cold', { type: 'STREAK_AT_RISK', userId: mockSession.user.id }));
   expect(mockReplace).not.toHaveBeenCalled();
   mockStatus = 'ready';
-  view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(tabs)'));
 });
 it('rejects a cold notification after login to a different account', async () => {
   mockStatus = 'signed-out';
-  const view = render(<NotificationProvider>{null}</NotificationProvider>);
-  act(() => mockTap('cold', { type: 'DAILY_WORDS', userId: mockSession.user.id }));
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
+  await act(() => mockTap('cold', { type: 'DAILY_WORDS', userId: mockSession.user.id }));
   mockStatus = 'ready';
   mockSession = makeSession('10000000-0000-4000-8000-000000000002');
-  view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() =>
     expect(mockSend).toHaveBeenCalledWith(
       expect.anything(),
@@ -103,10 +103,10 @@ it('revokes on sign-out even when an older registration response never arrives',
   mockSend.mockImplementation((_value, identity) =>
     identity ? new Promise(() => {}) : Promise.resolve(),
   );
-  const view = render(<NotificationProvider>{null}</NotificationProvider>);
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(2));
   mockStatus = 'signed-out';
-  view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(3));
   expect(mockSend.mock.calls[2][0].revision).toBeGreaterThan(mockSend.mock.calls[1][0].revision);
   expect(mockSend.mock.calls[2][1]).toBeNull();
@@ -115,7 +115,7 @@ it('revokes on sign-out even when an older registration response never arrives',
 
 it('re-registers on foreground so a provider-invalidated binding can recover', async () => {
   const listeners = jest.spyOn(AppState, 'addEventListener');
-  render(<NotificationProvider>{null}</NotificationProvider>);
+  await render(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(2));
   await act(async () => listeners.mock.calls.at(-1)?.[1]('active'));
   await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(3));
@@ -123,7 +123,7 @@ it('re-registers on foreground so a provider-invalidated binding can recover', a
 });
 
 it('revokes the old account before a new account token lookup can fail', async () => {
-  const view = render(<NotificationProvider>{null}</NotificationProvider>);
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() =>
     expect(mockSend).toHaveBeenCalledWith(
       expect.anything(),
@@ -136,7 +136,7 @@ it('revokes the old account before a new account token lookup can fail', async (
   mockSend.mockClear();
   mockToken.mockRejectedValue(new Error('Token service offline'));
   mockSession = makeSession('10000000-0000-4000-8000-000000000002');
-  view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockToken).toHaveBeenCalledTimes(2));
   await waitFor(() => expect(mockSend).toHaveBeenCalled());
   expect(mockSend.mock.calls[0][1]).toBeNull();
@@ -144,7 +144,7 @@ it('revokes the old account before a new account token lookup can fail', async (
 });
 
 it('revokes on sign-out even when native permission inspection fails', async () => {
-  const view = render(<NotificationProvider>{null}</NotificationProvider>);
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() =>
     expect(mockSend).toHaveBeenCalledWith(
       expect.anything(),
@@ -157,7 +157,7 @@ it('revokes on sign-out even when native permission inspection fails', async () 
   mockSend.mockClear();
   mockPermission.mockRejectedValue(new Error('Native service unavailable'));
   mockStatus = 'signed-out';
-  view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockSend).toHaveBeenCalled());
   expect(mockSend.mock.calls[0][1]).toBeNull();
 });

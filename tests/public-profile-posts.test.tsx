@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 it('loads the selected public profile in the saved language and opens its existing post experience', async () => {
-  render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
+  await render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
   expect(await screen.findByText('Le chien')).toBeVisible();
   expect(screen.getByText('French')).toBeVisible();
   expect(mockFeedGateway).toHaveBeenCalledWith(
@@ -87,7 +87,7 @@ it('loads the selected public profile in the saved language and opens its existi
     profileId,
   );
   expect(mockPreviews).toHaveBeenCalledWith([item.id], expect.any(AbortSignal));
-  fireEvent.press(screen.getByLabelText('View Le chien'));
+  await fireEvent.press(screen.getByLabelText('View Le chien'));
   expect(mockOpenPost).toHaveBeenCalledWith({ ...identity(), targetLanguageId: 'fr' }, item);
   expect(screen.queryByText('Refresh public photos')).toBeNull();
   expect(mockLoad).toHaveBeenCalledTimes(1);
@@ -98,10 +98,10 @@ it('shows owner public posts without offering self-rating', async () => {
     items: [{ ...item, canRate: false }],
     photos: { [item.id]: 'data:image/jpeg;base64,/9g=' },
   });
-  render(
+  await render(
     <PublicProfilePosts identity={identity()} profileId="99000000-0000-4000-8000-000000000001" />,
   );
-  fireEvent.press(await screen.findByLabelText('View Le chien'));
+  await fireEvent.press(await screen.findByLabelText('View Le chien'));
   expect(mockOpenPost).toHaveBeenCalledWith(
     { ...identity(), targetLanguageId: 'fr' },
     { ...item, canRate: false },
@@ -112,8 +112,8 @@ it('advances profile pagination with the authoritative timestamp and ID without 
   mockLoad
     .mockResolvedValueOnce({ items: [item], hasMore: true })
     .mockResolvedValueOnce({ items: [{ ...item, id: 'older' }], hasMore: false });
-  render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
-  fireEvent.press(await screen.findByText('More public photos'));
+  await render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
+  await fireEvent.press(await screen.findByText('More public photos'));
   await waitFor(() => expect(screen.getAllByText('Le chien')).toHaveLength(2));
   expect(mockLoad).toHaveBeenLastCalledWith(
     { time: item.submittedAt, id: item.id },
@@ -137,10 +137,10 @@ it('clears public posts when invalidated eligibility is denied by a block or res
     level: 1,
     avatarId: null,
   });
-  render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
+  await render(<PublicProfilePosts identity={identity()} profileId={profileId} />);
   await screen.findByText('Le chien');
   mockLoad.mockRejectedValueOnce(new RatingUnavailable('Profile unavailable.'));
-  act(() =>
+  await act(() =>
     invalidateServerData(['discover'], { scope: serverScope(identity().userId, identity().token) }),
   );
   await screen.findByText('We couldn’t load these photos. Try again.');
@@ -157,12 +157,12 @@ it('does not install a late public photo result after switching accounts', async
     }),
   );
   const initial = identity();
-  const view = render(<PublicProfilePosts identity={initial} profileId={profileId} />);
+  const view = await render(<PublicProfilePosts identity={initial} profileId={profileId} />);
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(1));
   const signal: AbortSignal = mockLoad.mock.calls[0][1];
   mockSession = makeSession('another-account');
   mockAccount = makeAccount('another-account');
-  view.rerender(<PublicProfilePosts identity={initial} profileId={profileId} />);
+  await view.rerender(<PublicProfilePosts identity={initial} profileId={profileId} />);
   await act(async () => finish({ items: [item], hasMore: false }));
   expect(signal.aborted).toBe(true);
   expect(mockPreviews).not.toHaveBeenCalled();
@@ -194,7 +194,7 @@ it.each([false, true])(
   'shows a concise empty profile for own=%s without a refresh control',
   async (isOwn) => {
     mockLoad.mockResolvedValue({ items: [], hasMore: false });
-    render(<PublicProfilePosts identity={identity()} profileId={profileId} isOwn={isOwn} />);
+    await render(<PublicProfilePosts identity={identity()} profileId={profileId} isOwn={isOwn} />);
     expect(await screen.findByText(isOwn ? 'Your photos, shared' : 'No photos yet')).toBeVisible();
     expect(screen.queryByText(/No public photos in/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Refresh public photos' })).toBeNull();

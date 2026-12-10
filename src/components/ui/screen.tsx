@@ -4,6 +4,7 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
+  type ScrollViewInstance,
   View,
   StyleSheet,
 } from 'react-native';
@@ -28,7 +29,7 @@ export function Screen({
   header?: ReactNode;
 }>) {
   const { colors } = useAppTheme();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const previous = useRef(scrollResetKey);
   useEffect(() => {
     if (previous.current !== scrollResetKey) {
@@ -42,11 +43,13 @@ export function Screen({
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       <KeyboardAvoidingView
+        testID="screen-keyboard"
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {header && <View style={styles.header}>{header}</View>}
         <ScrollView
+          testID="screen-content"
           ref={scroll}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}

@@ -33,27 +33,27 @@ it('retains usable valid choices when the runtime cannot enumerate IANA zones', 
 
 it('searches and selects a canonical value without saving free-text search as a timezone', async () => {
   const onChange = jest.fn();
-  render(<TimezoneField value="America/Toronto" onChange={onChange} />);
+  await render(<TimezoneField value="America/Toronto" onChange={onChange} />);
   await act(async () => {
     await Promise.resolve();
   });
-  fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
-  fireEvent.changeText(screen.getByLabelText('Search timezones'), 'imaginary city');
+  await fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
+  await fireEvent.changeText(screen.getByLabelText('Search timezones'), 'imaginary city');
   expect(screen.getByText('No timezone found. Try a nearby city or region.')).toBeVisible();
   expect(onChange).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Paris');
-  fireEvent.press(screen.getByRole('radio', { name: 'Europe / Paris' }));
+  await fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Paris');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Europe / Paris' }));
   expect(onChange).toHaveBeenCalledWith('Europe/Paris');
   expect(feedback.selection).toHaveBeenCalledTimes(1);
   expect(screen.queryByLabelText('Search timezones')).toBeNull();
 });
 
-it('keeps opening, searching, closing and reselecting the current timezone quiet', () => {
-  render(<TimezoneField value="America/Toronto" onChange={jest.fn()} />);
-  fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
-  fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Toronto');
-  fireEvent.press(screen.getByRole('radio', { name: 'America / Toronto' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
-  fireEvent.press(screen.getByRole('button', { name: 'Close Choose your timezone' }));
+it('keeps opening, searching, closing and reselecting the current timezone quiet', async () => {
+  await render(<TimezoneField value="America/Toronto" onChange={jest.fn()} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
+  await fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Toronto');
+  await fireEvent.press(screen.getByRole('radio', { name: 'America / Toronto' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Close Choose your timezone' }));
   expect(feedback.selection).not.toHaveBeenCalled();
 });

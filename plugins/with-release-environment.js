@@ -12,18 +12,25 @@ function guardIosProject(project) {
   const script = JSON.parse(phase.shellScript);
   if (script.includes(marker)) return project;
   const invoke = '`"$NODE_BINARY" --print';
-  if (!script.includes(invoke)) throw new Error('Cannot locate Expo iOS bundle invocation.');
-  phase.shellScript = JSON.stringify(
-    script.replace(
-      invoke,
-      `${marker}
+  const lines = script.split('\n');
+  const indexes = lines.flatMap((line, index) => (line.includes(invoke) ? [index] : []));
+  if (indexes.length !== 1) throw new Error('Cannot locate a unique Expo iOS bundle invocation.');
+  const index = indexes[0];
+  const invocation = lines[index].trimStart();
+  if (!invocation.startsWith(invoke) && !invocation.startsWith(`"${invoke}`))
+    throw new Error('Cannot safely locate the start of the Expo iOS bundle command.');
+  // Expo quotes the executable substitution. Insert before the entire command,
+  // never inside its quotes: otherwise the guard becomes part of a filename.
+  lines.splice(
+    index,
+    0,
+    `${marker}
 if [ "$CONFIGURATION" != "Debug" ]; then
   "$NODE_BINARY" "$PROJECT_ROOT/scripts/check-release-env.cjs" || exit 1
 fi
-
-${invoke}`,
-    ),
+`,
   );
+  phase.shellScript = JSON.stringify(lines.join('\n'));
   return project;
 }
 const gradleGuard = `

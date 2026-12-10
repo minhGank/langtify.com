@@ -170,3 +170,58 @@ it('the Android config mod installs one release-task guard and rejects unsupport
   expect(result.contents).toContain('scripts/check-release-env.cjs');
   expect(result.contents).toContain('assertNormalExitValue()');
 });
+
+it.each([true, false])(
+  'executes the iOS backend guard before a quoted=%s bundle command',
+  (quoted) => {
+    const invocation = '`"$NODE_BINARY" --print "process.env.BUNDLE_EXECUTABLE"`';
+    const original = `${quoted ? `"${invocation}"` : invocation}\nprintf '%s\\n' fixture-bundle-ran`;
+    const script = execFileSync(
+      process.execPath,
+      [
+        '-e',
+        `
+    const {guardIosProject}=require('./plugins/with-release-environment');
+    const phase={name:'Bundle React Native code and images',shellScript:JSON.stringify(${JSON.stringify(original)})};
+    const project={hash:{project:{objects:{PBXShellScriptBuildPhase:{phase}}}}};
+    guardIosProject(project);
+    process.stdout.write(JSON.parse(phase.shellScript));
+  `,
+      ],
+      { encoding: 'utf8' },
+    );
+    const env = {
+      ...process.env,
+      NODE_BINARY: process.execPath,
+      PROJECT_ROOT: process.cwd(),
+      CONFIGURATION: 'Release',
+      BUNDLE_EXECUTABLE: '/usr/bin/true',
+      EXPO_NO_DOTENV: '1',
+      EXPO_PUBLIC_BACKEND_ENV: 'production',
+      EXPO_PUBLIC_SUPABASE_URL: PRODUCTION_URL,
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: key,
+      SKIP_BUNDLING: '',
+      LANGTIFY_DISABLE_IOS_PUSH: '',
+    };
+    const allowed = spawnSync('/bin/bash', ['-c', script], { env, encoding: 'utf8' });
+    expect(allowed.status).toBe(0);
+    expect(allowed.stdout).toContain('Langtify release backend verified');
+    expect(allowed.stdout).toContain('fixture-bundle-ran');
+    for (const url of [DEV_URL, 'http://localhost:54321', '']) {
+      const denied = spawnSync('/bin/bash', ['-c', script], {
+        env: { ...env, EXPO_PUBLIC_SUPABASE_URL: url },
+        encoding: 'utf8',
+      });
+      expect(denied.status).toBe(1);
+      expect(denied.stdout).not.toContain('fixture-bundle-ran');
+      expect(denied.stderr).not.toContain(key);
+    }
+    const debug = spawnSync('/bin/bash', ['-c', script], {
+      env: { ...env, CONFIGURATION: 'Debug', EXPO_PUBLIC_SUPABASE_URL: DEV_URL },
+      encoding: 'utf8',
+    });
+    expect(debug.status).toBe(0);
+    expect(debug.stdout).toContain('fixture-bundle-ran');
+    expect(debug.stdout).not.toContain('Langtify release backend verified');
+  },
+);
