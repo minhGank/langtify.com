@@ -55,6 +55,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "vocabulary:review": "node scripts/vocabulary-review-server.mjs",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -101,7 +102,8 @@
     "db:test:inbox": "node --experimental-strip-types scripts/test-inbox-integration.mjs",
     "db:test:explore": "node --experimental-strip-types scripts/test-explore-integration.mjs",
     "db:test:past-words": "node --experimental-strip-types scripts/test-past-words-integration.mjs",
-    "db:test:cleanup": "node --experimental-strip-types scripts/test-storage-cleanup.mjs"
+    "db:test:cleanup": "node --experimental-strip-types scripts/test-storage-cleanup.mjs",
+    "vocabulary:review:300": "node scripts/vocabulary-review-server.mjs --manifest data/vocabulary/review-300/manifest.v0.4.0.json --guidance data/vocabulary/review-300/guidance.v0.4.0.json --grammar data/vocabulary/review-300/grammar.v0.4.0.json --guidance-refresh data/vocabulary/review-300/guidance-refresh.v1.json"
   },
   "private": true,
   "engines": {

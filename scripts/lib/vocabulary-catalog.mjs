@@ -30,6 +30,60 @@ export const projectGuidance = (g) => Object.fromEntries(guidanceFields.map((k) 
 export function reviewHash(c, guidance) {
   return digest({ concept: c, guidance });
 }
+// Vocabulary and guidance evidence have separate scopes; neither certifies expertise.
+export const vocabularyHash = (c) =>
+  digest({
+    concept_key: c.concept_key,
+    definition: c.definition,
+    category: c.category,
+    part_of_speech: c.part_of_speech,
+    terms: c.terms,
+  });
+export const photoReviewHash = (c, guidance) =>
+  digest({
+    vocabulary_sha256: vocabularyHash(c),
+    photography: c.photography,
+    guidance,
+  });
+export function validateOwnerReview(manifest, guidance, review) {
+  if (
+    review?.schema_version !== 2 ||
+    review.kind !== 'local_owner_review' ||
+    review.independent_linguistic_certification !== false ||
+    review.independent_accessibility_certification !== false ||
+    review.content_sha256 !== digest({ manifest, guidance }) ||
+    !['decisions', 'vocabulary_evidence', 'guidance_decisions'].every(
+      (k) =>
+        Array.isArray(review[k]) &&
+        review[k].length === manifest.concepts.length &&
+        new Set(review[k].map((r) => r.concept_key)).size === manifest.concepts.length,
+    )
+  )
+    return ['Missing or stale separately scoped owner-review evidence.'];
+  return manifest.concepts.flatMap((c) => {
+    const d = review.decisions.find((r) => r.concept_key === c.concept_key);
+    const e = review.vocabulary_evidence.find((r) => r.concept_key === c.concept_key);
+    const g = review.guidance_decisions.find((r) => r.concept_key === c.concept_key);
+    return !d ||
+      d.decision !== 'approved' ||
+      !text(d.reviewer) ||
+      !Number.isFinite(Date.parse(d.at)) ||
+      e?.content_sha256 !== vocabularyHash(c) ||
+      e?.decision_sha256 !== digest(d) ||
+      !g ||
+      g.scope !== 'photo_guidance' ||
+      g.decision !== 'approved' ||
+      !text(g.reviewer) ||
+      !Number.isFinite(Date.parse(g.at)) ||
+      g.content_sha256 !==
+        photoReviewHash(
+          c,
+          guidance.concepts.find((r) => r.concept_key === c.concept_key),
+        )
+      ? [`${c.concept_key}: invalid vocabulary or photo-guidance decision`]
+      : [];
+  });
+}
 export function validateEditorialReview(manifest, guidance, review) {
   if (
     review?.schema_version !== 1 ||
@@ -157,6 +211,7 @@ export function buildCatalogPlan({
   projectRef,
   reconciliation = null,
   editorialReview,
+  ownerReview,
   mode = 'release-reviewed',
 }) {
   if (!['release-reviewed', 'inactive-staging'].includes(mode))
@@ -167,11 +222,25 @@ export function buildCatalogPlan({
   const errors = [
     ...validation.errors,
     ...validateGuidance(manifest, guidance),
-    ...validateEditorialReview(manifest, guidance, editorialReview),
+    ...(ownerReview
+      ? validateOwnerReview(manifest, guidance, ownerReview)
+      : validateEditorialReview(manifest, guidance, editorialReview)),
   ];
   if (errors.length)
     throw new Error('Invalid manifest or localized guidance: ' + errors.join('; '));
-  const releaseBlockers = [...validation.blockers];
+  const ownerCovered = new Set(
+    ownerReview
+      ? [
+          'Dataset is a draft, not an import approval.',
+          ...manifest.concepts.flatMap((c) => [
+            `${c.concept_key}: independent bilingual review pending`,
+            `${c.concept_key}: accessibility review pending`,
+          ]),
+        ]
+      : [],
+  );
+  // Only missing review records are satisfied; CEFR/coverage/errors remain visible.
+  const releaseBlockers = validation.blockers.filter((b) => !ownerCovered.has(b));
   const blockers = [],
     conflicts = [],
     concepts = [],
@@ -265,7 +334,7 @@ export function buildCatalogPlan({
         blockers.push(`${c.concept_key}/${locale}: missing localized guidance`);
         continue;
       }
-      if (value.review.status !== 'approved')
+      if (value.review.status !== 'approved' && !ownerReview)
         releaseBlockers.push(`${c.concept_key}/${locale}: copy approval pending`);
       const old = snapshot.guidance.find((g) => g.concept_id === e?.id && g.locale === locale);
       if (old && canonical(projectGuidance(old)) !== canonical(projectGuidance(value)))
@@ -280,7 +349,14 @@ export function buildCatalogPlan({
     release_blockers: releaseBlockers,
     project_ref: projectRef,
     snapshot_sha256: digest(snapshot),
-    artifact_sha256: digest({ manifest, approval, guidance, reconciliation, editorialReview }),
+    artifact_sha256: digest({
+      manifest,
+      approval,
+      guidance,
+      reconciliation,
+      editorialReview,
+      ...(ownerReview ? { ownerReview } : {}),
+    }),
     expected: catalogState(snapshot),
     blockers,
     conflicts,

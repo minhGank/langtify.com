@@ -11,6 +11,7 @@ try {
     if (
       ![
         '--mode',
+        '--review-bundle',
         '--snapshot',
         '--project-ref',
         '--reconciliation',
@@ -28,7 +29,10 @@ try {
     throw new Error('Explicit --snapshot and --project-ref are required.');
   if (Boolean(flags['--write-sql']) !== Boolean(flags['--approve-plan']))
     throw new Error('SQL output requires the reviewed plan hash.');
-  const plan = buildCatalogPlan({
+  const bundle = flags['--review-bundle'] ? read(flags['--review-bundle']) : null;
+  if (bundle && (bundle.schema_version !== 1 || bundle.kind !== 'langtify_review_bundle'))
+    throw new Error('Invalid local review bundle.');
+  const input = {
     ...loadPilot(),
     mode: flags['--mode'] ?? 'release-reviewed',
     approval: jsonFile('data/vocabulary/meaning-approval.v0.2.0.json'),
@@ -37,7 +41,19 @@ try {
     snapshot: read(flags['--snapshot']),
     projectRef: flags['--project-ref'],
     reconciliation: flags['--reconciliation'] ? read(flags['--reconciliation']) : null,
-  });
+  };
+  if (bundle) {
+    Object.assign(input, {
+      manifest: bundle.manifest,
+      guidance: bundle.guidance,
+      approval: bundle.approval,
+      ownerReview: bundle.ownerReview,
+      editorialReview: undefined,
+      options: { ...input.options, grammar: bundle.grammar, collection: true },
+    });
+    if (!input.ownerReview) throw new Error('Owner-review evidence is required.');
+  }
+  const plan = buildCatalogPlan(input);
   if (flags['--write-sql'])
     writeFileSync(flags['--write-sql'], catalogImportSql(plan, flags['--approve-plan']), {
       flag: 'wx',

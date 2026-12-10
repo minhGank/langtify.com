@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "manifest_version": "0.3.0",
+  "concepts": [
+    {
+      "concept_key": "TABLE",
+      "locales": {
+        "en": {
+          "primary_idea": "Show the tabletop and its supports.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show the tabletop and its supports.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Cadrez le plateau et les pieds d’une table, sans documents personnels.",
+          "representation_mode": "literal",
+          "alternative_idea": "Cadrez le plateau et les pieds d’une table, sans documents personnels.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "SOFA",
+      "locales": {
+        "en": {
+          "primary_idea": "Show the whole sofa and its cushions.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show the whole sofa and its cushions.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Photographiez un canapé vide en montrant son dossier et plusieurs places.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photographiez un canapé vide en montrant son dossier et plusieurs places.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "BLANKET",
+      "locales": {
+        "en": {
+          "primary_idea": "Show a folded blanket or one spread over a bed.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show a folded blanket or one spread over a bed.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Photographiez une couverture pliée sur une surface accessible.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photographiez une couverture pliée sur une surface accessible.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "MIRROR",
+      "locales": {
+        "en": {
+          "primary_idea": "Show the mirror frame and surface without a person.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show the mirror frame and surface without a person.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Cadrez un miroir en évitant les visages et les détails privés dans le reflet.",
+          "representation_mode": "literal",
+          "alternative_idea": "Cadrez un miroir en évitant les visages et les détails privés dans le reflet.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "CLOCK",
+      "locales": {
+        "en": {
+          "primary_idea": "Show a wall or desk clock face.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show a wall or desk clock face.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Photographiez une horloge en montrant son cadran.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photographiez une horloge en montrant son cadran.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "TOWEL",
+      "locales": {
+        "en": {
+          "primary_idea": "Show a folded bathroom towel.",
+          "representation_mode": "literal",
+          "alternative_idea": "Show a folded bathroom towel.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+          "safety_guidance": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Photographiez une serviette de toilette propre, pliée ou suspendue.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photographiez une serviette de toilette propre, pliée ou suspendue.",
+          "alternative_mode": "literal",
+          "accessibility_guidance": "Utilisez un objet déjà à portée de main et demandez de l’aide si nécessaire. Aucun achat ni déplacement de meuble n’est demandé.",
+          "safety_guidance": "Photographiez seulement vos objets ou ceux auxquels vous avez accès avec permission. Évitez les visages, les informations privées et toute manipulation dangereuse.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    },
+    {
+      "concept_key": "BED",
+      "locales": {
+        "en": {
+          "primary_idea": "Show a made bed without people or private details.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photograph a miniature bed with its mattress and blanket visible.",
+          "alternative_mode": "interpretive",
+          "accessibility_guidance": "Low effort indoors; no lifting or rearranging needed.",
+          "safety_guidance": "Use a safe setting and props you already have. Ask any participant for consent to the photo and any sharing; cropping may not hide identity. Avoid strangers, children, private details and hazards. Do not provoke real distress. A staged scene is an interpretation, not proof about a person.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        },
+        "fr": {
+          "primary_idea": "Cadrez un lit fait, sans personne ni détail privé.",
+          "representation_mode": "literal",
+          "alternative_idea": "Photographiez un lit miniature avec son matelas et sa couverture.",
+          "alternative_mode": "interpretive",
+          "accessibility_guidance": "Restez à une hauteur confortable ; il n’est pas nécessaire de déplacer le lit.",
+          "safety_guidance": "Utilisez un lieu sûr et des accessoires déjà à vous. Demandez l’accord de toute personne pour la photo et son partage ; un recadrage ne garantit pas l’anonymat. Évitez les inconnus, les enfants, les détails privés et les dangers. Ne provoquez aucune détresse réelle. Une mise en scène suggère un sens sans rien prouver sur une personne.",
+          "review": {
+            "status": "draft",
+            "reviewer": null,
+            "reviewed_at": null
+          }
+        }
+      }
+    }
+  ]
+}

@@ -78,7 +78,7 @@ export function seedConcepts(sql, baseline) {
   });
 }
 
-export function validateManifest(manifest, { seedSql, baseline, grammar }) {
+export function validateManifest(manifest, { seedSql, baseline, grammar, collection = false }) {
   const errors = [],
     warnings = [],
     blockers = [];
@@ -151,7 +151,15 @@ export function validateManifest(manifest, { seedSql, baseline, grammar }) {
   if (JSON.stringify(manifest.languages) !== '["en","fr"]') add('languages', 'expected en and fr');
   string(manifest.language_policy, 'language_policy');
   string(manifest.source_policy, 'source_policy');
-  if (manifest.expected_concepts !== 60) add('expected_concepts', 'pilot requires exactly 60');
+  if (collection) {
+    if (
+      !Number.isInteger(manifest.expected_concepts) ||
+      manifest.expected_concepts < 1 ||
+      manifest.expected_concepts > 600
+    )
+      add('expected_concepts', 'collection requires 1–600 concepts');
+  } else if (manifest.expected_concepts !== 60)
+    add('expected_concepts', 'pilot requires exactly 60');
   if (!Array.isArray(manifest.concepts)) {
     add('concepts', 'expected array');
     return { errors, warnings, blockers, coverage, unresolved, approved };
@@ -375,7 +383,7 @@ export function validateManifest(manifest, { seedSql, baseline, grammar }) {
       }
     }
   }
-  if (diverse) {
+  if (diverse && !collection) {
     for (const category of DIVERSE_CATEGORIES)
       if (!manifest.concepts.some((c) => c?.category === category))
         add('concepts', `missing category ${category}`);

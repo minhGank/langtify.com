@@ -39,6 +39,7 @@ yarn-error.*
 
 # test and lint artifacts
 coverage/
+.local/vocabulary-review/
 .eslintcache
 
 # typescript

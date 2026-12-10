@@ -1,0 +1,388 @@
+{
+  "schema_version": 2,
+  "dataset_id": "langtify-vocabulary-pilot",
+  "version": "0.3.0",
+  "created_at": "2026-11-02",
+  "status": "draft",
+  "expected_concepts": 7,
+  "languages": ["en", "fr"],
+  "language_policy": "Canadian English and standard Metropolitan French primary. Regional variants remain sense-qualified metadata; arrêt d’autobus is a Canadian French alternative to arrêt de bus. Independent per-language CEFR estimates remain unverified. Concept identities and meanings approved by the project owner on 2026-10-13 in meaning-approval.v0.2.0.json; linguistic review remains separate.",
+  "source_policy": "Local review sample using six existing v0.1 draft meanings and one active v0.2 duplicate for demonstration. No new concept identities or independent certification.",
+  "concepts": [
+    {
+      "concept_key": "TABLE",
+      "definition": "Furniture with a flat raised surface used for meals or work.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show the tabletop and its supports.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show the tabletop and its supports.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "table",
+          "display": "table",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "table",
+          "display": "la table",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "f",
+            "number": "singular",
+            "article": "la",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": [
+          "Exclude desks with a different intended sense; chairs are separate seed concepts."
+        ],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "SOFA",
+      "definition": "A padded seat designed for more than one person.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show the whole sofa and its cushions.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show the whole sofa and its cushions.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "sofa",
+          "display": "sofa",
+          "aliases": ["couch"],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "canapé",
+          "display": "le canapé",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "m",
+            "number": "singular",
+            "article": "le",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": ["Not a single-person armchair; distinct from seed CHAIR."],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "BLANKET",
+      "definition": "A separate fabric covering used to keep a person warm.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show a folded blanket or one spread over a bed.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show a folded blanket or one spread over a bed.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "blanket",
+          "display": "blanket",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "couverture",
+          "display": "la couverture",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "f",
+            "number": "singular",
+            "article": "la",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": ["Exclude quilts and duvets in this pilot sense."],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "MIRROR",
+      "definition": "An object with a reflective surface made for viewing an image.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show the mirror frame and surface without a person.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show the mirror frame and surface without a person.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "mirror",
+          "display": "mirror",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "miroir",
+          "display": "le miroir",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "m",
+            "number": "singular",
+            "article": "le",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": [
+          "The physical mirror, not seed REFLECTION; avoid faces and private reflections."
+        ],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "CLOCK",
+      "definition": "A wall or freestanding instrument displaying the time.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show a wall or desk clock face.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show a wall or desk clock face.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "clock",
+          "display": "clock",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "horloge",
+          "display": "l’horloge",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "f",
+            "number": "singular",
+            "article": "l’",
+            "onset": "mute_h"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": ["Exclude wristwatches and phone displays."],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "TOWEL",
+      "definition": "An absorbent cloth for drying the body after washing.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "guidance": "Show a folded bathroom towel.",
+        "availability": "review_required",
+        "safety": "Photograph only objects you own or may access; no people, private details, hazardous handling or purchases required.",
+        "mode": "literal",
+        "alternative": "Show a folded bathroom towel.",
+        "alternative_mode": "literal",
+        "accessibility": "Use an object already within reach; ask for assistance if needed. No purchase or moving furniture is required.",
+        "difficulty": "easy"
+      },
+      "terms": {
+        "en": {
+          "lemma": "towel",
+          "display": "towel",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "serviette de toilette",
+          "display": "la serviette de toilette",
+          "aliases": [],
+          "cefr": "A2",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate for this concrete noun sense; independent French learner-level review required.",
+          "grammar": {
+            "gender": "f",
+            "number": "singular",
+            "article": "la",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": ["Qualified French term excludes a table napkin."],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    },
+    {
+      "concept_key": "BED",
+      "definition": "Furniture intended for sleeping, rather than bedding alone.",
+      "category": "everyday_objects",
+      "part_of_speech": "noun",
+      "photography": {
+        "photographable": true,
+        "mode": "literal",
+        "guidance": "Show a made bed without people or private details.",
+        "alternative": "Photograph a miniature bed with its mattress and blanket visible.",
+        "alternative_mode": "interpretive",
+        "difficulty": "easy",
+        "accessibility": "Low effort indoors; no lifting or rearranging needed.",
+        "availability": "review_required",
+        "safety": "Use a safe setting and props you already have. Ask any participant for consent to the photo and any sharing; cropping may not hide identity. Avoid strangers, children, private details and hazards. Do not provoke real distress. A staged scene is an interpretation, not proof about a person."
+      },
+      "terms": {
+        "en": {
+          "lemma": "bed",
+          "display": "bed",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate. Basic home noun used in first descriptions of a room. Independent English learner-level review required.",
+          "grammar": null
+        },
+        "fr": {
+          "lemma": "lit",
+          "display": "le lit",
+          "aliases": [],
+          "cefr": "A1",
+          "cefr_review_band": null,
+          "cefr_rationale": "Provisional editorial estimate. Basic bedroom noun, taught with its masculine article. Independent French learner-level review required.",
+          "grammar": {
+            "gender": "m",
+            "number": "singular",
+            "article": "le",
+            "onset": "consonant"
+          }
+        }
+      },
+      "editorial": {
+        "status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "concerns": ["Keep BED identity from v0.1; do not count a pillow-only photo as the bed."],
+        "translation_evidence": [],
+        "cefr_evidence": {
+          "en": [],
+          "fr": []
+        }
+      }
+    }
+  ]
+}

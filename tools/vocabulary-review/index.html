@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Langtify · Vocabulary review</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="eyebrow">LANGTIFY / LOCAL EDITORIAL DESK</span>
+        <h1>One meaning at a time.</h1>
+        <p>Review the words, consider the photo, keep what works.</p>
+      </div>
+      <button id="export" class="primary">Export fully reviewed</button>
+    </header>
+    <main>
+      <section class="dashboard" aria-label="Review progress">
+        <p>Vocabulary decisions</p>
+        <div id="counts"></div>
+        <p id="guidance-counts"></p>
+        <progress id="progress" value="0" max="1" aria-label="Decided concepts"></progress>
+        <div class="toolbar">
+          <label
+            >Show
+            <select id="filter">
+              <option value="all">All concepts</option>
+              <option value="unresolved">Vocabulary unresolved</option>
+              <option value="guidance_pending">
+                Photo guidance needs review (includes approved words)
+              </option>
+            </select></label
+          ><label>Reviewer <input id="reviewer" maxlength="120" autocomplete="name" /></label
+          ><button id="reload">Reload saved progress</button>
+        </div>
+      </section>
+      <p id="message" role="status" aria-live="polite"></p>
+      <section id="empty" hidden>
+        <h2>All caught up.</h2>
+        <p>No unresolved concepts in this view. Switch to All concepts to revisit decisions.</p>
+      </section>
+      <article id="card" hidden>
+        <div class="card-top">
+          <span id="position"></span><span id="status" class="badge"></span>
+        </div>
+        <h2 id="title"></h2>
+        <p id="identity" class="muted"></p>
+        <p id="definition" class="definition"></p>
+        <div id="duplicate" class="warning" hidden></div>
+        <section aria-label="Photo guidance review">
+          <p id="guidance-status"></p>
+          <p id="practicality" class="warning" hidden></p>
+          <details id="guidance-conflicts" hidden>
+            <summary>Your guidance edits were preserved</summary>
+            <pre id="guidance-proposals"></pre>
+            <button id="keep-guidance">Keep my edits</button
+            ><button id="adopt-guidance">Use rewritten suggestions</button>
+          </details>
+          <label id="practicality-label" hidden
+            ><input id="practicality-confirmed" type="checkbox" />I have confirmed a practical
+            everyday photo opportunity; my note explains it.</label
+          >
+          <button id="approve-guidance">Approve photo guidance</button>
+        </section>
+        <form id="editor">
+          <fieldset id="fields" disabled><div id="languages" class="columns"></div></fieldset>
+        </form>
+        <details id="uncertainties">
+          <summary>Editorial notes & translation uncertainties</summary>
+          <div id="concerns"></div>
+        </details>
+        <label class="note"
+          >Your review note
+          <textarea
+            id="note"
+            rows="2"
+            maxlength="2000"
+            placeholder="Optional: why this works, what to reconsider, or why you rejected it."
+          ></textarea>
+        </label>
+        <div class="actions">
+          <div id="decisions">
+            <button id="approve" class="primary">Approve vocabulary</button
+            ><button id="reject" class="danger">Reject vocabulary</button
+            ><button id="edit">Edit</button><button id="skip">Skip vocabulary</button>
+          </div>
+          <div id="editing" hidden>
+            <button id="save" class="primary">Save edits</button
+            ><button id="cancel">Cancel edits</button>
+          </div>
+          <nav aria-label="Concept navigation">
+            <button id="previous">← Previous</button><button id="next">Next →</button>
+          </nav>
+        </div>
+        <p class="muted small">
+          Vocabulary approval covers words, meanings and translations; levels remain provisional.
+          Photo guidance requires its own approval. Guidance-only edits preserve vocabulary
+          decisions. Word edits require a fresh vocabulary decision. Neither approval is independent
+          linguistic or accessibility certification.
+        </p>
+      </article>
+      <footer>
+        <p id="storage"></p>
+        <p>Local files only · No Supabase connection · No import or activation</p>
+        <p>
+          Duplicate checks cover the 60 active concepts, known labels/aliases, definitions and this
+          batch. Read the meaning carefully: software cannot prove that two differently worded
+          concepts are distinct.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
