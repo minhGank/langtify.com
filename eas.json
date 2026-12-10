@@ -1,5 +1,5 @@
 {
-  "cli": { "version": "24.11.0", "appVersionSource": "local" },
+  "cli": { "version": "28.2.0", "appVersionSource": "local" },
   "build": {
     "development": {
       "developmentClient": true,

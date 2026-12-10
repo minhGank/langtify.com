@@ -11,7 +11,7 @@
     "package.json": "e2b33e4ca5f92dc624d1cc5fc1600bc8aa2468a75129b84b041254b1342ad508",
     "app.json": "b75dffdf2c3be0294f92f9eeca1394e57036b62fa780d6201e50f947850ab5c6",
     "app.config.js": "808d3731c3cdf27c8a14af1027b9943839ffdf08e1bd0c0ae06f97d2c5349ab6",
-    "eas.json": "3e7b1fb236623d7b4ae7fb044905dd82300806bd9bdc955486a9e35f63d6a539",
+    "eas.json": "f13ea56253efd037d9233b4fe718bccc3c2f14910c9a8c6fac8a0f8ce7b18b3e",
     "plugins/with-release-environment.js": "cf5ef22ca097fa9dec33081cf76900ab0119a2258dacc889cb8750801095fc01",
     "scripts/check-release-env.cjs": "8b6d293bab99ad0b5ff4755f318ddabfa3c8adb368772726b404f1a3b0f4ede1",
     "src/lib/backend-environment.js": "8c3a1699d8b835c2a9f4632524dfd2d57ac5d9b4b14e7e6249002145571ad8f1"
