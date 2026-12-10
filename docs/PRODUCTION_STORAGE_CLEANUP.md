@@ -1,17 +1,20 @@
 # Production Storage cleanup runner
 
-Implemented locally; **not deployed**. No hosted project, existing Mac job, SQL,
-Edge Function or mobile dependency changed. Production is exclusively
+2026-12-07: the owner reports the Render worker is deployed and its first zero-work
+run succeeded for both buckets. Real-object and alert-delivery acceptance are still
+pending; see [Production verification](PRODUCTION_CLEANUP_VERIFICATION.md).
+The original implementation changed no hosted project, existing Mac job, SQL,
+Edge Function or mobile dependency. Production is exclusively
 `lfdgjewypbhukjrtwsef`; Dev remains `ssuyyrfncvyqsgkirvpq`.
 
 ## Platform and cost
 
 ### Render Node Cron Job (local adapter added 2026-12-07)
 
-For the managed alternative, use the following form values. The adapter is local
-only: **do not create/deploy the job until these files are separately approved,
-committed and pushed to main**, Production is available, and commissioning is
-authorized. Creating the service can enable real scheduled deletion.
+The managed alternative uses the following form values. The adapter was committed
+as `e600a14`; the owner subsequently reported deployment. Further deployments and
+Production fixture testing still require separate approval. Creating a service or
+manually triggering a run can perform real eligible deletion.
 
 | Render field            | Value                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- |

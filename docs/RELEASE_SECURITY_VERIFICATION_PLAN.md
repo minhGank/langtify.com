@@ -1,6 +1,10 @@
 # Release security verification plan
 
-Prepared 2026-10-19. **Pending; iOS release-security is not cleared.**
+Prepared 2026-10-19; historical plan. **iOS release-security is not cleared.**
+Current dependency and reachability evidence supersedes the versions and exception
+status below: see [the December 9 repository preparation](TESTFLIGHT_REPOSITORY_2026_12_09.md)
+and [the December 3 preflight](TESTFLIGHT_PREFLIGHT_2026_12_03.md).
+The expired exceptions have been removed, not renewed.
 The two unsigned-CI exceptions expire at **2026-10-21T00:00:00Z**. They do not
 authorize EAS builds, signing, certificate validation, publishing or release jobs.
 This plan requires separate approval before any EAS/native build or hosted test.

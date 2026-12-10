@@ -1,5 +1,10 @@
 # Account deletion
 
+2026-12-07 read-only Production update: the owner reports the Render cleanup worker
+is deployed and its first empty run succeeded for both buckets. Real-object cleanup
+and monitoring acceptance remain pending; account deletion is still not deployed.
+See the [disposable Production verification procedure](PRODUCTION_CLEANUP_VERIFICATION.md).
+
 Implemented locally and applied to Dev on 2026-10-12 under separate explicit
 approval. Production remains unchanged. No Production rollout, new scheduling,
 Auth settings changes, commits or pushes have been performed.
@@ -194,9 +199,11 @@ listed above were not rerun.
 
 The recommendation is now implemented locally in the
 [Production cleanup runner and deployment runbook](PRODUCTION_STORAGE_CLEANUP.md).
-It reuses both unchanged adapters on one always-on Ubuntu runner, with bounded
-requests, independent bucket budgets, a kernel lock, hourly systemd timer and
-external failure/missing-run monitoring. It has **not been deployed**.
+It reuses both unchanged adapters with bounded requests, independent bucket budgets
+and external failure/missing-run monitoring. A Render Node Cron adapter now supplies
+the managed alternative to the original Ubuntu/systemd runner. The owner reports
+the Render deployment is running; the first zero-work success does not establish
+real file-erasure or alert-delivery acceptance. Use only one Production scheduler.
 
 Follow that runbook to provision the host and protected credentials, verify the
 existing Production RPC grants/Storage guards, commission disposable fixtures and
