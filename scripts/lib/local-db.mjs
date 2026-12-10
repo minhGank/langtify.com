@@ -25,6 +25,9 @@ export function query(sql, database = 'postgres', databaseUser = 'postgres') {
       '-v',
       'VERBOSITY=verbose',
     ]);
+    // Decode across chunks: a French character may span two pipe buffers.
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     let output = '';
     let error = '';
     const timeout = setTimeout(() => child.kill(), 20000);

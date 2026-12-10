@@ -162,3 +162,14 @@ source maps contain neither query-string nor decode-uri-component.
 Personal review records/backups, local environment files and existing native
 configuration were checked against pre-integration hashes and preserved. Main
 verification logs remain outside Git under `/private/tmp/langtify-sdk58-main-*`.
+
+### Clean-runner follow-up
+
+The first GitHub run passed the entire app job but failed the disposable catalog
+replay integration test. The local database subprocess helper decoded each Buffer
+independently, so split UTF-8 French characters could produce replacement characters
+and false content conflicts. A byte-split regression reproduced the corruption.
+Both output streams now use stateful UTF-8 decoding; the regression passes, and
+replay assertions now identify prerequisite versus content conflicts explicitly.
+Only local test infrastructure changed; vocabulary data and importer safety rules
+remain unchanged. CI/audit regression coverage now totals 27 tests.

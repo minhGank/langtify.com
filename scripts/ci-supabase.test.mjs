@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import childProcess from 'node:child_process';
+import { Buffer } from 'node:buffer';
+import { EventEmitter } from 'node:events';
+import { syncBuiltinESMExports } from 'node:module';
+import { PassThrough } from 'node:stream';
+import { query } from './lib/local-db.mjs';
 import { maskStatus, validateLocalStatus, waitForFunctions } from './ci-supabase.mjs';
 
 const config = { API_URL: 'http://127.0.0.1:54321', ANON_KEY: 'local-test-fixture' };
@@ -60,4 +66,37 @@ test('an unavailable handler fails within a bounded readiness window', async () 
     }),
     /did not become ready/,
   );
+});
+
+test('local database subprocess preserves French text across UTF-8 chunk boundaries', async (t) => {
+  const child = Object.assign(new EventEmitter(), {
+    stdout: new PassThrough(),
+    stderr: new PassThrough(),
+    stdin: new PassThrough(),
+    kill() {},
+  });
+  const output = JSON.stringify({ term: 'forêt', guidance: 'À côté de la fenêtre.' });
+  const error = 'échec contrôlé';
+  t.mock.method(childProcess, 'spawn', (command, args) => {
+    assert.equal(command, 'docker');
+    assert.ok(args.includes('supabase_db_langtify'));
+    queueMicrotask(() => {
+      for (const byte of Buffer.from(output)) child.stdout.write(Buffer.from([byte]));
+      for (const byte of Buffer.from(error)) child.stderr.write(Buffer.from([byte]));
+      child.stdout.end();
+      child.stderr.end();
+      child.emit('close', 0);
+    });
+    return child;
+  });
+  syncBuiltinESMExports();
+  try {
+    const result = await query('select 1;').result;
+    assert.equal(result.code, 0);
+    assert.equal(result.output, output);
+    assert.equal(result.error, error);
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
 });

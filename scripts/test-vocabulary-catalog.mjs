@@ -93,6 +93,8 @@ export async function testCatalogImport() {
     assert.match(stale.error, /catalog_snapshot_drift/);
     const before = await execute(`select ${stateSql()};`, database);
     const repeated = await refresh();
+    assert.deepEqual(repeated.blockers, [], 'replay prerequisites remain satisfied');
+    assert.deepEqual(repeated.conflicts, [], 'unchanged bilingual records remain identical');
     assert.ok(Object.values(repeated.inserts).every((r) => r.length === 0));
     await execute(catalogImportSql(repeated, repeated.plan_sha256), database);
     assert.equal(await execute(`select ${stateSql()};`, database), before);
