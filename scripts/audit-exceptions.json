@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "scope": "unsigned-ci",
-  "reviewedOn": "2026-10-19",
-  "expiresInterpretation": "Expires at 2026-10-21T00:00:00Z (start of day UTC). Explicit user approval on 2026-10-19; no automatic renewal.",
+  "reviewedOn": "2026-12-02",
+  "expiresInterpretation": "The previous two exceptions expired at 2026-10-21T00:00:00Z and were retired on 2026-12-02. No active exceptions or renewed expiry.",
   "scopeRestrictions": "Only the reviewed .github/workflows/ci.yml app job tests and unsigned exports, or their local reproduction. Never EAS builds or EAS custom workflow workers, signing, publishing, certificate validation or future release workflows. Known EAS worker markers are rejected. Configuration and dependency changes require re-review.",
   "maintenance": "Review changes before manually updating fingerprints/paths. Full lock SHA-256 freezes all ancestor paths, versions and peer/optional relationships. Remove entries when fixed; stale entries fail. No automatic hash refresh is run by CI.",
-  "lockSha256": "f88a532eafd77c10ca49d259d8ece0e0d3bb94b46e4fad5796421601e289aca3",
+  "lockSha256": "20bb44e8bc5f60e6f40ec081b0245988a0a61dee97c6015375e233fdad4e4676",
   "reviewedFiles": {
     ".github/workflows/ci.yml": "200e71db03e7a2bbb05486f76f0073d5a3a63e3efaf44c3b59e6f646c2b55a21",
-    "package.json": "a367aac2ff4a96b443021f696f439eb16c238f0ba22671a82306eb5c7b71c967",
+    "package.json": "047823bf0afd89e5c4282a599bc1bbbff6ad00540c68e7fb9da12145c063be71",
     "app.json": "b75dffdf2c3be0294f92f9eeca1394e57036b62fa780d6201e50f947850ab5c6",
     "app.config.js": "808d3731c3cdf27c8a14af1027b9943839ffdf08e1bd0c0ae06f97d2c5349ab6",
     "eas.json": "3e7b1fb236623d7b4ae7fb044905dd82300806bd9bdc955486a9e35f63d6a539",
@@ -16,65 +16,13 @@
     "scripts/check-release-env.cjs": "8b6d293bab99ad0b5ff4755f318ddabfa3c8adb368772726b404f1a3b0f4ede1",
     "src/lib/backend-environment.js": "8c3a1699d8b835c2a9f4632524dfd2d57ac5d9b4b14e7e6249002145571ad8f1"
   },
-  "exceptions": [
-    {
-      "advisory": "GHSA-vfj7-8cjw-p6xm",
-      "package": "braces",
-      "version": "3.0.3",
-      "severity": "high",
-      "scope": "unsigned-ci",
-      "expires": "2026-10-21",
-      "reason": "No published fixed version. Used by Metro/Jest tooling and absent from reviewed production JS bundles. CI must recheck all three platform source maps; build inputs remain an attack surface.",
-      "nodes": [
-        {
-          "path": "node_modules/braces",
-          "version": "3.0.3"
-        }
-      ],
-      "parents": [
-        {
-          "path": "node_modules/micromatch",
-          "version": "4.0.8",
-          "kind": "dependencies",
-          "range": "^3.0.3"
-        }
-      ]
-    },
-    {
-      "advisory": "GHSA-86w9-cpqp-85rv",
-      "package": "node-forge",
-      "version": "1.4.0",
-      "severity": "high",
-      "scope": "unsigned-ci",
-      "expires": "2026-10-21",
-      "reason": "No published fixed version. Absent from reviewed production JS bundles. Exception applies only to current unsigned tests/exports: Expo uses affected RSA verification for certificate/code-signing operations, which are NOT approved for this exception.",
-      "nodes": [
-        {
-          "path": "node_modules/node-forge",
-          "version": "1.4.0"
-        }
-      ],
-      "parents": [
-        {
-          "path": "node_modules/@expo/code-signing-certificates",
-          "version": "0.0.6",
-          "kind": "dependencies",
-          "range": "^1.3.3"
-        },
-        {
-          "path": "node_modules/expo/node_modules/@expo/cli",
-          "version": "57.0.31",
-          "kind": "dependencies",
-          "range": "^1.3.3"
-        }
-      ]
-    }
-  ],
+  "exceptions": [],
   "remainingRuntimeFinding": {
-    "advisory": "GHSA-vcc3-ghjq-m6fr",
+    "advisories": ["GHSA-vcc3-ghjq-m6fr", "GHSA-qr28-fpjm-wq7f"],
     "package": "decode-uri-component",
     "version": "0.2.2",
-    "severity": "moderate",
-    "disposition": "Not excepted. Present in all three JS exports. Configured Router parsing uses URL.searchParams, while bundled React Navigation fallback invokes the affected decoder. Focused parser tests are not a full device/runtime reachability proof."
-  }
+    "severity": "high",
+    "disposition": "Not excepted; blocks CI. Bundled React Navigation fallback calls query-string and this decoder. Normal Router query parsing uses URLSearchParams; parser unit tests do not establish full device reachability. The fixed 0.5.1 is outside query-string 7.1.3 dependency range ^0.2.2. No unsupported override or SDK major upgrade was applied."
+  },
+  "scopeReason": "Unsigned CI with no exceptions. All high and critical findings block; every moderate remains reported. No signing, publishing, EAS or release authorization."
 }

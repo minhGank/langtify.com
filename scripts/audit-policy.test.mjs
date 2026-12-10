@@ -92,6 +92,32 @@ function evaluate(f) {
   return evaluateAudit(parseAuditResult(auditResult(f.vulnerabilities)), f.context);
 }
 
+test('an empty exception list reports moderates and blocks every high and critical', () => {
+  for (const severity of ['moderate', 'high', 'critical']) {
+    const f = fixture();
+    f.context.policy.exceptions = [];
+    f.context.now = Date.parse('2026-12-02T00:00:00Z');
+    f.vulnerabilities = {
+      'decode-uri-component': finding('decode-uri-component', severity, [
+        cause('decode-uri-component', severity, 'GHSA-qr28-fpjm-wq7f'),
+      ]),
+    };
+    const result = evaluate(f);
+    assert.equal(result.pass, severity === 'moderate');
+    assert.equal(result.reports.length, 1);
+    assert.match(result.reports[0].runtimeNotice, /current advisory severities/);
+  }
+});
+
+test('retiring exceptions does not waive inherited high findings or EAS isolation', () => {
+  const f = fixture();
+  f.context.policy.exceptions = [];
+  assert.equal(evaluate(f).pass, false);
+  assert.equal(evaluate(f).reports.filter((r) => r.status === 'BLOCKED').length, 3);
+  f.context.env.EAS_BUILD = 'true';
+  assert.throws(() => evaluate(f), /cannot authorize EAS builds/);
+});
+
 test('approved root permits inherited tooling highs, including cycles, while reporting every package', () => {
   const result = evaluate(fixture());
   assert.equal(result.pass, true);
@@ -138,41 +164,15 @@ test('expires at the start of October 13 UTC, with no grace period', () => {
   f.context.now = Date.parse('2026-10-13T00:00:00Z');
   assert.throws(() => evaluate(f), /expired/);
 });
-test('approved October 21 exceptions expire at exactly midnight UTC', () => {
+test('October 21 exceptions are retired, and historical expiry is still enforced', () => {
   const policy = JSON.parse(readFileSync(new URL('./audit-exceptions.json', import.meta.url)));
-  assert.deepEqual(
-    policy.exceptions.map(({ advisory, package: name, version, expires, scope }) => ({
-      advisory,
-      name,
-      version,
-      expires,
-      scope,
-    })),
-    [
-      {
-        advisory: 'GHSA-vfj7-8cjw-p6xm',
-        name: 'braces',
-        version: '3.0.3',
-        expires: '2026-10-21',
-        scope: 'unsigned-ci',
-      },
-      {
-        advisory: 'GHSA-86w9-cpqp-85rv',
-        name: 'node-forge',
-        version: '1.4.0',
-        expires: '2026-10-21',
-        scope: 'unsigned-ci',
-      },
-    ],
-  );
-  for (const entry of policy.exceptions) {
-    const f = fixture();
-    f.context.policy.exceptions[0].expires = entry.expires;
-    f.context.now = Date.parse('2026-10-20T23:59:59.999Z');
-    assert.equal(evaluate(f).pass, true);
-    f.context.now = Date.parse('2026-10-21T00:00:00Z');
-    assert.throws(() => evaluate(f), /expired/);
-  }
+  assert.deepEqual(policy.exceptions, []);
+  const f = fixture();
+  f.context.policy.exceptions[0].expires = '2026-10-21';
+  f.context.now = Date.parse('2026-10-20T23:59:59.999Z');
+  assert.equal(evaluate(f).pass, true);
+  f.context.now = Date.parse('2026-10-21T00:00:00Z');
+  assert.throws(() => evaluate(f), /expired/);
 });
 test('changed lockfile requires review even when immediate exception nodes are unchanged', () => {
   const f = fixture();

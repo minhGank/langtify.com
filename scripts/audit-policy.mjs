@@ -172,10 +172,7 @@ export function evaluateAudit(audit, { policy, lock, lockText, now, maps, scope,
     sha256(lockText) === policy.lockSha256,
     'Dependency graph changed; re-review required',
   );
-  requireThat(
-    Array.isArray(policy.exceptions) && policy.exceptions.length > 0,
-    'Missing explicit exceptions',
-  );
+  requireThat(Array.isArray(policy.exceptions), 'Missing explicit exception list');
   requireThat(Number.isFinite(now), 'Invalid review clock');
   const keys = new Set();
   for (const entry of policy.exceptions) {
@@ -275,7 +272,7 @@ export function evaluateAudit(audit, { policy, lock, lockText, now, maps, scope,
       advisories: roots.map((c) => c.url),
       runtimeNotice:
         name === 'decode-uri-component' || name === 'query-string' || name === 'expo-router'
-          ? 'Runtime URL parsing: unresolved moderate; release review required'
+          ? 'Runtime URL parsing: release review required; see current advisory severities'
           : undefined,
     });
   }
