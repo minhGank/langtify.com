@@ -1,0 +1,1949 @@
+{
+  "schema_version": 2,
+  "forms": {
+    "ticket de caisse": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "louche": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "passoire": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "râpe": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "éplucheur": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "bouilloire": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "grille-pain": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "planche à découper": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "gant de cuisine": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "rouleau à pâtisserie": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "fouet de cuisine": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "bouteille isotherme": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "boîte à repas": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "bocal": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "ouvre-boîte": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "verre doseur": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "lessive": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "éponge": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "pelle à poussière": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "balai": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pince à linge": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "étendoir à linge": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "rallonge électrique": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "multiprise": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "chargeur": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "casque audio": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "télécommande": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "lampe de poche": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "pile": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "boîte à outils": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "tournevis": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pince universelle": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "mètre ruban": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pansement adhésif": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "thermomètre": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "trousse de secours": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "enveloppe": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "timbre-poste": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "chemise à documents": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "agrafeuse": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "trombone": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "cahier": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "gomme": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "surligneur": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "portefeuille": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "porte-clés": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "ceinture de sécurité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "casque de protection": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "paillasson": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "rideau": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "abeille": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "coccinelle": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "araignée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "écureuil": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "canard": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pigeon": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "grenouille": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "ver de terre": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "hérisson": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "aspirated_h"
+    },
+    "plume": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "graine": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "racine": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "écorce": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "branche": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "bourgeon": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pétale": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "pomme de pin": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "mousse végétale": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "fougère": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "trèfle": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "plier": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "repasser": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "balayer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "passer l’aspirateur": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "essuyer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "rincer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "éplucher": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "râper": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "remuer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "pétrir": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "verser": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "mesurer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "peser": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "trier": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "faire ses bagages": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "défaire ses bagages": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "emballer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "déballer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "attacher": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "dénouer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "accrocher": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "empiler": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "réparer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "assembler": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "démonter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "planter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "arroser": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "récolter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "tailler une plante": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "coudre": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "tricoter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "tisser": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "recycler": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "composter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "faire un don": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "emprunter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "prêter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "retourner un achat": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "louer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "comparer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "choisir": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "chercher": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "compter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "écrire": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "écouter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "chuchoter": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "applaudir": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "tenir en équilibre": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "jongler": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "se reposer": {
+      "part_of_speech": "verb",
+      "form": "infinitive"
+    },
+    "fierté": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "gratitude": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "gêne": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "déception": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "frustration": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "curiosité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "enthousiasme": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "ennui": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "nostalgie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "envie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "jalousie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "culpabilité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "regret": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "émerveillement": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "dégoût": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "peur": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "contentement": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "détermination": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "compassion": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "empathie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "réconfort": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "ambivalence": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "ressentiment": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "appréhension": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "sérénité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "brouillard": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "rosée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "brise": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "sécheresse": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "érosion": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "marée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "grêle": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "orage": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "ensoleillement": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "zone ombragée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "ombre portée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "lever de soleil": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "horizon": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "mute_h"
+    },
+    "ruisseau": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "cascade": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "étang": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "vallée": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "galet": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "boue": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "stalactite de glace": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "boulangerie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "pharmacie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "bibliothèque": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "bureau de poste": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "épicerie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "laverie automatique": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "atelier": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "garage": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "balcon": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "cour": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "toit-terrasse": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "escalier": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "couloir": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "sous-sol": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "grenier": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "trottoir": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "rond-point": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "carrefour": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "parking": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "gare": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "quai de gare": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "terrain de camping": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "verger": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "jardin partagé": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "déchetterie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "entrepôt": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "port": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "fontaine": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "place publique": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "mairie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "rendez-vous": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "retrouvailles": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "plural",
+      "article": "les",
+      "onset": "consonant"
+    },
+    "réunion": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "entretien d’embauche": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "négociation": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "désaccord": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "excuse": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "invitation": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "adieu": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "repas partagé": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "poignée de main": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "câlin": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "travail d’équipe": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "bénévolat": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "mentorat": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "échange": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "troc": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "alternance des tours": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "compromis": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "réconciliation": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "transparent": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "transparente",
+      "masculine_plural": "transparents",
+      "feminine_plural": "transparentes"
+    },
+    "opaque": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "opaque",
+      "masculine_plural": "opaques",
+      "feminine_plural": "opaques"
+    },
+    "translucide": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "translucide",
+      "masculine_plural": "translucides",
+      "feminine_plural": "translucides"
+    },
+    "lisse": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "lisse",
+      "masculine_plural": "lisses",
+      "feminine_plural": "lisses"
+    },
+    "rugueux": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "rugueuse",
+      "masculine_plural": "rugueux",
+      "feminine_plural": "rugueuses"
+    },
+    "brillant": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "brillante",
+      "masculine_plural": "brillants",
+      "feminine_plural": "brillantes"
+    },
+    "rouillé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "rouillée",
+      "masculine_plural": "rouillés",
+      "feminine_plural": "rouillées"
+    },
+    "fragile": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "fragile",
+      "masculine_plural": "fragiles",
+      "feminine_plural": "fragiles"
+    },
+    "robuste": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "robuste",
+      "masculine_plural": "robustes",
+      "feminine_plural": "robustes"
+    },
+    "souple": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "souple",
+      "masculine_plural": "souples",
+      "feminine_plural": "souples"
+    },
+    "rigide": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "rigide",
+      "masculine_plural": "rigides",
+      "feminine_plural": "rigides"
+    },
+    "imperméable": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "imperméable",
+      "masculine_plural": "imperméables",
+      "feminine_plural": "imperméables"
+    },
+    "absorbant": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "absorbante",
+      "masculine_plural": "absorbants",
+      "feminine_plural": "absorbantes"
+    },
+    "poreux": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "poreuse",
+      "masculine_plural": "poreux",
+      "feminine_plural": "poreuses"
+    },
+    "hermétique": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "hermétique",
+      "masculine_plural": "hermétiques",
+      "feminine_plural": "hermétiques"
+    },
+    "isolé thermiquement": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "isolée thermiquement",
+      "masculine_plural": "isolés thermiquement",
+      "feminine_plural": "isolées thermiquement"
+    },
+    "jetable": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "jetable",
+      "masculine_plural": "jetables",
+      "feminine_plural": "jetables"
+    },
+    "réutilisable": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "réutilisable",
+      "masculine_plural": "réutilisables",
+      "feminine_plural": "réutilisables"
+    },
+    "biodégradable": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "biodégradable",
+      "masculine_plural": "biodégradables",
+      "feminine_plural": "biodégradables"
+    },
+    "mûr": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "mûre",
+      "masculine_plural": "mûrs",
+      "feminine_plural": "mûres"
+    },
+    "vert": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "verte",
+      "masculine_plural": "verts",
+      "feminine_plural": "vertes"
+    },
+    "rassis": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "rassise",
+      "masculine_plural": "rassis",
+      "feminine_plural": "rassises"
+    },
+    "frais": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "fraîche",
+      "masculine_plural": "frais",
+      "feminine_plural": "fraîches"
+    },
+    "comestible": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "comestible",
+      "masculine_plural": "comestibles",
+      "feminine_plural": "comestibles"
+    },
+    "glissant": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "glissante",
+      "masculine_plural": "glissants",
+      "feminine_plural": "glissantes"
+    },
+    "collant": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "collante",
+      "masculine_plural": "collants",
+      "feminine_plural": "collantes"
+    },
+    "emmêlé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "emmêlée",
+      "masculine_plural": "emmêlés",
+      "feminine_plural": "emmêlées"
+    },
+    "froissé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "froissée",
+      "masculine_plural": "froissés",
+      "feminine_plural": "froissées"
+    },
+    "rayé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "rayée",
+      "masculine_plural": "rayés",
+      "feminine_plural": "rayées"
+    },
+    "tacheté": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "tachetée",
+      "masculine_plural": "tachetés",
+      "feminine_plural": "tachetées"
+    },
+    "à carreaux": {
+      "part_of_speech": "adjective",
+      "form": "invariable"
+    },
+    "symétrique": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "symétrique",
+      "masculine_plural": "symétriques",
+      "feminine_plural": "symétriques"
+    },
+    "de travers": {
+      "part_of_speech": "adjective",
+      "form": "invariable"
+    },
+    "spacieux": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "spacieuse",
+      "masculine_plural": "spacieux",
+      "feminine_plural": "spacieuses"
+    },
+    "étroit": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "étroite",
+      "masculine_plural": "étroits",
+      "feminine_plural": "étroites"
+    },
+    "raide": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "raide",
+      "masculine_plural": "raides",
+      "feminine_plural": "raides"
+    },
+    "peu profond": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "peu profonde",
+      "masculine_plural": "peu profonds",
+      "feminine_plural": "peu profondes"
+    },
+    "profond": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "profonde",
+      "masculine_plural": "profonds",
+      "feminine_plural": "profondes"
+    },
+    "léger": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "légère",
+      "masculine_plural": "légers",
+      "feminine_plural": "légères"
+    },
+    "encombrant": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "encombrante",
+      "masculine_plural": "encombrants",
+      "feminine_plural": "encombrantes"
+    },
+    "compact": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "compacte",
+      "masculine_plural": "compacts",
+      "feminine_plural": "compactes"
+    },
+    "clairsemé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "clairsemée",
+      "masculine_plural": "clairsemés",
+      "feminine_plural": "clairsemées"
+    },
+    "dense": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "dense",
+      "masculine_plural": "denses",
+      "feminine_plural": "denses"
+    },
+    "décoloré": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "décolorée",
+      "masculine_plural": "décolorés",
+      "feminine_plural": "décolorées"
+    },
+    "élimé": {
+      "part_of_speech": "adjective",
+      "form": "masculine_singular",
+      "feminine": "élimée",
+      "masculine_plural": "élimés",
+      "feminine_plural": "élimées"
+    },
+    "résilience": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "débrouillardise": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "persévérance": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "retenue": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "obligation de rendre compte": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "équité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "égalité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "confiance": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "honnêteté": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "mute_h"
+    },
+    "générosité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "inclusion": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "sentiment d’appartenance": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "solidarité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "autonomie": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "interdépendance": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "incertitude": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "ambiguïté": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "contradiction": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "paradoxe": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "coïncidence": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "découverte fortuite": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "recul": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "prévoyance": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "occasion favorable": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "risque": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "précaution": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "durabilité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "gaspillage": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "le",
+      "onset": "consonant"
+    },
+    "rareté": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "abondance": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "priorité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "date limite": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "routine": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "transition": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "continuité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "perturbation": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "réciprocité": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    },
+    "arbitrage": {
+      "part_of_speech": "noun",
+      "gender": "m",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "improvisation": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "l’",
+      "onset": "vowel"
+    },
+    "percée décisive": {
+      "part_of_speech": "noun",
+      "gender": "f",
+      "number": "singular",
+      "article": "la",
+      "onset": "consonant"
+    }
+  }
+}
