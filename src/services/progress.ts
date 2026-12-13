@@ -4,6 +4,9 @@ import type { Json } from '@/types/database';
 export type ProgressIdentity = { userId: string; accessToken: string };
 export type Progress = {
   completedWords: number;
+  activeDays: number;
+  dayStreak: number;
+  wordsPracticed: number;
   totalXp: number;
   level: number;
   nextLevelXp: number;
@@ -30,6 +33,9 @@ export function parseProgress(data: Json, userId: string, challengeId?: string):
   if (challengeId && row.challenge_id !== challengeId) throw new Error('Challenge changed.');
   const progress = {
     completedWords: count(row.completed_words),
+    activeDays: count(row.active_days),
+    dayStreak: count(row.day_streak),
+    wordsPracticed: count(row.words_practiced),
     totalXp: count(row.total_xp),
     level: count(row.level),
     nextLevelXp: count(row.next_level_xp),
@@ -41,6 +47,7 @@ export function parseProgress(data: Json, userId: string, challengeId?: string):
     totalChallengesCompleted: count(row.total_challenges_completed),
   };
   if (
+    progress.dayStreak > progress.activeDays ||
     progress.level < 1 ||
     !Number.isSafeInteger(progress.level + 1) ||
     progress.completedWords > 3 ||

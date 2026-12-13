@@ -97,10 +97,6 @@ export function PublicProfilePanel({
             />
             <AppText variant="title">@{profile.username}</AppText>
             <MotionView trigger={followAcknowledgement} kind="change" style={styles.counts}>
-              <View style={styles.count} accessible accessibilityLabel={`Level ${profile.level}`}>
-                <AppText variant="heading">{profile.level}</AppText>
-                <AppText variant="caption">Level</AppText>
-              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${profile.followerCount} followers`}

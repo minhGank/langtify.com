@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { createServerCache, serverScope } from '@/lib/server-cache';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { AccentBadge } from '@/components/ui/accent-badge';
+import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MotionView } from '@/components/ui/motion-view';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -45,127 +44,82 @@ export function ProgressPanel({
     );
   if (!detailed)
     return (
-      <View style={[styles.daily, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={styles.row}>
-          <MotionView trigger={data.completedWords}>
-            <AppText variant="heading">{data.completedWords} / 3 completed</AppText>
-          </MotionView>
-        </View>
+      <View style={styles.loading}>
+        <ProgressDetails data={data} />
         <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel="Daily challenge progress"
-          accessibilityValue={{ min: 0, max: 3, now: data.completedWords }}
-          style={styles.segments}
+          style={[styles.daily, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
-          {[1, 2, 3].map((word) => (
-            <View
-              key={word}
-              style={[
-                styles.segment,
-                { backgroundColor: data.completedWords >= word ? colors.success : colors.border },
-              ]}
-            />
-          ))}
-        </View>
-        {data.completedWords === 3 && (
-          <View style={styles.completion}>
-            <AppText variant="label" style={{ color: colors.success }}>
-              Daily challenge complete
-            </AppText>
-            <AccentBadge tone="reward" icon="sparkles-outline" label="+10 XP bonus" />
+          <View style={styles.row}>
+            <MotionView trigger={data.completedWords}>
+              <AppText variant="heading">{data.completedWords} / 3 completed</AppText>
+            </MotionView>
           </View>
-        )}
-        <View style={styles.row}>
-          <AccentBadge tone="energy" icon="flame" label={`${data.currentStreak} day streak`} />
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Daily challenge progress"
+            accessibilityValue={{ min: 0, max: 3, now: data.completedWords }}
+            style={styles.segments}
+          >
+            {[1, 2, 3].map((word) => (
+              <View
+                key={word}
+                style={[
+                  styles.segment,
+                  { backgroundColor: data.completedWords >= word ? colors.success : colors.border },
+                ]}
+              />
+            ))}
+          </View>
+          {data.completedWords === 3 && (
+            <View style={styles.completion}>
+              <AppText variant="label" style={{ color: colors.success }}>
+                Daily challenge complete
+              </AppText>
+            </View>
+          )}
         </View>
       </View>
     );
   return <ProgressDetails data={data} />;
 }
 
-export function ProgressDetails({
-  data,
-  showLevel = true,
-}: {
-  data: Progress;
-  showLevel?: boolean;
-}) {
-  const { colors, isDark } = useAppTheme();
+export function ProgressDetails({ data }: { data: Progress }) {
+  const { colors } = useAppTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width < 340 || fontScale > 1.4;
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={styles.row}>
-        {showLevel && <AppText variant="heading">Level {data.level}</AppText>}
-        <AccentBadge tone="reward" icon="sparkles-outline" label={`${data.totalXp} XP`} />
-      </View>
+    <View style={styles.journey}>
       <View style={styles.loading}>
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={`Progress to Level ${data.level + 1}`}
-          accessibilityValue={{
-            min: 0,
-            max: data.xpForNextLevel,
-            now: data.xpIntoLevel,
-            text: `${data.xpIntoLevel} of ${data.xpForNextLevel} XP. ${data.xpForNextLevel - data.xpIntoLevel} XP to Level ${data.level + 1}.`,
-          }}
-          style={[styles.track, { backgroundColor: colors.border }]}
-        >
+        <AppText variant="heading">Your learning journey</AppText>
+        <AppText variant="subtitle">Keep showing up.</AppText>
+      </View>
+      <View style={[styles.metrics, stacked && styles.stacked]}>
+        {(
+          [
+            ['Active days', data.activeDays],
+            ['Day streak', data.dayStreak],
+            ['Words practiced', data.wordsPracticed],
+          ] as const
+        ).map(([label, value]) => (
           <View
-            style={{
-              height: 8,
-              width: `${(100 * data.xpIntoLevel) / data.xpForNextLevel}%`,
-              backgroundColor: colors.accentReward,
-              borderColor: isDark ? colors.textOnAccent : colors.rewardInk,
-              borderWidth: data.xpIntoLevel > 0 ? 1 : 0,
-            }}
-          />
-        </View>
-        <AppText variant="caption">
-          {data.xpIntoLevel} / {data.xpForNextLevel} XP to Level {data.level + 1}
-        </AppText>
+            key={label}
+            accessible
+            accessibilityLabel={`${label}: ${value}`}
+            style={[styles.metric, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <AppText style={[styles.number, { color: colors.brandText }]}>{value}</AppText>
+            <AppText variant="caption" style={styles.metricLabel}>
+              {label}
+            </AppText>
+          </View>
+        ))}
       </View>
-      <View style={[styles.stats, { borderColor: colors.border }]}>
-        <Stat value={`${data.currentStreak}`} label="Current streak" suffix="days" energy />
-        <Stat value={`${data.longestStreak}`} label="Longest streak" suffix="days" energy />
-        <Stat value={`${data.totalWordsCompleted}`} label="Words completed" />
-        <Stat value={`${data.totalChallengesCompleted}`} label="Full challenges" />
-      </View>
-    </View>
-  );
-}
-function Stat({
-  value,
-  label,
-  suffix,
-  energy,
-}: {
-  value: string;
-  label: string;
-  suffix?: string;
-  energy?: boolean;
-}) {
-  return (
-    <View
-      style={styles.stat}
-      accessible
-      accessibilityLabel={`${label}: ${value}${suffix ? ` ${suffix}` : ''}`}
-    >
-      {energy ? (
-        <AccentBadge tone="energy" icon="flame" label={`${value}${suffix ? ` ${suffix}` : ''}`} />
-      ) : (
-        <AppText variant="heading">
-          {value}
-          {suffix ? <AppText variant="caption"> {suffix}</AppText> : null}
-        </AppText>
-      )}
-      <AppText variant="caption">{label}</AppText>
     </View>
   );
 }
 const styles = StyleSheet.create({
   daily: { borderWidth: 1, padding: 20, borderRadius: 24, gap: 16 },
-  card: { padding: 20, borderWidth: 1, borderRadius: 24, gap: 20 },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -177,13 +131,25 @@ const styles = StyleSheet.create({
   segment: { height: 6, borderRadius: 3, flex: 1 },
   completion: { gap: 4 },
   loading: { gap: 8 },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  stats: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: 20,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 20,
+  journey: { gap: 16 },
+  metrics: { flexDirection: 'row', gap: 8 },
+  stacked: { flexDirection: 'column' },
+  metric: {
+    flex: 1,
+    minWidth: 0,
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingVertical: 20,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    gap: 6,
   },
-  stat: { flexBasis: '42%', flexGrow: 1, gap: 4 },
+  number: {
+    fontSize: 30,
+    lineHeight: 38,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+  },
+  metricLabel: { textAlign: 'center' },
 });

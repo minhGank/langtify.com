@@ -113,7 +113,7 @@ it.each([false, true])(
     expect(app.getSearchParams()).toEqual({ submissionId: makeSubmission().id });
     expect(screen.getByText('La fenêtre')).toBeVisible();
     expect(screen.getByText('Window')).toBeVisible();
-    expect(await screen.findByText('Photo added · +10 XP')).toBeVisible();
+    expect(await screen.findByText('Photo added')).toBeVisible();
     expect(screen.queryByText('Completed')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     if (publicly) {
@@ -138,7 +138,7 @@ it.each([false, true])(
     );
     await screen.findByLabelText('Photo of La fenêtre');
     expect(screen.queryByText(/Photo added/)).toBeNull();
-    expect(mockReceipt).toHaveBeenCalledTimes(1);
+    expect(mockReceipt).not.toHaveBeenCalled();
     expect(feedback.success).toHaveBeenCalledTimes(1);
   },
 );
@@ -173,7 +173,7 @@ it('uses authoritative full-challenge and milestone XP only in the brief acknowl
   mockReceipt.mockResolvedValue({ wordXp: 10, challengeBonusXp: 10, milestoneXp: 25 });
   await renderRouter(routes, { initialUrl: '/' });
   await submit();
-  expect(await screen.findByText('Photo added · +45 XP')).toBeVisible();
+  expect(await screen.findByText('Photo added')).toBeVisible();
   expect(screen.queryByText('Daily challenge complete')).toBeNull();
   expect(mockFixture.gateway.finalize).toHaveBeenCalledWith(makeSubmission().id, 'private');
 });

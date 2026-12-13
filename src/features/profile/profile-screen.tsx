@@ -2,7 +2,6 @@ import { TabHeading } from '@/components/ui/tab-heading';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { useState } from 'react';
 import { ProgressDetails, useProgress } from '@/features/progress/progress-panel';
 import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
@@ -28,7 +27,6 @@ export function ProfileScreen() {
 function ProfileContent({ userId, token }: { userId: string; token: string }) {
   const { colors } = useAppTheme();
   const { account } = useAuth();
-  const [progressExpanded, setProgressExpanded] = useState(false);
   const progress = useProgress({ userId, accessToken: token });
   const learning = account?.learning;
   const target = account?.languages.find(
@@ -46,7 +44,6 @@ function ProfileContent({ userId, token }: { userId: string; token: string }) {
         userId={userId}
         token={token}
         username={account?.profile?.username ?? ''}
-        level={progress.data?.level}
         learningLabel={target ? `${target.name} · ${learning?.cefr_level}` : undefined}
       />
       <Pressable
@@ -73,23 +70,6 @@ function ProfileContent({ userId, token }: { userId: string; token: string }) {
         />
       </Pressable>
       <View style={styles.section}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Learning progress"
-          accessibilityState={{ expanded: progressExpanded }}
-          onPress={() => setProgressExpanded((expanded) => !expanded)}
-          style={styles.progressToggle}
-        >
-          <AppText variant="label" style={styles.settingsText}>
-            Learning progress
-          </AppText>
-          <Ionicons
-            name={progressExpanded ? 'chevron-up' : 'chevron-down'}
-            size={18}
-            color={colors.textSecondary}
-            accessible={false}
-          />
-        </Pressable>
         {progress.error && (
           <View>
             <AppText variant="caption">We couldn’t load your progress. Try again.</AppText>
@@ -100,12 +80,10 @@ function ProfileContent({ userId, token }: { userId: string; token: string }) {
             />
           </View>
         )}
-        {progressExpanded && !progress.data && !progress.error && (
+        {!progress.data && !progress.error && (
           <ActivityIndicator accessibilityLabel="Loading progress" color={colors.brandPrimary} />
         )}
-        {progressExpanded && progress.data && (
-          <ProgressDetails data={progress.data} showLevel={false} />
-        )}
+        {progress.data && <ProgressDetails data={progress.data} />}
       </View>
       <View style={styles.section}>
         <AppText variant="label" style={{ color: colors.textSecondary }}>
@@ -154,7 +132,6 @@ function ProfileContent({ userId, token }: { userId: string; token: string }) {
   );
 }
 const styles = StyleSheet.create({
-  progressToggle: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 12 },
   section: { gap: 12 },
   settingsRow: {
     flexDirection: 'row',

@@ -5,7 +5,6 @@ import { AppText } from '@/components/ui/app-text';
 import { MotionView } from '@/components/ui/motion-view';
 import { postAcknowledgement } from '@/features/discover/owned-post-access';
 import { useAppTheme } from '@/hooks/use-app-theme';
-import { receiptGateway } from '@/services/progress';
 
 export function PhotoAddedNotice({
   userId,
@@ -28,10 +27,8 @@ export function PhotoAddedNotice({
       if (!pending.data || pending.retired || pending.data < performance.now()) return;
       entry.clear();
       if (AppState.currentState !== 'active') return;
-      let active = true;
       setMessage('Photo added');
       const finish = () => {
-        active = false;
         setMessage('');
       };
       const timer = setTimeout(finish, 4000);
@@ -41,22 +38,13 @@ export function PhotoAddedNotice({
       const unsubscribe = entry.subscribe(() => {
         if (entry.getSnapshot().retired) finish();
       });
-      void receiptGateway({ userId, accessToken: token }, submissionId)()
-        .then((receipt) => {
-          if (!active) return;
-          const xp = receipt.wordXp + receipt.challengeBonusXp + receipt.milestoneXp;
-          if (xp > 0) setMessage(`Photo added · +${xp} XP`);
-        })
-        .catch(() => {
-          /* Success is known; XP remains server-owned and optional here. */
-        });
       return () => {
         finish();
         clearTimeout(timer);
         listener.remove();
         unsubscribe();
       };
-    }, [entry, userId, token, submissionId]),
+    }, [entry]),
   );
   if (!message) return null;
   return (

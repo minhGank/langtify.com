@@ -52,9 +52,7 @@ export function PhotoOptions({
           <>
             <AppText>
               {completed
-                ? state.data?.captureKind === 'historical'
-                  ? 'This removes the photo and its XP. Your daily progress and streak won’t change.'
-                  : 'This removes the photo and its XP. It may also affect your challenge bonus and streak.'
+                ? 'This removes the photo. Your active days, day streak and words practiced will stay.'
                 : 'This photo hasn’t been added yet. Discard it and choose another?'}
             </AppText>
             <Button

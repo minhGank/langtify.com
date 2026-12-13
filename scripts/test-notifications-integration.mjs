@@ -188,7 +188,10 @@ try {
   const current = await rpc(a.client, 'get_or_create_today_challenge');
   const yesterday = await photo(a.client, current.words[0].id);
   await execute(
-    `update private.word_completions set completed_at=completed_at-interval '1 day',local_date=local_date-1 where submission_id='${yesterday.id}';`,
+    `update private.word_completions set completed_at=completed_at-interval '1 day',local_date=local_date-1 where submission_id='${yesterday.id}';
+      begin; alter table private.practice_days disable trigger preserve_practice_day;
+      update private.practice_days set local_date=local_date-1 where user_id='${a.id}';
+      alter table private.practice_days enable trigger preserve_practice_day; commit;`,
   );
   await preferences(a.client, false, true);
   await prepare();

@@ -14,7 +14,7 @@ export function PhotoGuidance({ guidance, word }: { guidance: Guidance; word: st
         accessibilityRole="button"
         accessibilityLabel={`Photo idea for ${word}`}
         accessibilityState={{ expanded }}
-        accessibilityHint="Show or hide photo ideas, access tips and safety guidance."
+        accessibilityHint="Show or hide photo ideas."
         onPress={() => setExpanded((value) => !value)}
         style={styles.toggle}
       >
@@ -44,10 +44,6 @@ export function PhotoGuidance({ guidance, word }: { guidance: Guidance; word: st
               <AppText>{guidance.alternativeIdea}</AppText>
             </>
           )}
-          <AppText variant="caption">Make it work for you</AppText>
-          <AppText>{guidance.accessibility}</AppText>
-          <AppText variant="caption">Keep it safe</AppText>
-          <AppText>{guidance.safety}</AppText>
         </View>
       )}
     </View>

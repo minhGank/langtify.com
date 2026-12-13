@@ -643,3 +643,18 @@ validation: unrepresentable JSON totals/thresholds show unavailable progress rat
 than rounded numbers. This is a transport limit, not a gameplay level cap; supporting
 such totals would require a future string/bigint transport contract. No such totals
 are plausible under the unchanged reward system. Migration replay preserves history.
+
+## Learning journey (2026-12-12)
+
+`20261212000000_learning_journey.sql` adds `private.practice_days(user_id,local_date)`
+with a composite primary key, profile-deletion cascade, finite dates, RLS and no
+client/service-role table grants. Completion-source insert triggers record days
+atomically; an immutability guard retains them after photo deletion. Initial daily
+backfill preserves existing dates; legacy historical timestamps use the saved
+account timezone once, with replay preserving the result.
+
+`get_my_progress(uuid)` retains its owner boundary, signature, ACL and old payload,
+adding `active_days`, `day_streak`, `words_practiced`. The private helper counts
+practice days and the existing permanent completed_concepts ledger. Existing
+STREAK_AT_RISK claim/authorization now consult practice days; other notification
+and XP behavior is unchanged. See [LEARNING_JOURNEY.md](LEARNING_JOURNEY.md).

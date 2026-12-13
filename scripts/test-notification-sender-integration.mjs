@@ -161,7 +161,10 @@ async function streakUser() {
   const first = await completePhoto(user.client, challenge.words[0].id);
   // Local fixture only: give this user one surviving qualification yesterday.
   await execute(
-    `update private.word_completions set completed_at=completed_at-interval '1 day',local_date=local_date-1 where submission_id='${first.id}';`,
+    `update private.word_completions set completed_at=completed_at-interval '1 day',local_date=local_date-1 where submission_id='${first.id}';
+      begin; alter table private.practice_days disable trigger preserve_practice_day;
+      update private.practice_days set local_date=local_date-1 where user_id='${user.id}';
+      alter table private.practice_days enable trigger preserve_practice_day; commit;`,
   );
   await rpc(user.client, 'save_notification_preferences', {
     notifications_enabled: true,
@@ -481,6 +484,32 @@ try {
   );
   console.log(
     'PASS: an eligible streak reminder sends once; a real word completed between claim and send suppresses the provider call',
+  );
+
+  // This durable date also represents historical practice or a later deleted photo.
+  // Real lifecycle creation of these facts is tested by SQL/Storage suites.
+  const practiced = await streakUser();
+  const practiceClaim = await store.claim();
+  assert(
+    practiceClaim.attempts.some((a) => a.userId === practiced.id && a.type === 'STREAK_AT_RISK'),
+  );
+  await execute(
+    `insert into private.practice_days(user_id,local_date) values('${practiced.id}',(now() at time zone 'UTC')::date);`,
+  );
+  await runNotificationJob({ ...store, claim: () => Promise.resolve(practiceClaim) }, provider);
+  assert.equal(counts.get(`${practiced.id}:STREAK_AT_RISK`) ?? 0, 0);
+  const alreadyPracticed = await streakUser();
+  await execute(
+    `insert into private.practice_days(user_id,local_date) values('${alreadyPracticed.id}',(now() at time zone 'UTC')::date);`,
+  );
+  const afterPractice = await store.claim();
+  assert(
+    !afterPractice.attempts.some(
+      (a) => a.userId === alreadyPracticed.id && a.type === 'STREAK_AT_RISK',
+    ),
+  );
+  console.log(
+    'PASS: durable practice suppresses streak reminders both before claim and between claim and send',
   );
 
   for (const [name, args] of [

@@ -9,23 +9,32 @@ const guidance = {
   accessibility: 'No face is required.',
   safety: 'Do not photograph strangers.',
 } as const;
-it('starts collapsed and reveals example, alternative, access and safety together', async () => {
-  await render(<PhotoGuidance guidance={guidance} word="Happiness" />);
+it.each([
+  guidance,
+  {
+    ...guidance,
+    locale: 'fr',
+    primaryIdea: 'Un sourire pendant un moment agréable.',
+    alternativeIdea: 'Un chien heureux de retrouver son maître.',
+    accessibility: 'Un visage n’est pas nécessaire.',
+    safety: 'Demandez leur accord aux personnes photographiées.',
+  } as const,
+])('shows only the primary and alternative ideas for $locale guidance', async (copy) => {
+  await render(<PhotoGuidance guidance={copy} word="Happiness" />);
   await act(async () => {});
   const toggle = screen.getByRole('button', { name: 'Photo idea for Happiness' });
   expect(toggle.props.accessibilityState.expanded).toBe(false);
-  expect(screen.queryByText(guidance.primaryIdea)).toBeNull();
+  expect(toggle.props.accessibilityHint).toBe('Show or hide photo ideas.');
+  expect(screen.queryByText(copy.primaryIdea)).toBeNull();
   await fireEvent.press(toggle);
-  for (const value of [
-    guidance.primaryIdea,
-    guidance.alternativeIdea,
-    guidance.accessibility,
-    guidance.safety,
-  ])
-    expect(screen.getByText(value)).toBeVisible();
+  expect(screen.getByText(copy.primaryIdea)).toBeVisible();
+  expect(screen.getByText(copy.alternativeIdea)).toBeVisible();
+  for (const value of ['Make it work for you', 'Keep it safe', copy.accessibility, copy.safety])
+    expect(screen.queryByText(value)).toBeNull();
   expect(screen.getByText('Represent the meaning with a scene')).toBeVisible();
   await fireEvent.press(toggle);
-  expect(screen.queryByText(guidance.safety)).toBeNull();
+  expect(screen.queryByText(copy.primaryIdea)).toBeNull();
+  expect(screen.queryByText(copy.alternativeIdea)).toBeNull();
 });
 it('shows literal wording and omits an unavailable alternative', async () => {
   await render(

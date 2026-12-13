@@ -15,7 +15,8 @@ const copy = (value: Json | undefined): value is string =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= 2000;
 
 // Optional help must not break an otherwise valid challenge on old deployments
-// or a malformed editorial response. Never show partial guidance without safety.
+// or a malformed editorial response. Require the full editorial record, including
+// safety/accessibility fields, even though the UI displays only the photo ideas.
 export function parsePhotoGuidance(
   value: Json | undefined,
   conceptId: string,

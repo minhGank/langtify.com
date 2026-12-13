@@ -92,6 +92,90 @@ try {
     .filter((file) => file.endsWith('.sql') && file > auditName)
     .sort()) {
     const sql = await readFile(new URL(file, migrations), 'utf8');
+    if (file === '20261212000000_learning_journey.sql') {
+      const historyOwner = randomUUID();
+      await execute(
+        `insert into auth.users(id,email) values('${historyOwner}','${historyOwner}@example.test');
+        select set_config('request.jwt.claim.sub','${historyOwner}',false);
+        select public.complete_onboarding('j_${historyOwner.replaceAll('-', '').slice(0, 20)}','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','B1','Pacific/Kiritimati');
+        do $$ declare c uuid;s public.submissions;o storage.objects;begin
+          insert into public.daily_challenges(user_id,user_language_profile_id,created_at)
+            select user_id,id,now()-interval '3 days' from public.user_language_profiles where user_id='${historyOwner}' returning id into c;
+          perform private.assign_challenge_word(c,'review');perform private.assign_challenge_word(c,'target');perform private.assign_challenge_word(c,'stretch');
+          s:=public.reserve_historical_submission((select id from public.daily_challenge_words where daily_challenge_id=c and slot='review'));
+          insert into storage.objects(bucket_id,name,owner_id,version,metadata)
+            values('challenge-submissions',s.storage_path,s.user_id::text,'journey-backfill','{"mimetype":"image/jpeg","size":100}') returning * into o;
+          perform public.attest_submission_photo(s.id,s.user_id,o.id,o.version,repeat('a',64),16,16);
+          perform public.finalize_submission(s.id);
+        end $$;`,
+        database,
+      );
+      const expectedDay = await execute(
+        `select (captured_at at time zone 'Pacific/Kiritimati')::date from private.historical_captures where user_id='${historyOwner}';`,
+        database,
+      );
+      const legacy = `select jsonb_build_object('xp',(select jsonb_agg(to_jsonb(x) order by id) from public.xp_events x),'days',(select jsonb_agg(to_jsonb(d) order by user_id,local_date) from private.qualified_days_seen d));`;
+      const before = await execute(legacy, database);
+      await execute(sql, database);
+      assert.equal(
+        await execute(
+          `select local_date from private.practice_days where user_id='${historyOwner}';`,
+          database,
+        ),
+        expectedDay,
+      );
+      assert.equal(
+        await execute(
+          `select count(*) from private.qualified_days_seen q where not exists(select 1 from private.practice_days p where p.user_id=q.user_id and p.local_date=q.local_date);`,
+          database,
+        ),
+        '0',
+      );
+      await execute(
+        `select set_config('request.jwt.claim.sub','${historyOwner}',false);
+        select public.complete_onboarding('j_${historyOwner.replaceAll('-', '').slice(0, 20)}','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','B1','America/Adak');`,
+        database,
+      );
+      await execute(sql, database);
+      assert.equal(
+        await execute(
+          `select local_date from private.practice_days where user_id='${historyOwner}';`,
+          database,
+        ),
+        expectedDay,
+        'Replay must not reinterpret the frozen legacy date',
+      );
+      assert.equal(
+        await execute(legacy, database),
+        before,
+        'Migration must not rewrite legacy rewards or daily qualification',
+      );
+      const body = sql.replace(/^begin;$/m, '').replace(/^commit;$/m, '');
+      const corrupt = await query(
+        `begin;
+        alter table private.historical_captures disable trigger user;
+        delete from private.historical_captures where user_id='${historyOwner}';
+        drop table private.practice_days;
+        ${body}
+        rollback;`,
+        database,
+      ).result;
+      assert.notEqual(corrupt.code, 0);
+      assert.match(corrupt.error, /practice_day_history_requires_review/);
+      assert.equal(
+        await execute(
+          `select local_date from private.practice_days where user_id='${historyOwner}';`,
+          database,
+        ),
+        expectedDay,
+      );
+      // This disposable schema has minimal Auth stubs; real account deletion is covered separately.
+      await execute(`delete from public.profiles where id='${historyOwner}';`, database);
+      console.log(
+        'PASS: journey backfill uses saved timezone once, preserves daily dates and XP, rejects missing history atomically, and replays without changing dates',
+      );
+      continue;
+    }
     if (file === '20260928010000_completed_concept_exclusion.sql') {
       // Real pre-migration lifecycle in the disposable SQL/Storage-metadata stub:
       // a reversed, then hard-deleted photo must still backfill from its XP source.

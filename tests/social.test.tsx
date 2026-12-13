@@ -531,13 +531,14 @@ it('removes a confirmed deletion locally while retaining the rest of the loaded 
 });
 
 it.each([1, 7, 10])(
-  'shows authoritative Level %s alongside public counts without private progression',
+  'hides legacy Level %s while retaining public counts and private progression boundaries',
   async (level) => {
     mockGateway.profile.mockResolvedValue({ ...profile, level });
     await render(
       <PublicProfilePanel identity={identity} target={{ profileId: id }} close={jest.fn()} />,
     );
-    await screen.findByLabelText(`Level ${level}`);
+    await screen.findByLabelText('2 followers');
+    expect(screen.queryByLabelText(`Level ${level}`)).toBeNull();
     expect(screen.getByLabelText('2 followers')).toBeVisible();
     expect(screen.getByLabelText('1 following')).toBeVisible();
     expect(screen.queryByText(/XP|streak/i)).toBeNull();

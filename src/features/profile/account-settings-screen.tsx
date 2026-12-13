@@ -63,8 +63,8 @@ function AccountSettings({ userId, token }: { userId: string; token: string }) {
         <>
           <AppText variant="heading">Permanently delete your account?</AppText>
           <AppText>
-            Your profile, learning history, XP, streaks, comments, ratings and follow connections
-            will be permanently deleted. This cannot be undone.
+            Your profile, learning history, comments, ratings and follow connections will be
+            permanently deleted. This cannot be undone.
           </AppText>
           <AppText>
             Your photos and avatar will become unavailable in Langtify and will be queued for

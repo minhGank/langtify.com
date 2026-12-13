@@ -1,5 +1,5 @@
 import { palette } from '@/lib/theme';
-import { Animated, AppState, View } from 'react-native';
+import { Animated, AppState, Dimensions, View } from 'react-native';
 import type * as ReactTypes from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ProgressPanel } from '@/features/progress/progress-panel';
@@ -23,6 +23,9 @@ const payload = {
   user_id: 'owner',
   challenge_id: 'challenge',
   completed_words: 3,
+  active_days: 18,
+  day_streak: 7,
+  words_practiced: 35,
   total_xp: 620,
   level: 7,
   next_level_xp: 700,
@@ -53,47 +56,42 @@ it('rejects obsolete foreground callbacks after a token change and defers backgr
   expect(mockRpc).not.toHaveBeenCalled();
   AppState.currentState = 'active';
   await rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
-  await screen.findByText('620 XP');
+  await screen.findByLabelText('Active days: 18');
   const calls = mockRpc.mock.calls.length;
   await act(async () => obsolete?.('active'));
   expect(mockRpc).toHaveBeenCalledTimes(calls);
   expect(header).toHaveBeenLastCalledWith('Authorization', 'Bearer new');
 });
-it('renders server daily completion and full bonus with formula-correct level', async () => {
+it('renders daily completion alongside learning journey without XP rewards', async () => {
   await render(<ProgressPanel userId="owner" accessToken="token" challengeId="challenge" />);
   expect(await screen.findByText('3 / 3 completed')).toBeVisible();
   expect(screen.getByText('Daily challenge complete')).toBeVisible();
-  expect(screen.getByText('+10 XP bonus')).toBeVisible();
-  expect(screen.getByText('+10 XP bonus')).toHaveStyle({ color: palette.light.textOnAccent });
+  expect(screen.queryByText(/XP/)).toBeNull();
   expect(screen.getByText('Daily challenge complete')).toHaveStyle({
     color: palette.light.success,
   });
-  expect(screen.queryByText('Level 7')).toBeNull();
-  expect(screen.queryByText('620 XP')).toBeNull();
-  expect(screen.getByText('7 day streak')).toBeVisible();
+  expect(screen.queryByText(/XP|Level/)).toBeNull();
+  expect(screen.getByLabelText('Active days: 18')).toBeVisible();
+  expect(screen.getByLabelText('Day streak: 7')).toBeVisible();
   expect(mockRpc).toHaveBeenCalledWith('get_my_progress', { challenge_id: 'challenge' });
   expect(header).toHaveBeenCalledWith('Authorization', 'Bearer token');
 });
-it('renders accessible within-level progress and profile totals', async () => {
+it('renders the three lifetime metrics with accessible labels and no XP or level indicators', async () => {
   await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
-  expect(await screen.findByText('80 / 160 XP to Level 8')).toBeVisible();
-  expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({
-    min: 0,
-    max: 160,
-    now: 80,
-    text: '80 of 160 XP. 80 XP to Level 8.',
-  });
-  expect(screen.getByLabelText('Longest streak: 18 days')).toBeVisible();
-  expect(screen.getByLabelText('Words completed: 40')).toBeVisible();
-  expect(screen.getByLabelText('Full challenges: 10')).toBeVisible();
+  expect(await screen.findByText('Your learning journey')).toBeVisible();
+  expect(screen.getByText('Keep showing up.')).toBeVisible();
+  expect(screen.getByLabelText('Active days: 18')).toBeVisible();
+  expect(screen.getByLabelText('Day streak: 7')).toBeVisible();
+  expect(screen.getByLabelText('Words practiced: 35')).toBeVisible();
+  expect(screen.queryByText(/XP|Level/)).toBeNull();
 });
-it('does not manufacture zero XP when the server fails and supports retry', async () => {
+it('does not manufacture zero metrics when the server fails and supports retry', async () => {
   header.mockResolvedValueOnce({ data: null, error: { message: 'offline' } });
   await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
   expect(await screen.findByText('We couldn’t load your progress. Try again.')).toBeVisible();
-  expect(screen.queryByText('0 XP')).toBeNull();
+  expect(screen.queryByLabelText('Active days: 0')).toBeNull();
   await fireEvent.press(screen.getByText('Try again'));
-  expect(await screen.findByText('620 XP')).toBeVisible();
+  expect(await screen.findByLabelText('Active days: 18')).toBeVisible();
 });
 it('drops a late previous-account response after switching accounts', async () => {
   let finish: (value: { data: typeof payload; error: null }) => void = () => {};
@@ -112,6 +110,9 @@ it('drops a late previous-account response after switching accounts', async () =
     data: {
       ...payload,
       user_id: 'other',
+      active_days: 0,
+      day_streak: 0,
+      words_practiced: 0,
       total_xp: 0,
       level: 1,
       xp_into_level: 0,
@@ -125,9 +126,9 @@ it('drops a late previous-account response after switching accounts', async () =
       <ProgressPanel detailed key="other" userId="other" accessToken="new" />
     </View>,
   );
-  expect(await screen.findByText('0 XP')).toBeVisible();
+  expect(await screen.findByLabelText('Active days: 0')).toBeVisible();
   await act(async () => finish({ data: payload, error: null }));
-  expect(screen.queryByText('620 XP')).toBeNull();
+  expect(screen.queryByLabelText('Active days: 18')).toBeNull();
 });
 it('ignores an obsolete token response', async () => {
   let finish: (value: { data: typeof payload; error: null }) => void = () => {};
@@ -141,6 +142,7 @@ it('ignores an obsolete token response', async () => {
   header.mockResolvedValue({
     data: {
       ...payload,
+      active_days: 19,
       total_xp: 700,
       level: 8,
       xp_into_level: 0,
@@ -150,9 +152,9 @@ it('ignores an obsolete token response', async () => {
     error: null,
   });
   await rerender(<ProgressPanel detailed userId="owner" accessToken="new" />);
-  await screen.findByText('700 XP');
+  await screen.findByLabelText('Active days: 19');
   await act(async () => finish({ data: payload, error: null }));
-  expect(screen.queryByText('620 XP')).toBeNull();
+  expect(screen.queryByLabelText('Active days: 18')).toBeNull();
 });
 it('shows a server receipt including word, full challenge and milestone feedback', async () => {
   header.mockResolvedValue({
@@ -294,7 +296,7 @@ it('rejects a foreign photo receipt and never accepts a client XP amount', async
   expect(mockRpc).toHaveBeenLastCalledWith('get_my_progress', { challenge_id: undefined });
 });
 
-it('ignores background responses and re-reads authoritative XP on foreground resume', async () => {
+it('ignores background responses and re-reads authoritative metrics on foreground resume', async () => {
   const listeners = jest.mocked(AppState.addEventListener);
   let finish: (value: { data: typeof payload; error: null }) => void = () => {};
   header.mockReturnValueOnce(
@@ -308,10 +310,11 @@ it('ignores background responses and re-reads authoritative XP on foreground res
   expect(change).toBeDefined();
   await act(() => change?.('background'));
   await act(async () => finish({ data: payload, error: null }));
-  expect(screen.queryByText('620 XP')).toBeNull();
+  expect(screen.queryByLabelText('Active days: 18')).toBeNull();
   header.mockResolvedValue({
     data: {
       ...payload,
+      active_days: 19,
       total_xp: 700,
       level: 8,
       xp_into_level: 0,
@@ -321,7 +324,7 @@ it('ignores background responses and re-reads authoritative XP on foreground res
     error: null,
   });
   await act(async () => change?.('active'));
-  expect(await screen.findByText('700 XP')).toBeVisible();
+  expect(await screen.findByLabelText('Active days: 19')).toBeVisible();
   await app.unmount();
 });
 it('a late expired-token failure cannot clear newer same-account progress', async () => {
@@ -336,9 +339,9 @@ it('a late expired-token failure cannot clear newer same-account progress', asyn
   );
   await waitFor(() => expect(header).toHaveBeenCalledWith('Authorization', 'Bearer expired'));
   await rerender(<ProgressPanel detailed userId="owner" accessToken="renewed" />);
-  expect(await screen.findByText('620 XP')).toBeVisible();
+  expect(await screen.findByLabelText('Active days: 18')).toBeVisible();
   await act(async () => fail(new Error('session expired')));
-  expect(screen.getByText('620 XP')).toBeVisible();
+  expect(screen.getByLabelText('Active days: 18')).toBeVisible();
   expect(screen.queryByText('We couldn’t load your progress. Try again.')).toBeNull();
 });
 it('drops old-account photo XP feedback after switching to another account', async () => {
@@ -397,42 +400,41 @@ it.each([
   [120, 3, 20, 80],
   [620, 7, 80, 160],
   [1080, 10, 0, 220],
-])(
-  'renders %i total XP as authoritative within-level progress',
-  async (total, level, into, span) => {
-    header.mockResolvedValue({
-      data: {
-        ...payload,
-        total_xp: total,
-        level,
-        next_level_xp: total - into + span,
-        xp_into_level: into,
-        xp_for_next_level: span,
-      },
-      error: null,
-    });
-    await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
-    await screen.findByText(`Level ${level}`);
-    expect(screen.getByText(`${into} / ${span} XP to Level ${level + 1}`)).toBeVisible();
-    expect(screen.queryByText('Level 0')).toBeNull();
-  },
-);
+])('preserves parsing of legacy %i XP without displaying it', async (total, level, into, span) => {
+  header.mockResolvedValue({
+    data: {
+      ...payload,
+      total_xp: total,
+      level,
+      next_level_xp: total - into + span,
+      xp_into_level: into,
+      xp_for_next_level: span,
+    },
+    error: null,
+  });
+  await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+  await screen.findByLabelText('Active days: 18');
+  expect(screen.queryByText(/XP|Level/)).toBeNull();
+});
 it('never animates a passive formula refresh, reversal or later progression read', async () => {
   const spring = jest.spyOn(Animated, 'spring');
   const timing = jest.spyOn(Animated, 'timing');
   try {
     header.mockResolvedValue({
-      data: { ...payload, level: 3, xp_into_level: 170, xp_for_next_level: 250 },
+      data: { ...payload, active_days: 17, day_streak: 6 },
       error: null,
     });
     await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
-    await screen.findByText('Level 3');
+    await screen.findByLabelText('Active days: 17');
     header.mockResolvedValue({ data: payload, error: null });
     await act(() => invalidateServerData(['progress']));
-    await screen.findByText('Level 7');
+    await screen.findByLabelText('Active days: 18');
     header.mockResolvedValue({
       data: {
         ...payload,
+        active_days: 0,
+        day_streak: 0,
+        words_practiced: 0,
         total_xp: 0,
         level: 1,
         xp_into_level: 0,
@@ -442,7 +444,7 @@ it('never animates a passive formula refresh, reversal or later progression read
       error: null,
     });
     await act(() => invalidateServerData(['progress']));
-    await screen.findByText('Level 1');
+    await screen.findByLabelText('Active days: 0');
     expect(spring).not.toHaveBeenCalled();
     expect(timing).not.toHaveBeenCalled();
   } finally {
@@ -473,3 +475,41 @@ it('rejects Level 0, contradictory thresholds and unsafe progress without roundi
     ).level,
   ).toBe(29999999);
 });
+
+it.each([
+  { active_days: -1 },
+  { active_days: 1.5 },
+  { active_days: Number.MAX_SAFE_INTEGER + 1 },
+  { day_streak: 19 },
+  { words_practiced: -1 },
+  { active_days: null },
+])('rejects invalid learning journey metrics %j', (patch) => {
+  expect(() => parseProgress({ ...payload, ...patch }, 'owner')).toThrow();
+});
+it('rejects an old backend response instead of fabricating zero lifetime progress', () => {
+  const { active_days, day_streak, words_practiced, ...oldPayload } = payload;
+  expect([active_days, day_streak, words_practiced]).toEqual([18, 7, 35]);
+  expect(() => parseProgress(oldPayload, 'owner')).toThrow();
+});
+
+it.each([
+  [390, 1, 'row'],
+  [320, 1, 'column'],
+  [390, 1.8, 'column'],
+] as const)(
+  'keeps all metrics readable at width %i and text scale %s',
+  async (width, fontScale, direction) => {
+    const dimensions = jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({ width, height: 844, scale: 3, fontScale });
+    try {
+      await render(<ProgressPanel detailed userId="owner" accessToken="token" />);
+      const card = await screen.findByLabelText('Active days: 18');
+      expect(card.parent).toHaveStyle({ flexDirection: direction });
+      expect(screen.getByLabelText('Day streak: 7')).toBeVisible();
+      expect(screen.getByLabelText('Words practiced: 35')).toBeVisible();
+    } finally {
+      dimensions.mockRestore();
+    }
+  },
+);

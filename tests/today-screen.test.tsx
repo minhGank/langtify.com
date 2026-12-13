@@ -263,7 +263,9 @@ it('shows optional guidance and closes it when the assignment is replaced', asyn
   mockReplace.mockResolvedValue(next);
   await render(<TodayScreen />);
   await fireEvent.press(await screen.findByRole('button', { name: 'Photo idea for La fenêtre' }));
-  expect(screen.getByText('Never lean out.')).toBeVisible();
+  expect(screen.getByText('Show the window frame.')).toBeVisible();
+  expect(screen.queryByText('Never lean out.')).toBeNull();
+  expect(screen.queryByText('Stay seated if you prefer.')).toBeNull();
   await fireEvent.press(screen.getAllByRole('button', { name: 'Replace' })[0]);
   await screen.findByRole('button', { name: 'Photo idea for La porte' });
   expect(screen.queryByText('Show the door.')).toBeNull();

@@ -51,6 +51,9 @@ const profile = {
 };
 const progress: Progress = {
   completedWords: 1,
+  activeDays: 18,
+  dayStreak: 7,
+  wordsPracticed: 35,
   level: 7,
   totalXp: 620,
   xpIntoLevel: 80,
@@ -69,9 +72,9 @@ beforeEach(() => {
   mockProfile.mockReset().mockResolvedValue(profile);
   mockProgress.mockReset().mockResolvedValue(progress);
 });
-it('groups authoritative level with social counts and replaces the public grid with existing owner browsing', async () => {
+it('shows the journey with social counts and replaces the public grid with existing owner browsing', async () => {
   await render(<ProfileScreen />);
-  await screen.findByLabelText('Level 7');
+  await screen.findByLabelText('Active days: 18');
   expect(screen.getByText('@learner')).toBeVisible();
   expect(screen.getByRole('button', { name: '12 followers' })).toBeVisible();
   expect(screen.getByRole('button', { name: '8 following' })).toBeVisible();
@@ -91,29 +94,17 @@ it('groups authoritative level with social counts and replaces the public grid w
   });
   expect(mockProgress).toHaveBeenCalledTimes(1);
 });
-it('preserves progress details behind disclosure without repeating Level or making a second read', async () => {
+it('shows the journey without disclosure or a second read', async () => {
   await render(<ProfileScreen />);
-  await screen.findByLabelText('Level 7');
-  expect(screen.queryByText('620 XP')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: 'Learning progress' }));
-  expect(screen.getByRole('button', { name: 'Learning progress' })).toHaveProp(
-    'accessibilityState',
-    {
-      expanded: true,
-    },
-  );
-  expect(screen.getByText('80 / 160 XP to Level 8')).toBeVisible();
-  expect(screen.getByLabelText('Longest streak: 18 days')).toBeVisible();
-  expect(screen.getByLabelText('Words completed: 40')).toBeVisible();
-  expect(screen.getAllByLabelText('Level 7')).toHaveLength(1);
-  expect(screen.queryByText('Level 7')).toBeNull();
+  await screen.findByLabelText('Active days: 18');
+  expect(screen.getByLabelText('Day streak: 7')).toBeVisible();
+  expect(screen.getByLabelText('Words practiced: 35')).toBeVisible();
+  expect(screen.queryByText(/XP|Level/)).toBeNull();
   expect(mockProgress).toHaveBeenCalledTimes(1);
-  await fireEvent.press(screen.getByRole('button', { name: 'Learning progress' }));
-  expect(screen.queryByLabelText('Longest streak: 18 days')).toBeNull();
 });
 it('keeps profile editing and learning/account entry points on their existing routes', async () => {
   await render(<ProfileScreen />);
-  await screen.findByLabelText('Level 7');
+  await screen.findByLabelText('Active days: 18');
   for (const [label, path] of [
     ['Edit profile', '/edit-profile'],
     ['Learning preferences', '/learning-settings'],
@@ -123,15 +114,18 @@ it('keeps profile editing and learning/account entry points on their existing ro
     expect(router.push).toHaveBeenLastCalledWith(path);
   }
 });
-it('shows Level 1 correctly and never invents a level or counts while unavailable', async () => {
+it('shows zero metrics correctly and never invents counts while unavailable', async () => {
   mockProgress.mockRejectedValueOnce(new Error('Offline'));
   mockProfile.mockRejectedValueOnce(new Error('Offline'));
   await render(<ProfileScreen />);
   await screen.findByText('We couldn’t load your progress. Try again.');
-  expect(screen.queryByLabelText('Level 1')).toBeNull();
+  expect(screen.queryByLabelText('Active days: 0')).toBeNull();
   expect(screen.getByRole('button', { name: 'followers unavailable' })).toBeDisabled();
   mockProgress.mockResolvedValue({
     ...progress,
+    activeDays: 0,
+    dayStreak: 0,
+    wordsPracticed: 0,
     level: 1,
     totalXp: 0,
     xpIntoLevel: 0,
@@ -139,7 +133,7 @@ it('shows Level 1 correctly and never invents a level or counts while unavailabl
     nextLevelXp: 40,
   });
   await fireEvent.press(screen.getByText('Retry progress'));
-  await screen.findByLabelText('Level 1');
+  await screen.findByLabelText('Active days: 0');
   mockProfile.mockResolvedValue(profile);
   await fireEvent.press(screen.getByRole('button', { name: 'Retry profile summary' }));
   await screen.findByRole('button', { name: '12 followers' });
@@ -167,13 +161,14 @@ it('updates confirmed following counts from the existing shared cache without re
 });
 it('reuses navigation cache and reloads progress only on relevant invalidation', async () => {
   const view = await render(<ProfileScreen />);
-  await screen.findByLabelText('Level 7');
+  await screen.findByLabelText('Active days: 18');
   await view.unmount();
   await render(<ProfileScreen />);
-  await screen.findByLabelText('Level 7');
+  await screen.findByLabelText('Active days: 18');
   expect(mockProgress).toHaveBeenCalledTimes(1);
   mockProgress.mockResolvedValue({
     ...progress,
+    activeDays: 19,
     level: 8,
     totalXp: 700,
     xpIntoLevel: 0,
@@ -185,10 +180,10 @@ it('reuses navigation cache and reloads progress only on relevant invalidation',
       scope: serverScope(mockSession.user.id, mockSession.access_token),
     }),
   );
-  await screen.findByLabelText('Level 8');
+  await screen.findByLabelText('Active days: 19');
   expect(mockProfile).toHaveBeenCalledTimes(1);
 });
-it('ignores a previous account level and clears expanded private progress on account switch', async () => {
+it('ignores previous account progress on account switch', async () => {
   let finish = (_: Progress) => {};
   mockProgress.mockReturnValueOnce(
     new Promise((resolve) => {
@@ -197,11 +192,13 @@ it('ignores a previous account level and clears expanded private progress on acc
   );
   const view = await render(<ProfileScreen />);
   await waitFor(() => expect(mockProgress).toHaveBeenCalledTimes(1));
-  await fireEvent.press(screen.getByRole('button', { name: 'Learning progress' }));
   mockSession = makeSession('other-user');
   mockAccount = makeAccount('other-user');
   mockProgress.mockResolvedValue({
     ...progress,
+    activeDays: 0,
+    dayStreak: 0,
+    wordsPracticed: 0,
     level: 1,
     totalXp: 0,
     xpIntoLevel: 0,
@@ -210,15 +207,9 @@ it('ignores a previous account level and clears expanded private progress on acc
   });
   mockProfile.mockResolvedValue({ ...profile, username: 'newlearner', followerCount: 0 });
   await view.rerender(<ProfileScreen />);
-  await screen.findByLabelText('Level 1');
+  await screen.findByLabelText('Active days: 0');
   await act(async () => finish(progress));
-  expect(screen.queryByLabelText('Level 7')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Learning progress' })).toHaveProp(
-    'accessibilityState',
-    {
-      expanded: false,
-    },
-  );
+  expect(screen.queryByLabelText('Active days: 18')).toBeNull();
   expect(screen.queryByText('620 XP')).toBeNull();
   expect(screen.getByRole('button', { name: '0 followers' })).toBeVisible();
 });

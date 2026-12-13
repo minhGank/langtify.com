@@ -1070,3 +1070,20 @@ V2 cards show neutral Word 1–3 labels and actual CEFR; C2 B2 is marked consoli
 This supersedes decision 051's exact-slot requirement only for v2 challenges;
 all permanent-completion, authority and reward invariants remain unchanged.
 See `DAILY_SELECTION_V2.md` for implementation, catalog simulation and rollout.
+
+## 053 — Permanent learning journey metrics
+
+Approved 2026-12-12: replace XP/level presentation with Active days, Day streak and
+Words practiced. Count successfully finalized daily and Past Words photos on their
+completion date. Preserve earned day and semantic-concept credit after photo deletion;
+account deletion remains a full personal-data removal. Reuse completed_concepts and
+add only a private unique practice-day ledger because legacy qualified_days_seen
+participates in reversible XP milestones and must not acquire historical-capture days.
+
+Use the saved account timezone, retain yesterday's streak throughout today, and
+freeze recorded dates across timezone changes. The owner explicitly approved using
+the currently saved timezone for the one-time legacy historical-capture backfill.
+Never pretend that approximation is a recorded historical timezone. Preserve legacy
+XP, levels, rewards and RPC fields; align existing streak reminder predicates with
+the displayed streak without changing send authority. No hosted rollout is authorized.
+See `LEARNING_JOURNEY.md` for preflight, compatibility and physical-device checks.

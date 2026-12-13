@@ -102,7 +102,7 @@ it('presents missing words first with dates and a clear camera-first historical 
   expect(screen.getByText('Window · A1')).toBeVisible();
   expect(screen.getByText('Still to capture')).toBeVisible();
   expect(screen.getByText('No photo yet')).toBeVisible();
-  expect(screen.getByText('+10 XP')).toBeVisible();
+  expect(screen.queryByText('+10 XP')).toBeNull();
   expect(screen.getAllByText(pastWordDate('2026-09-21'))).toHaveLength(2);
   await fireEvent.press(screen.getByRole('button', { name: 'Add photo: La fenêtre' }));
   expect(router.push).toHaveBeenLastCalledWith({

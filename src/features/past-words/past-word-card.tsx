@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AccentBadge } from '@/components/ui/accent-badge';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { useAppTheme } from '@/hooks/use-app-theme';
@@ -45,7 +44,6 @@ export function PastWordCard({ word }: { word: PastWord }) {
                 ? 'Photo in progress'
                 : 'No photo yet'}
         </AppText>
-        {!word.hasCapture && !deleting && <AccentBadge tone="reward" label="+10 XP" />}
       </View>
       <Button
         label={label}

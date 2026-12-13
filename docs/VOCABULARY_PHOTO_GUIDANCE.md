@@ -46,11 +46,14 @@ XP, streaks and Storage authority are unchanged.
 
 Today offers a compact, initially collapsed **Photo idea** disclosure when a valid
 complete guidance record is available. Opening it shows the primary idea, optional
-alternative, accessibility tips and safety together. The control exposes its
+alternative only (presentation simplified on 2026-12-12). Accessibility and safety
+copy remains stored and validated but is not rendered in this disclosure. The
+shared component applies the same rule to existing and future vocabulary without
+changing catalog records or application safety protections. The control exposes its
 expanded state to accessibility tools and has a 44-point minimum touch height.
 Replacement resets the disclosure. Older deployments and concepts without guidance
 retain the existing card; malformed optional help is omitted rather than showing
-an example without its safety instructions. There are no new navigation routes.
+an example from an incomplete editorial record. There are no new navigation routes.
 
 ## Editorial gates and local import
 

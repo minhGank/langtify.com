@@ -1,5 +1,19 @@
 # Langtify product decisions
 
+## Current progression presentation — learning journey
+
+Today and Profile show **Your learning journey / Keep showing up.** with Active days,
+Day streak and Words practiced. Daily and Past Words photos qualify only after
+trusted finalization. Activity dates and completed semantic concepts survive photo
+deletion; account deletion still removes personal history. XP/levels remain backend
+compatibility data, not displayed rewards or profile indicators. CEFR proficiency
+labels are unchanged. Existing streak reminders now use these same activity days.
+See [LEARNING_JOURNEY.md](LEARNING_JOURNEY.md) for calculation, backfill and rollout.
+
+The historical QA/Phase notes below describe the previous interfaces; this section
+supersedes their XP/level presentation and user-facing streak definitions. The
+underlying XP ledger, bonuses and reversible legacy progress remain unchanged.
+
 QA #19/#22 makes Profile identity-first: avatar/username, Level/Followers/Following,
 a My photos entry into the existing Vocabulary browser, and a Learning progress
 disclosure for existing XP/streak details. Learning preferences remain on their
@@ -56,7 +70,8 @@ to the catalog without schema changes.
 - Supabase/PostgreSQL is authoritative for product-critical state.
 - A daily challenge contains three photographable vocabulary words.
 - When reviewed concept guidance is available, Today offers an optional Photo idea
-  disclosure with literal/interpretive examples, accessibility tips and safety.
+  disclosure with the primary photo idea and one optional alternative. Stored
+  accessibility/safety guidance and application protections remain unchanged.
   Instructions use the interface language independently of the learning language;
   the current interface is English. Guidance does not affect challenge eligibility.
 - Vocabulary levels are CEFR A1, A2, B1, B2, C1, C2.
@@ -170,7 +185,7 @@ The backend derives levels and thresholds from the signed ledger. Existing users
 resolve to the new level without XP backfill or historical reward/celebration replay.
 Photo deletion and resubmission can lower/restore level through unchanged signed XP.
 
-Today displays n/3, full-completion bonus and current streak. Profile holds Level,
+Before the learning-journey redesign, Today displayed n/3, full-completion bonus and current streak. Profile held Level,
 total XP and within-level progress, longest streak and valid word/challenge counts.
 Public profiles expose only Level alongside existing social identity/counts.
 Only confirmed new photo finalization can show the existing one-use XP acknowledgement;

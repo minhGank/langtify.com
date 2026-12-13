@@ -60,6 +60,9 @@ try {
   const initial = await rpc(a, 'get_my_progress');
   assert.equal(initial.level, 1);
   assert.equal(initial.total_xp, 0);
+  assert.equal(initial.active_days, 0);
+  assert.equal(initial.day_streak, 0);
+  assert.equal(initial.words_practiced, 0);
   assert.equal(initial.xp_into_level, 0);
   assert.equal(initial.xp_for_next_level, 40);
   // Seed two historical days using real verified photos. Only the isolated test
@@ -102,6 +105,10 @@ try {
   assert.equal(progress.xp_for_next_level, 60);
   assert.equal((await rpc(a, 'get_public_profile')).profile.level, progress.level);
   assert.equal(progress.current_streak, 3);
+  assert.equal(progress.active_days, 1);
+  assert.equal(progress.day_streak, 1);
+  assert.equal(progress.words_practiced, 5);
+  // All real finalizations occurred today; the legacy XP fixture shifts only its own facts.
   assert.equal(progress.completed_words, 3);
   assert.equal(
     await execute(
@@ -165,6 +172,10 @@ try {
   assert.equal((await rpc(a, 'get_my_progress')).level, 1);
   assert.equal((await rpc(a, 'get_public_profile')).profile.level, 1);
   assert.equal((await rpc(a, 'get_my_progress')).current_streak, 2);
+  const journeyAfterDeletion = await rpc(a, 'get_my_progress');
+  assert.equal(journeyAfterDeletion.active_days, 1);
+  assert.equal(journeyAfterDeletion.day_streak, 1);
+  assert.equal(journeyAfterDeletion.words_practiced, 5);
   assert.equal(
     await execute(
       `select sum(amount) from public.xp_events where user_id='${user}' and event_type='STREAK_MILESTONE';`,

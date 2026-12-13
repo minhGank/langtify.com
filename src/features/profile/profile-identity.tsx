@@ -16,9 +16,8 @@ export function ProfileIdentity({
   userId,
   token,
   username,
-  level,
   learningLabel,
-}: SafetyIdentity & { username: string; level?: number; learningLabel?: string }) {
+}: SafetyIdentity & { username: string; learningLabel?: string }) {
   const { colors } = useAppTheme();
   const identity = useMemo(() => ({ userId, token }), [userId, token]);
   const gateway = useMemo(() => socialGateway(identity), [identity]);
@@ -75,14 +74,6 @@ export function ProfileIdentity({
         </View>
       </View>
       <View style={[styles.counts, { borderColor: colors.border }]}>
-        <View
-          style={styles.count}
-          accessible
-          accessibilityLabel={level === undefined ? 'Level unavailable' : `Level ${level}`}
-        >
-          <AppText variant="heading">{level ?? '—'}</AppText>
-          <AppText variant="caption">Level</AppText>
-        </View>
         {(['followers', 'following'] as const).map((kind) => {
           const count = query.data
             ? kind === 'followers'
