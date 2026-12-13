@@ -8,6 +8,9 @@ const mockLoad = jest.fn<Promise<UnfinishedPhoto[]>, [string, string]>(),
 jest.mock('@/services/submissions', () => ({
   listUnfinishedPhotos: (user: string, token: string) => mockLoad(user, token),
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
   useFocusEffect: (callback: () => () => void) => {

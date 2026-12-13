@@ -130,6 +130,9 @@ it.each([false, true])(
   async (changed) => {
     const app = await renderRouter(routes, { initialUrl: '/profile' });
     await screen.findByText('@learner');
+    // Username has an Auth fallback; wait for the separately fetched social summary.
+    await waitFor(() => expect(mockProfileRead).toHaveBeenCalled());
+    await screen.findByRole('button', { name: '0 followers' });
     await fireEvent.press(screen.getByRole('button', { name: 'Edit profile' }));
     await screen.findByLabelText('Username');
     expect(app.getPathname()).toBe('/edit-profile');
@@ -145,7 +148,7 @@ it.each([false, true])(
     await screen.findByText(changed ? '@new_name' : '@learner');
     expect(mockUpdateUsername).toHaveBeenCalledTimes(changed ? 1 : 0);
     expect(mockAccountRead).toHaveBeenCalledTimes(changed ? 2 : 1);
-    expect(mockProfileRead).toHaveBeenCalledTimes(changed ? 2 : 1);
+    await waitFor(() => expect(mockProfileRead).toHaveBeenCalledTimes(changed ? 2 : 1));
     expect(mockRestore).toHaveBeenCalledTimes(1);
     expect(mockSubscribe).toHaveBeenCalledTimes(1);
   },
@@ -222,7 +225,7 @@ it('opens Edit Profile through the accessible profile-photo action', async () =>
 it('opens follower lists from own and public profiles without blur cleanup popping the next route', async () => {
   const app = await renderRouter(routes, { initialUrl: '/profile' });
   await screen.findByText('@learner');
-  await fireEvent.press(screen.getByRole('button', { name: '0 followers' }));
+  await fireEvent.press(await screen.findByRole('button', { name: '0 followers' }));
   await screen.findByText('Connection list');
   expect(app.getPathname()).toBe('/connections');
   await fireEvent.press(screen.getByRole('button', { name: 'Back to profile' }));

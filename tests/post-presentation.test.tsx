@@ -16,6 +16,9 @@ import { palette } from '@/lib/theme';
 import type { FeedItem } from '@/services/discover';
 
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   Stack: {
     Screen: ({ options }: { options: { headerRight: () => ReactTypes.ReactNode } }) =>

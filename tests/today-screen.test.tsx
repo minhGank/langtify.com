@@ -20,6 +20,9 @@ jest.mock('@/services/challenges', () => ({
   challengeGateway: () => ({ load: mockLoad, replace: mockReplace }),
 }));
 const mockPush = jest.fn();
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
   useFocusEffect: (callback: () => () => void) => {

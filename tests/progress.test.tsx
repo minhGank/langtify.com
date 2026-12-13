@@ -10,6 +10,9 @@ import { invalidateServerData } from '@/lib/server-cache';
 const mockRpc = jest.fn();
 jest.mock('@/hooks/use-reduced-motion', () => ({ useReducedMotion: () => false }));
 jest.mock('@/lib/supabase', () => ({ requireSupabase: () => ({ rpc: mockRpc }) }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => () => void) => {
     const React = jest.requireActual<typeof ReactTypes>('react');

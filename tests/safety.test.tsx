@@ -29,6 +29,9 @@ jest.mock('@/features/auth/auth-provider', () => ({
   useAuth: () => ({ session: mockSession, status: mockStatus, account: mockAccount }),
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => '79000000-0000-4000-8000-000000000099' }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useFocusEffect: (callback: () => () => void) => {

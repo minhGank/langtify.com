@@ -38,6 +38,9 @@ jest.mock('@/services/past-words', () => ({
     return { load: mockLoad };
   },
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useCanGoBack: jest.fn(() => true),
   Stack: {

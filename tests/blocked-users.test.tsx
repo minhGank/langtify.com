@@ -41,6 +41,9 @@ jest.mock('@/lib/image-memory', () => ({
     };
   },
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },

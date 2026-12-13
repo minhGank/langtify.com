@@ -69,6 +69,9 @@ jest.mock('@/services/discover', () => ({
 }));
 jest.mock('@/features/social/public-profile-posts', () => ({ PublicProfilePosts: () => null }));
 jest.mock('@/features/inbox/notification-bell', () => ({ NotificationBell: () => null }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   Stack: { Screen: () => null },

@@ -70,6 +70,9 @@ jest.mock('@/features/photos/camera-capture', () => ({
     );
   },
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn(), canGoBack: () => false },
   Stack: {

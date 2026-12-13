@@ -41,6 +41,9 @@ jest.mock('@/services/discover', () => ({
 jest.mock('@/services/social', () => ({
   socialGateway: () => ({ comments: jest.fn().mockResolvedValue({ items: [], hasMore: false }) }),
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args) },
   useFocusEffect: (callback: () => () => void) => {

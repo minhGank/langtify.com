@@ -12,6 +12,9 @@ import { useServerQuery } from '@/hooks/use-server-query';
 
 let mockFocus: (() => void) | null = null;
 let mockBlur: (() => void) | null = null;
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => () => void) => {
     const React = jest.requireActual<typeof ReactTypes>('react');

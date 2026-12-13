@@ -58,6 +58,9 @@ jest.mock('@/lib/image-memory', () => ({
       Object.fromEntries(Object.keys(urls).map((id) => [id, 'data:image/jpeg;base64,/9j/2Q=='])),
   }),
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useCanGoBack: () => true,
   Stack: { Screen: () => null },

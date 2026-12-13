@@ -29,6 +29,9 @@ jest.mock('@/features/social/public-profile-posts', () => ({
     return null;
   },
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn(), push: jest.fn() },
   useFocusEffect: (effect: () => () => void) => {

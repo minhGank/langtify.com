@@ -38,6 +38,9 @@ jest.mock('@/features/profile/prepare-avatar', () => ({
   pickAvatar: (current: () => boolean) => mockPick(current),
 }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'a9000000-0000-4000-8000-000000000003' }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => () => void) => {
     const React = jest.requireActual<typeof ReactTypes>('react');

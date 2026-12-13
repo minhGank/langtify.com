@@ -8,6 +8,9 @@ import { createServerCache, invalidateServerData } from '@/lib/server-cache';
 const listeners = new Set<(state: AppStateStatus) => void>();
 let mockFocus: (() => void) | null = null;
 let mockBlur: (() => void) | null = null;
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   useFocusEffect: (callback: () => () => void) => {
     const React = jest.requireActual<typeof ReactTypes>('react');

@@ -1,6 +1,8 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+// Subscribe before protected-route focus events; Router 58.1's delayed wrapper
+// can miss initial focus. This supported API keeps blur/unmount cleanup intact.
+import { useFocusEffect } from 'expo-router/react-navigation';
 import type { ServerEntry } from '@/lib/server-cache';
 
 export function useServerQuery<T>(

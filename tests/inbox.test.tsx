@@ -46,6 +46,9 @@ jest.mock('@/services/inbox', () => ({
 jest.mock('@/features/auth/auth-provider', () => ({
   useAuth: () => ({ status: mockStatus, session: mockSession }),
 }));
+jest.mock('expo-router/react-navigation', () => ({
+  useFocusEffect: jest.requireMock('expo-router').useFocusEffect,
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
   useFocusEffect: (callback: () => () => void) => {
