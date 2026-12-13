@@ -1,8 +1,8 @@
 # Learning journey
 
 Build 2 preparation, 2026-12-12. Implemented and verified locally; the additive
-migration is deployed to Dev only. Production deployment and a new native build
-require separate approval.
+migration is deployed to Dev (December 12) and Production (December 13). No new
+native build has been started; building and distribution require separate approval.
 
 Today and Profile show **Your learning journey**, **Keep showing up.**, and three
 cards. Cards sit horizontally, stacking on narrow screens or large text settings.
@@ -62,9 +62,10 @@ compatibility; no current application route renders it.
 
 New additive migration: `20261212000000_learning_journey.sql`. Prerequisites are
 the existing daily progress, Past Words, permanent completed-concept and notification
-migrations. No vocabulary/catalog change is needed. Dev verification is complete (below). Recheck Production identity, migration
-history, source availability and RPC definitions before separately approving its
-scoped, migration-tracked deployment.
+migrations. No vocabulary/catalog change is needed. Dev and Production verification are
+complete (below). Any future rollout must recheck project identity, migration
+history, source availability and RPC definitions before scoped, migration-tracked
+execution.
 The migration locks profiles before submissions and performs its backfill atomically.
 Run during a quiet window and inspect history/backfill errors before retrying.
 
@@ -159,21 +160,96 @@ Vocabulary review state, local credentials and configurations were fingerprinted
 before/after and preserved. No Production writes, Render changes, signing operations,
 EAS build or TestFlight submission were performed.
 
-## Production approval readiness — read-only preflight
+## Production deployment verification — 2026-12-13
 
-A separate `BEGIN READ ONLY` / `ROLLBACK` inspection of
-`lfdgjewypbhukjrtwsef` found 33 migrations through `20261020000000`, the expected
-predecessor RPC definitions/permissions, and unchanged private bucket settings.
-Its one existing daily completion/concept fact would backfill one activity day;
-there are no historical captures or missing source/timezone blockers.
-The learning-journey migration has **not** been applied there.
+Applied **only** `20261212000000_learning_journey.sql` to
+`lfdgjewypbhukjrtwsef` at **07:17:53 UTC / 02:17:53 EST**. Production remains
+`ACTIVE_HEALTHY`. Migration history now contains **34** entries, with the reviewed
+migration body registered in the same transaction as its schema/backfill changes.
+The source SHA-256 matches the Dev deployment recorded above.
 
-The change is ready for separate Production approval, with a fresh drift check and
-atomic history/data/security verification at execution. Apply only
-`20261212000000_learning_journey.sql`; do not pull in the deliberately omitted
-`20261003000000_storage_cleanup_coordination` or
-`20261012000000_account_deletion` migrations. Neither is a dependency of this change.
-Production account-deletion/cleanup verification remains a separate rollout.
-Before Build 2 is distributed, approve and verify this Production migration, then
-perform the physical iPhone checks above. No new signing or EAS configuration is
-needed for this feature.
+The [December 13 encrypted backup](PRODUCTION_BACKUP_2026_12_13.md), separate key,
+recovery documentation and prior isolated restore verification were revalidated.
+All five encrypted artifacts authenticated/decrypted, and recovery-tool hashes and
+owner-only permissions matched. Read-only preflight found the expected 33 prior
+migrations, no schema/permission/data drift across 80 tables, no missing historical
+sources/timezones, and no conflicting locks or long-running transactions.
+
+The preceding attempt stopped before executing migration SQL because its local
+verifier tried to parse PostgreSQL boolean text (`t`/`f`) as JSON. It rolled back
+without changing Production. The retry tested the corrected explicit `to_jsonb`
+serialization against real true/false values, the absent-table/permission guards,
+and the migration-hash string before applying any migration.
+
+Deployment used a five-second lock timeout, bounded statements and the migration's
+ordered profile/submission locks. The transaction completed in approximately
+16 seconds, after all preservation checks passed:
+
+- Backfill: **1 unique activity day / 1 user**, exactly matching existing trusted
+  source dates. No legacy historical captures required timezone approximation.
+- Dashboard RPC exercised under the authenticated database role with the existing
+  owner's transaction-local Auth claims: **Active days 1, Day streak 1, Words
+  practiced 1**. All legacy fields were unchanged, including **10 total XP**.
+  No login/session or user record was created for this verification.
+- Existing table counts and row-content hashes matched before commit. The only
+  existing-table write was the explicitly verified migration-history insertion.
+  A fresh read-only post-commit comparison confirmed all 80 original tables,
+  including that expected history entry, matched their verified transaction state.
+- The Auth account, profile, 60 concepts, 120 terms, 120 guidance rows, submission,
+  permanent completed-concept fact, XP ledger and existing private records remain.
+- Existing RLS, policies, grants, constraints/indexes, function security and triggers
+  were preserved outside the reviewed additions and three replaced RPC bodies.
+  The new table has RLS, two columns, its primary key/check/FK and three enabled
+  lifecycle triggers. Direct table/column and helper execution privileges remain
+  denied to anon, authenticated and service_role. The owner-only progress and
+  service-only notification RPC permissions are unchanged.
+- Both private Storage bucket definitions and all object metadata are unchanged.
+  A post-deployment authenticated **GET only** verified the existing object's
+  **465,336 bytes and SHA-256** against the encrypted backup. No Storage object was
+  uploaded, deleted or modified.
+- Notification function bodies and permissions match the reviewed migration.
+  No notification claim/send was invoked; actual provider delivery is not claimed.
+
+Neither `20261003000000_storage_cleanup_coordination` nor
+`20261012000000_account_deletion` was deployed. No vocabulary import/activation,
+Dev write, hosted service reconfiguration, Edge Function deployment, EAS build,
+commit or push occurred. Temporary database credentials were removed afterward.
+
+The **Learning Journey backend prerequisite for TestFlight Build 2 is satisfied**.
+Creating/distributing the new binary and the physical iPhone acceptance checks
+above remain separate steps; this database verification is not Apple signing or
+App Store security clearance.
+
+## TestFlight Build 2 preparation — 2026-12-13
+
+Release configuration now explicitly sets iOS build number **2**, retaining app
+version **0.1.0**, bundle ID `com.langtify.app`, the existing EAS project and CLI
+28.2.0. EAS uses the existing local version source without automatic increment.
+Only the reviewed `app.json` audit fingerprint changed; no exceptions or security
+thresholds were added or relaxed.
+
+The standard Production EAS configuration resolves without manually exporting
+variables: environment `production`, `EXPO_NO_DOTENV=1`, Production Supabase
+`lfdgjewypbhukjrtwsef` and its public publishable key. Notifications remain enabled;
+no entitlement, signing credential or hosted setting was changed. The current app
+includes Learning Journey on Today/Profile and only the primary/alternative photo
+ideas in the expandable guidance. The stored accessibility/safety guidance and
+backend protections are unchanged.
+
+Final local checks passed: TypeScript, lint, formatting, 1,075 tests / 94 suites,
+27 CI/audit-policy regressions, Expo Doctor 20/20, SDK compatibility, Production
+iOS/Android/web exports with source maps and the source/Hermes credential scan.
+The unsigned audit gate passes with no exceptions: zero high/critical findings and
+22 moderate glob/minimatch/build/test-tooling findings remain reported. This is
+not a claim that all dependency findings or Apple signing risks have disappeared.
+
+A local `eas build:inspect --stage archive` inspection confirmed the exact app and
+release configuration are included. `.gitignore` excludes `.env.local`, personal
+vocabulary review progress, generated native folders and export artifacts. Only
+the safe `.env.example` is included. Review-progress file hashes were preserved.
+Archive inspection did not submit an EAS build or change credentials.
+
+A fresh **read-only** Production query confirmed the registered Learning Journey
+migration source, expected metric fields, RLS, RPC grants and private buckets. No
+Production writes occurred during Build 2 preparation. The deployment and backup
+reports are release records; encrypted artifacts and keys remain outside Git.
