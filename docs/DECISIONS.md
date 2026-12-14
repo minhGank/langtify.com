@@ -1099,3 +1099,13 @@ store text on the existing submission, not a duplicate learning record. Pending 
 writes use owner locks and optimistic revision checks; completed text shares existing
 photo eligibility and moderation. No new completion/reward or selection authority.
 See `QA35_36_TIMEZONE_PHOTO_COMPOSITION.md`; hosted deployment remains separate.
+
+## 2026-12-13 — Explicit friendship and one-level reply notification scope
+
+The owner chose actual friend requests and one-level comment replies, retaining
+semantic ratings rather than likes. This supersedes the earlier exclusion only for
+these features and their remote notification categories. Friendship does not broaden
+post visibility or create follows. No DMs, likes or additional remote event types.
+New push categories require opt-in; the existing at-most-one-provider-attempt rule
+is retained with per-category daily caps. Read [SOCIAL_NOTIFICATIONS.md](SOCIAL_NOTIFICATIONS.md)
+for product limits, legacy compatibility and required physical-device acceptance.

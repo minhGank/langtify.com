@@ -3,46 +3,97 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      in_app_notifications: {
+      friend_requests: {
         Row: {
-          id: string;
-          user_id: string;
-          kind: string;
-          source_key: string;
-          actor_user_id: string | null;
-          submission_id: string | null;
-          challenge_id: string | null;
           created_at: string;
-          read_at: string | null;
+          id: string;
+          recipient_id: string;
+          request_key: string;
+          requester_id: string;
+          state: string;
+          updated_at: string;
         };
         Insert: {
-          id?: string;
-          user_id: string;
-          kind: string;
-          source_key: string;
-          actor_user_id?: string | null;
-          submission_id?: string | null;
-          challenge_id?: string | null;
           created_at?: string;
-          read_at?: string | null;
+          id?: string;
+          recipient_id: string;
+          request_key: string;
+          requester_id: string;
+          state?: string;
+          updated_at?: string;
         };
         Update: {
-          id?: string;
-          user_id?: string;
-          kind?: string;
-          source_key?: string;
-          actor_user_id?: string | null;
-          submission_id?: string | null;
-          challenge_id?: string | null;
           created_at?: string;
+          id?: string;
+          recipient_id?: string;
+          request_key?: string;
+          requester_id?: string;
+          state?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+
+      in_app_notifications: {
+        Row: {
+          actor_user_id: string | null;
+          challenge_id: string | null;
+          comment_id: string | null;
+          created_at: string;
+          friend_request_id: string | null;
+          id: string;
+          kind: string;
+          read_at: string | null;
+          source_key: string;
+          submission_id: string | null;
+          user_id: string;
+        };
+        Insert: {
+          actor_user_id?: string | null;
+          challenge_id?: string | null;
+          comment_id?: string | null;
+          created_at?: string;
+          friend_request_id?: string | null;
+          id?: string;
+          kind: string;
           read_at?: string | null;
+          source_key: string;
+          submission_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          challenge_id?: string | null;
+          comment_id?: string | null;
+          created_at?: string;
+          friend_request_id?: string | null;
+          id?: string;
+          kind?: string;
+          read_at?: string | null;
+          source_key?: string;
+          submission_id?: string | null;
+          user_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'in_app_notifications_user_id_fkey';
-            columns: ['user_id'];
+            foreignKeyName: 'in_app_notifications_challenge_id_fkey';
+            columns: ['challenge_id'];
             isOneToOne: false;
-            referencedRelation: 'profiles';
+            referencedRelation: 'daily_challenges';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'in_app_notifications_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'submission_comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'in_app_notifications_friend_request_id_fkey';
+            columns: ['friend_request_id'];
+            isOneToOne: false;
+            referencedRelation: 'friend_requests';
             referencedColumns: ['id'];
           },
           {
@@ -53,10 +104,10 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
-            foreignKeyName: 'in_app_notifications_challenge_id_fkey';
-            columns: ['challenge_id'];
+            foreignKeyName: 'in_app_notifications_user_id_fkey';
+            columns: ['user_id'];
             isOneToOne: false;
-            referencedRelation: 'daily_challenges';
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];
@@ -300,28 +351,46 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
+          comments_replies: boolean;
           daily_time: string;
           daily_words: boolean;
           enabled: boolean;
+          friend_requests: boolean;
           next_check_at: string;
+          post_activity: boolean;
+          push_comments_replies: boolean;
+          push_friend_requests: boolean;
+          push_post_activity: boolean;
           streak_reminder: boolean;
           streak_time: string;
           user_id: string;
         };
         Insert: {
+          comments_replies?: boolean;
           daily_time?: string;
           daily_words?: boolean;
           enabled?: boolean;
+          friend_requests?: boolean;
           next_check_at?: string;
+          post_activity?: boolean;
+          push_comments_replies?: boolean;
+          push_friend_requests?: boolean;
+          push_post_activity?: boolean;
           streak_reminder?: boolean;
           streak_time?: string;
           user_id: string;
         };
         Update: {
+          comments_replies?: boolean;
           daily_time?: string;
           daily_words?: boolean;
           enabled?: boolean;
+          friend_requests?: boolean;
           next_check_at?: string;
+          post_activity?: boolean;
+          push_comments_replies?: boolean;
+          push_friend_requests?: boolean;
+          push_post_activity?: boolean;
           streak_reminder?: boolean;
           streak_time?: string;
           user_id?: string;
@@ -410,6 +479,7 @@ export type Database = {
           created_at: string;
           deleted_at: string | null;
           id: string;
+          parent_comment_id: string | null;
           removed: boolean;
           request_id: string;
           submission_id: string;
@@ -420,6 +490,7 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id?: string;
+          parent_comment_id?: string | null;
           removed?: boolean;
           request_id: string;
           submission_id: string;
@@ -430,11 +501,19 @@ export type Database = {
           created_at?: string;
           deleted_at?: string | null;
           id?: string;
+          parent_comment_id?: string | null;
           removed?: boolean;
           request_id?: string;
           submission_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'submission_comments_parent_comment_id_fkey';
+            columns: ['parent_comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'submission_comments';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'submission_comments_submission_id_fkey';
             columns: ['submission_id'];
@@ -847,6 +926,111 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      sync_push_installation_v2: {
+        Args: {
+          device_platform?: string;
+          installation_id: string;
+          installation_revision: number;
+          installation_secret: string;
+          push_token?: string;
+        };
+        Returns: undefined;
+      };
+
+      save_notification_preferences_v2: {
+        Args: {
+          notifications_enabled: boolean;
+          daily_enabled: boolean;
+          streak_enabled: boolean;
+          daily_at: string;
+          streak_at: string;
+          friends: boolean;
+          activity: boolean;
+          comments: boolean;
+          push_friends: boolean;
+          push_activity: boolean;
+          push_comments: boolean;
+        };
+        Returns: Json;
+      };
+
+      claim_social_notification_attempts: {
+        Args: { batch_size?: number };
+        Returns: Json;
+      };
+
+      resolve_notification_target_v2: {
+        Args: { notification_id: string };
+        Returns: Json;
+      };
+
+      open_notification_inbox_v2: {
+        Args: { displayed_ids?: string[]; request_id: string };
+        Returns: Json;
+      };
+
+      mark_notifications_read_v2: {
+        Args: { through_id: string; through_time: string };
+        Returns: Json;
+      };
+
+      set_notification_read_v2: {
+        Args: { notification_id: string; read: boolean };
+        Returns: Json;
+      };
+
+      get_notification_inbox_v2: {
+        Args: { before_id?: string; before_time?: string; page_size?: number };
+        Returns: Json;
+      };
+
+      get_notification_summary_v2: { Args: never; Returns: Json };
+
+      save_notification_categories: {
+        Args: {
+          activity: boolean;
+          comments: boolean;
+          friends: boolean;
+          push_activity: boolean;
+          push_comments: boolean;
+          push_friends: boolean;
+        };
+        Returns: Json;
+      };
+
+      get_comment_context: { Args: { comment_id: string }; Returns: Json };
+
+      get_submission_comments_v2: {
+        Args: {
+          before_id?: string;
+          before_time?: string;
+          submission_id: string;
+        };
+        Returns: Json;
+      };
+
+      create_submission_comment_v2: {
+        Args: {
+          body: string;
+          parent_comment_id?: string;
+          request_id: string;
+          submission_id: string;
+        };
+        Returns: Json;
+      };
+
+      respond_friend_request: {
+        Args: { action: string; request_id: string };
+        Returns: Json;
+      };
+
+      send_friend_request: {
+        Args: { profile_id: string; request_key: string };
+        Returns: Json;
+      };
+
+      get_friendship: { Args: { profile_id: string }; Returns: Json };
+
       update_learning_preferences_timezone: {
         Args: {
           automatic_timezone: boolean;

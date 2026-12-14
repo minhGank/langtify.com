@@ -20,6 +20,7 @@ import { ProfileAvatar } from '@/features/profile/profile-avatar';
 import { followWithRecovery } from './follow-operation';
 import { openConnections } from './connections-navigation';
 import { PublicProfilePosts } from './public-profile-posts';
+import { FriendControls } from './friend-controls';
 import { BlockedProfile } from '@/features/safety/blocked-profile';
 
 export function PublicProfilePanel({
@@ -142,6 +143,13 @@ export function PublicProfilePanel({
                   },
                 )
               }
+            />
+          )}
+          {!profile.isSelf && (
+            <FriendControls
+              key={`${identity.userId}:${identity.token}:${profile.id}`}
+              identity={identity}
+              profileId={profile.id}
             />
           )}
           {!profile.isSelf && (

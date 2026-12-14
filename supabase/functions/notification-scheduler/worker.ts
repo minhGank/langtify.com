@@ -3,7 +3,8 @@ export type Attempt = {
   token: string;
   title: string;
   body: string;
-  type: 'DAILY_WORDS' | 'STREAK_AT_RISK';
+  type: 'DAILY_WORDS' | 'STREAK_AT_RISK' | 'FRIEND_REQUEST' | 'POST_ACTIVITY' | 'COMMENTS_REPLIES';
+  notificationId?: string;
   userId: string;
   expiresAt: number;
 };

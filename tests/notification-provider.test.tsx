@@ -5,6 +5,9 @@ import { makeSession } from './fixtures';
 let mockStatus = 'ready',
   mockSession = makeSession();
 let mockTap: (id: string, data: unknown) => void = () => {};
+const mockPush = jest.fn(),
+  mockResolve = jest.fn();
+jest.mock('@/services/inbox', () => ({ inboxGateway: () => ({ resolve: mockResolve }) }));
 const mockReplace = jest.fn(),
   mockSend = jest.fn(),
   mockPermission = jest.fn(),
@@ -15,7 +18,10 @@ let mockStored = {
   revision: 0,
 };
 jest.mock('expo-router', () => ({
-  router: { replace: (value: unknown) => mockReplace(value) },
+  router: {
+    replace: (value: unknown) => mockReplace(value),
+    push: (value: unknown) => mockPush(value),
+  },
   useRootNavigationState: () => ({ key: 'root' }),
 }));
 jest.mock('@/features/auth/auth-provider', () => ({
@@ -160,4 +166,56 @@ it('revokes on sign-out even when native permission inspection fails', async () 
   await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
   await waitFor(() => expect(mockSend).toHaveBeenCalled());
   expect(mockSend.mock.calls[0][1]).toBeNull();
+});
+
+it('resolves social taps on the server and never trusts payload navigation', async () => {
+  mockResolve.mockResolvedValue({ kind: 'FRIEND_REQUEST', profileId: mockSession.user.id });
+  await render(<NotificationProvider>{null}</NotificationProvider>);
+  await act(async () =>
+    mockTap('social-one', {
+      type: 'FRIEND_REQUEST',
+      userId: mockSession.user.id,
+      notificationId: mockSession.user.id,
+      url: '/moderation',
+    }),
+  );
+  await waitFor(() =>
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/public-profile',
+      params: { profileId: mockSession.user.id },
+    }),
+  );
+  expect(mockResolve).toHaveBeenCalledWith(mockSession.user.id, expect.any(AbortSignal));
+});
+it('ignores a social target response after an account switch', async () => {
+  let finish = (_value: unknown) => {};
+  mockResolve.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const view = await render(<NotificationProvider>{null}</NotificationProvider>);
+  const oldUser = mockSession.user.id;
+  await act(async () =>
+    mockTap('social-late', { type: 'COMMENTS_REPLIES', userId: oldUser, notificationId: oldUser }),
+  );
+  await waitFor(() => expect(mockResolve).toHaveBeenCalled());
+  const signal: AbortSignal = mockResolve.mock.calls[0][1];
+  mockSession = makeSession('10000000-0000-4000-8000-000000000002');
+  await view.rerender(<NotificationProvider>{null}</NotificationProvider>);
+  await act(async () => finish({ kind: 'NEW_COMMENT', submissionId: oldUser, commentId: oldUser }));
+  expect(signal.aborted).toBe(true);
+  expect(mockPush).not.toHaveBeenCalled();
+});
+it('falls back to the inbox when a removed or blocked target cannot be opened', async () => {
+  mockResolve.mockRejectedValueOnce(new Error('Unavailable'));
+  await render(<NotificationProvider>{null}</NotificationProvider>);
+  await act(async () =>
+    mockTap('social-gone', {
+      type: 'POST_ACTIVITY',
+      userId: mockSession.user.id,
+      notificationId: mockSession.user.id,
+    }),
+  );
+  await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/notifications'));
 });

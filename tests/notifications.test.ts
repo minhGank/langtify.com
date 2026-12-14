@@ -63,3 +63,13 @@ it('never submits a binding after cancellation during secure-storage allocation'
   await write({ userId, token: 'old' }, 'push', controller.signal);
   expect(send).not.toHaveBeenCalled();
 });
+
+it('requires a server-resolvable event ID for social taps and ignores supplied destinations', () => {
+  for (const type of ['FRIEND_REQUEST', 'POST_ACTIVITY', 'COMMENTS_REPLIES']) {
+    expect(learningTap({ type, userId })).toBeNull();
+    expect(learningTap({ type, userId, notificationId: '/private' })).toBeNull();
+    expect(
+      learningTap({ type, userId, notificationId: userId, url: 'https://untrusted.test' }),
+    ).toEqual({ type, userId, notificationId: userId });
+  }
+});

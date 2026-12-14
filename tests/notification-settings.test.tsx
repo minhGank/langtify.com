@@ -33,6 +33,12 @@ const defaults: NotificationPreferences = {
   dailyTime: '08:00',
   streakTime: '19:00',
   timezone: 'America/Toronto',
+  friendRequests: true,
+  postActivity: true,
+  commentsReplies: true,
+  pushFriendRequests: false,
+  pushPostActivity: false,
+  pushCommentsReplies: false,
 };
 beforeEach(() => {
   jest.clearAllMocks();
@@ -114,7 +120,7 @@ it('exposes explicit registration recovery only after a native error and does no
 it('preserves reminder preferences while the master switch disables their controls', async () => {
   await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
-  await fireEvent(screen.getByLabelText('Allow reminders'), 'valueChange', false);
+  await fireEvent(screen.getByLabelText('Allow push notifications'), 'valueChange', false);
   expect(screen.getByRole('button', { name: 'Daily time' })).toBeDisabled();
   expect(screen.getByLabelText('Daily words')).toBeDisabled();
   await fireEvent.press(screen.getByRole('button', { name: 'Save preferences' }));
@@ -130,7 +136,24 @@ it('confirms saved preferences without claiming a notification was delivered', a
   await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
   await fireEvent.press(screen.getByText('Save preferences'));
-  expect(await screen.findByText('Reminders saved')).toBeVisible();
+  expect(await screen.findByText('Preferences saved')).toBeVisible();
   expect(screen.queryByText(/reminders will not be sent/)).toBeNull();
   expect(screen.queryByText(/notification delivered/i)).toBeNull();
+});
+
+it('keeps activity inbox controls available with system permission denied and push switched off', async () => {
+  mockApi.load.mockResolvedValue({ ...defaults, enabled: false });
+  await render(<NotificationSettingsScreen />);
+  await screen.findByText('Activity notifications');
+  expect(screen.getByLabelText('Friend requests')).toBeEnabled();
+  expect(screen.getByLabelText('Friend requests: push alerts')).toBeDisabled();
+  await fireEvent(screen.getByLabelText('Comments and replies'), 'valueChange', false);
+  await fireEvent.press(screen.getByText('Save preferences'));
+  await waitFor(() =>
+    expect(mockApi.save).toHaveBeenCalledWith(
+      { ...defaults, enabled: false, commentsReplies: false },
+      expect.any(AbortSignal),
+    ),
+  );
+  expect(mockNative.refresh).not.toHaveBeenCalled();
 });

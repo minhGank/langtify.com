@@ -36,6 +36,9 @@ jest.mock('@/services/social', () => ({
 }));
 jest.mock('@/features/profile/avatar-editor', () => ({ AvatarEditor: () => null }));
 jest.mock('@/features/profile/profile-avatar', () => ({ ProfileAvatar: () => null }));
+jest.mock('@/services/friendships', () => ({
+  friendshipGateway: () => ({ load: async () => ({ state: 'none', requestId: null }) }),
+}));
 jest.mock('@/services/avatars', () => ({ avatarGateway: () => ({ previews: jest.fn() }) }));
 jest.mock('@/features/auth/auth-provider', () => ({
   useAuth: () => ({
@@ -562,4 +565,44 @@ it('validates public level and strips any accidental private progression fields'
   expect(parsePublicProfile(row)).toEqual({ ...profile, level: 1 });
   for (const level of [undefined, 0, -1, 1.5, '1'])
     expect(() => parsePublicProfile({ ...row, level })).toThrow();
+});
+
+it('keeps reply parent identity through uncertain retries and allows only one reply level', async () => {
+  mockGateway.createComment.mockRejectedValueOnce(new Error('lost reply acknowledgement'));
+  await render(
+    <Comments
+      identity={identity}
+      submissionId={id}
+      openProfile={jest.fn()}
+      unavailable={jest.fn()}
+    />,
+  );
+  await fireEvent.press(await screen.findByText('Reply to @learner'));
+  await fireEvent.changeText(screen.getByLabelText('Add a comment'), 'A thoughtful reply');
+  await fireEvent.press(screen.getByRole('button', { name: 'Send comment' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Retry comment' }));
+  await waitFor(() => expect(mockGateway.createComment).toHaveBeenCalledTimes(2));
+  expect(mockGateway.createComment.mock.calls[0][4]).toBe(comment.id);
+  expect(mockGateway.createComment.mock.calls[1][4]).toBe(comment.id);
+  expect(mockGateway.createComment.mock.calls[0][2]).toBe(
+    mockGateway.createComment.mock.calls[1][2],
+  );
+});
+
+it('does not offer nested reply composition', async () => {
+  mockGateway.comments.mockResolvedValue({
+    items: [{ ...comment, parentId: '79000000-0000-4000-8000-000000000010' }],
+    hasMore: false,
+  });
+  await render(
+    <Comments
+      identity={identity}
+      submissionId={id}
+      openProfile={jest.fn()}
+      unavailable={jest.fn()}
+    />,
+  );
+  await screen.findByText('A clear example!');
+  expect(screen.queryByText('Reply to @learner')).toBeNull();
+  expect(screen.getByText('View parent comment')).toBeVisible();
 });

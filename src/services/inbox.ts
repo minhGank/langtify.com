@@ -18,8 +18,17 @@ export type InboxCursor = { time: string; id: string };
 type NotificationBase = { id: string; createdAt: string; read: boolean };
 export type InboxNotification = NotificationBase &
   (
-    | { kind: 'NEW_FOLLOWER'; profileId: string; username: string; avatarId?: string | null }
-    | { kind: 'NEW_RATING'; assignmentId: string; targetTerm: string }
+    | {
+        kind: 'NEW_FOLLOWER' | 'FRIEND_REQUEST';
+        profileId: string;
+        username: string;
+        avatarId?: string | null;
+      }
+    | {
+        kind: 'NEW_RATING' | 'NEW_COMMENT' | 'COMMENT_REPLY';
+        assignmentId: string;
+        targetTerm: string;
+      }
     | { kind: 'DAILY_WORDS_READY'; challengeId: string }
   );
 export type InboxSummary = { unreadCount: number; readCursor: InboxCursor | null };
@@ -30,8 +39,9 @@ export type InboxOpenReceipt = InboxSummary & {
   readStates: { id: string; read: boolean }[];
 };
 export type InboxTarget =
-  | { kind: 'NEW_FOLLOWER'; profileId: string }
+  | { kind: 'NEW_FOLLOWER' | 'FRIEND_REQUEST'; profileId: string }
   | { kind: 'NEW_RATING'; submissionId: string }
+  | { kind: 'NEW_COMMENT' | 'COMMENT_REPLY'; submissionId: string; commentId: string }
   | { kind: 'DAILY_WORDS_READY'; challengeId: string };
 
 function count(value: unknown) {
@@ -55,7 +65,7 @@ export function parseInboxNotification(value: unknown): InboxNotification {
     read: row.read_at != null,
   };
   if (row.read_at != null) timestamp(row.read_at);
-  if (row.kind === 'NEW_FOLLOWER') {
+  if (row.kind === 'NEW_FOLLOWER' || row.kind === 'FRIEND_REQUEST') {
     const username = text(row.username);
     if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(username)) throw new Error('Invalid username.');
     return {
@@ -66,7 +76,7 @@ export function parseInboxNotification(value: unknown): InboxNotification {
       avatarId: row.avatar_id == null ? null : identifier(row.avatar_id),
     };
   }
-  if (row.kind === 'NEW_RATING') {
+  if (row.kind === 'NEW_RATING' || row.kind === 'NEW_COMMENT' || row.kind === 'COMMENT_REPLY') {
     const targetTerm = text(row.target_term);
     if (!targetTerm.trim() || targetTerm.length > 500) throw new Error('Invalid vocabulary term.');
     return { ...base, kind: row.kind, assignmentId: identifier(row.assignment_id), targetTerm };
@@ -81,9 +91,16 @@ export function parseInboxPage(value: unknown): InboxPage {
 }
 export function parseInboxTarget(value: unknown): InboxTarget {
   const row = record(value);
-  if (row.kind === 'NEW_FOLLOWER') return { kind: row.kind, profileId: identifier(row.profile_id) };
+  if (row.kind === 'NEW_FOLLOWER' || row.kind === 'FRIEND_REQUEST')
+    return { kind: row.kind, profileId: identifier(row.profile_id) };
   if (row.kind === 'NEW_RATING')
     return { kind: row.kind, submissionId: identifier(row.submission_id) };
+  if (row.kind === 'NEW_COMMENT' || row.kind === 'COMMENT_REPLY')
+    return {
+      kind: row.kind,
+      submissionId: identifier(row.submission_id),
+      commentId: identifier(row.comment_id),
+    };
   if (row.kind === 'DAILY_WORDS_READY')
     return { kind: row.kind, challengeId: identifier(row.challenge_id) };
   throw new Error('Invalid notification target.');
@@ -120,7 +137,7 @@ export function inboxGateway(identity: SafetyIdentity) {
     ): Promise<InboxOpenReceipt> {
       const row = await receive(
         client
-          .rpc('open_notification_inbox', { request_id: requestId, displayed_ids: ids })
+          .rpc('open_notification_inbox_v2', { request_id: requestId, displayed_ids: ids })
           .abortSignal(signal),
       );
       if (!flag(row.ok) || !Array.isArray(row.read_states) || row.read_states.length > ids.length)
@@ -137,14 +154,14 @@ export function inboxGateway(identity: SafetyIdentity) {
     },
     async summary(signal: AbortSignal) {
       return parseInboxSummary(
-        await receive(client.rpc('get_notification_summary').abortSignal(signal)),
+        await receive(client.rpc('get_notification_summary_v2').abortSignal(signal)),
       );
     },
     async page(cursor: InboxCursor | null, signal: AbortSignal) {
       return parseInboxPage(
         await receive(
           client
-            .rpc('get_notification_inbox', {
+            .rpc('get_notification_inbox_v2', {
               before_time: cursor?.time,
               before_id: cursor?.id,
               page_size: 20,
@@ -155,13 +172,13 @@ export function inboxGateway(identity: SafetyIdentity) {
     },
     read(id: string, read: boolean, signal: AbortSignal) {
       return receipt(
-        client.rpc('set_notification_read', { notification_id: id, read }).abortSignal(signal),
+        client.rpc('set_notification_read_v2', { notification_id: id, read }).abortSignal(signal),
       );
     },
     readAll(cursor: InboxCursor, signal: AbortSignal) {
       return receipt(
         client
-          .rpc('mark_notifications_read', {
+          .rpc('mark_notifications_read_v2', {
             through_time: cursor.time,
             through_id: cursor.id,
           })
@@ -172,7 +189,7 @@ export function inboxGateway(identity: SafetyIdentity) {
       return parseInboxTarget(
         await receive(
           client
-            .rpc('resolve_notification_target', {
+            .rpc('resolve_notification_target_v2', {
               notification_id: id,
             })
             .abortSignal(signal),

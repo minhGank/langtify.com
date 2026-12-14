@@ -44,7 +44,7 @@ it('uses actual bounded RPC arguments and preserves cursor precision', async () 
     unreadCount: 0,
     readCursor: cursor,
   });
-  expect(mockRpc).toHaveBeenCalledWith('get_notification_inbox', {
+  expect(mockRpc).toHaveBeenCalledWith('get_notification_inbox_v2', {
     before_time: cursor.time,
     before_id: id,
     page_size: 20,
@@ -56,12 +56,12 @@ it('sends only notification IDs and read intent, never client-generated events o
   respond({ viewer_id: identity.userId, ok: true, unread_count: 4 });
   const gateway = inboxGateway(identity);
   expect(await gateway.read(id, false, signal)).toEqual({ unreadCount: 4 });
-  expect(mockRpc).toHaveBeenLastCalledWith('set_notification_read', {
+  expect(mockRpc).toHaveBeenLastCalledWith('set_notification_read_v2', {
     notification_id: id,
     read: false,
   });
   await gateway.readAll(cursor, signal);
-  expect(mockRpc).toHaveBeenLastCalledWith('mark_notifications_read', {
+  expect(mockRpc).toHaveBeenLastCalledWith('mark_notifications_read_v2', {
     through_time: cursor.time,
     through_id: id,
   });
@@ -108,7 +108,7 @@ it('resolves only a server-authorized notification ID and drops unrelated routin
     rater_id: 'hidden',
   });
   const result = await inboxGateway(identity).resolve(id, new AbortController().signal);
-  expect(mockRpc).toHaveBeenCalledWith('resolve_notification_target', { notification_id: id });
+  expect(mockRpc).toHaveBeenCalledWith('resolve_notification_target_v2', { notification_id: id });
   expect(result).toEqual({ kind: 'NEW_RATING', submissionId: id });
 });
 
@@ -128,7 +128,7 @@ it('sends only an opening key and bounded displayed IDs, never a caller clock or
     openedAt: cursor.time,
     readStates: [{ id, read: true }],
   });
-  expect(mockRpc).toHaveBeenCalledWith('open_notification_inbox', {
+  expect(mockRpc).toHaveBeenCalledWith('open_notification_inbox_v2', {
     request_id: id,
     displayed_ids: [id],
   });

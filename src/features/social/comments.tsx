@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -32,32 +33,40 @@ export function Comments({
   openProfile,
   unavailable,
   render,
+  focusId,
 }: {
   identity: SafetyIdentity;
   submissionId: string;
   openProfile: (profileId: string) => void;
   unavailable: () => void;
+  focusId?: string;
   render?: (thread: ReactNode, composer: ReactNode) => ReactNode;
 }) {
   const { colors } = useAppTheme();
+  const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [body, setBody] = useState('');
   const [attemptedBody, setAttemptedBody] = useState('');
   const [cursor, setCursor] = useState<CommentCursor | null>(null);
   const [selected, setSelected] = useState<Comment | null>(null);
   const [notice, setNotice] = useState<{ text: string; revision: number } | null>(null);
-  const intent = useRef<{ body: string; id: string } | null>(null);
+  const intent = useRef<{ body: string; id: string; parentId?: string } | null>(null);
   const gateway = useMemo(() => socialGateway(identity), [identity]);
   const entry = useMemo(
     () =>
       commentCache.entry(
-        `${serverScope(identity.userId, identity.token)}:comments:${submissionId}:${cursor?.time ?? ''}:${cursor?.id ?? ''}`,
+        `${serverScope(identity.userId, identity.token)}:comments:${submissionId}:${focusId ?? ''}:${cursor?.time ?? ''}:${cursor?.id ?? ''}`,
         ['comments', `comments:${submissionId}`],
       ),
-    [identity, submissionId, cursor],
+    [identity, submissionId, cursor, focusId],
   );
   const load = useCallback(
-    (signal: AbortSignal) => gateway.comments(submissionId, cursor, signal),
-    [gateway, submissionId, cursor],
+    (signal: AbortSignal) =>
+      focusId
+        ? gateway
+            .commentContext(focusId, signal)
+            .then((result) => ({ items: result.items, hasMore: false }))
+        : gateway.comments(submissionId, cursor, signal),
+    [gateway, submissionId, cursor, focusId],
   );
   const discardOnError = useCallback(
     (cause: unknown) => {
@@ -75,6 +84,7 @@ export function Comments({
   const task = useSafetyTask(
     () => {
       setSelected(null);
+      setReplyTo(null);
       setNotice(null);
     },
     undefined,
@@ -92,7 +102,12 @@ export function Comments({
     if (deletedId)
       commentCache.update((key, page) =>
         key.startsWith(`${scope}:comments:${submissionId}:`)
-          ? { ...page, items: page.items.filter((comment) => comment.id !== deletedId) }
+          ? {
+              ...page,
+              items: page.items.filter(
+                (comment) => comment.id !== deletedId && comment.parentId !== deletedId,
+              ),
+            }
           : page,
       );
     // Keep the loaded conversation visible while the affected page reconciles.
@@ -102,14 +117,24 @@ export function Comments({
   const send = () => {
     const normalized = body.trim();
     if (!normalized || [...normalized].length > 500) return;
-    if (!intent.current || intent.current.body !== normalized)
-      intent.current = { body: normalized, id: Crypto.randomUUID() };
+    if (
+      !intent.current ||
+      intent.current.body !== normalized ||
+      intent.current.parentId !== replyTo?.id
+    )
+      intent.current = { body: normalized, id: Crypto.randomUUID(), parentId: replyTo?.id };
     const pending = intent.current;
     setAttemptedBody(normalized);
     void task.run(
       async (signal) => {
         try {
-          await gateway.createComment(submissionId, pending.body, pending.id, signal);
+          await gateway.createComment(
+            submissionId,
+            pending.body,
+            pending.id,
+            signal,
+            pending.parentId,
+          );
         } catch (error) {
           if (!signal.aborted) reconcile();
           throw error;
@@ -117,6 +142,7 @@ export function Comments({
       },
       () => {
         setBody('');
+        setReplyTo(null);
         intent.current = null;
         setCursor(null);
         reconcile();
@@ -186,7 +212,24 @@ export function Comments({
               onPress={() => setSelected(comment)}
             />
           </View>
+          {comment.parentId && (
+            <Button
+              label="View parent comment"
+              variant="ghost"
+              onPress={() =>
+                router.push({ pathname: '/comment', params: { commentId: comment.parentId } })
+              }
+            />
+          )}
           <AppText style={styles.commentBody}>{comment.body}</AppText>
+          {!comment.parentId && (
+            <Button
+              label={`Reply to @${comment.username}`}
+              variant="ghost"
+              disabled={task.busy}
+              onPress={() => setReplyTo(comment)}
+            />
+          )}
         </View>
       ))}
       {query.data?.hasMore && (
@@ -228,17 +271,30 @@ export function Comments({
     </View>
   );
   const composer = (
-    <CommentComposer
-      value={body}
-      change={(value) => {
-        setBody(value);
-        setNotice(null);
-      }}
-      send={send}
-      busy={task.busy}
-      retry={Boolean(task.error && attemptedBody === body.trim())}
-      error={task.error}
-    />
+    <View style={{ gap: 8 }}>
+      {replyTo && (
+        <>
+          <AppText variant="caption">Replying to @{replyTo.username}</AppText>
+          <Button
+            label="Cancel reply"
+            variant="ghost"
+            disabled={task.busy}
+            onPress={() => setReplyTo(null)}
+          />
+        </>
+      )}
+      <CommentComposer
+        value={body}
+        change={(value) => {
+          setBody(value);
+          setNotice(null);
+        }}
+        send={send}
+        busy={task.busy}
+        retry={Boolean(task.error && attemptedBody === body.trim())}
+        error={task.error}
+      />
+    </View>
   );
   return render ? (
     render(thread, composer)

@@ -717,3 +717,11 @@ so late reads cannot retain a stale Level; other loaded users remain cached. No
 elapsed-time polling is added. Deploy the migration before updated client JS and
 relaunch for acceptance. Passive level/XP read animation is removed; only existing
 confirmed-finalize feedback may animate. See `QA32_LEVEL_PROGRESSION.md`.
+
+## Social notification extension (local)
+
+Versioned inbox/comment RPCs preserve older TestFlight clients. Server-side friendship
+and reply events feed the existing private push delivery ledger, installation binding
+and one-use authorization; new social push categories default off. Foreground and
+cold-start taps resolve an inbox UUID server-side before navigation. See
+[SOCIAL_NOTIFICATIONS.md](SOCIAL_NOTIFICATIONS.md) for bounded batches, locks and rollout.

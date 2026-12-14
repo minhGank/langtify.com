@@ -82,6 +82,15 @@ export function RootNavigator() {
             />
             <Stack.Screen name="post" options={postScreenOptions} />
             <Stack.Screen
+              name="comment"
+              options={{
+                headerShown: true,
+                title: 'Conversation',
+                gestureEnabled: true,
+                headerBackButtonDisplayMode: 'minimal',
+              }}
+            />
+            <Stack.Screen
               name="explore"
               options={{
                 headerShown: true,

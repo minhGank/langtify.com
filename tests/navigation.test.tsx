@@ -26,6 +26,7 @@ import PublicProfileRoute from '../app/public-profile';
 import ConnectionsRoute from '../app/connections';
 import InboxRoute from '../app/notifications';
 import PostRoute from '../app/post';
+import CommentRoute from '../app/comment';
 import ExploreRoute from '../app/explore';
 import ExploreConceptRoute from '../app/explore-concept';
 import type { SessionState } from '@/features/auth/session-state';
@@ -94,6 +95,7 @@ const routes = {
   connections: ConnectionsRoute,
   notifications: InboxRoute,
   post: PostRoute,
+  comment: CommentRoute,
   explore: ExploreRoute,
   'explore-concept': ExploreConceptRoute,
   '(tabs)/_layout': TabLayout,
@@ -144,6 +146,7 @@ it.each([
   '/connections',
   '/notifications',
   '/post',
+  '/comment',
   '/explore',
   '/explore-concept',
 ])('protects %s from signed-out sessions', async (path) => {
@@ -163,7 +166,7 @@ it('opens the in-app inbox from the global bell while native push is unavailable
   expect(app.getPathname()).toBe('/profile');
 });
 
-it.each(['/connections', '/notifications', '/post', '/explore', '/explore-concept'])(
+it.each(['/connections', '/notifications', '/comment', '/post', '/explore', '/explore-concept'])(
   'requires onboarding for direct entry into %s',
   async (route) => {
     mockState = { ...mockState, status: 'onboarding' };

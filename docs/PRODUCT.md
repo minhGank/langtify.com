@@ -436,3 +436,10 @@ retrying the original opening cannot clear them. There are no manual read contro
 History and existing fixed targets remain. Social events remain in-app only; remote
 push still contains only DAILY_WORDS and STREAK_AT_RISK. Physical acceptance remains
 pending; see QA28_31_PROFILES_INBOX.md for local verification and rollout status.
+
+## Friend requests and replies (local, December 13, 2026)
+
+The owner authorized actual friend requests and one-level replies, retaining semantic
+ratings instead of likes. Friendship does not change photo privacy or following.
+Daily words, friend requests, ratings and comments/replies use the notification inbox
+and optional push categories. See [behavior and rollout](SOCIAL_NOTIFICATIONS.md).

@@ -31,7 +31,9 @@ export function InboxContent({ identity }: { identity: SafetyIdentity }) {
   const state = useInbox(identity, gateway);
   const avatars = useAvatarRows(
     identity,
-    (state.data?.items ?? []).flatMap((item) => (item.kind === 'NEW_FOLLOWER' ? [item] : [])),
+    (state.data?.items ?? []).flatMap((item) =>
+      item.kind === 'NEW_FOLLOWER' || item.kind === 'FRIEND_REQUEST' ? [item] : [],
+    ),
   );
   const list = useRef<FlatList<InboxNotification>>(null);
   const backToLatest = async () => {
@@ -64,8 +66,13 @@ export function InboxContent({ identity }: { identity: SafetyIdentity }) {
         onRefresh={state.refresh}
         renderItem={({ item }) => (
           <InboxRow
-            avatarUri={item.kind === 'NEW_FOLLOWER' ? avatars.uri(item) : undefined}
+            avatarUri={
+              item.kind === 'NEW_FOLLOWER' || item.kind === 'FRIEND_REQUEST'
+                ? avatars.uri(item)
+                : undefined
+            }
             item={item}
+            toggleRead={() => state.toggleRead(item)}
             disabled={disabled}
             open={() => state.open(item, (target) => router.push(inboxDestination(target)))}
           />
@@ -105,7 +112,7 @@ export function InboxContent({ identity }: { identity: SafetyIdentity }) {
                   </View>
                   <AppText variant="heading">All caught up</AppText>
                   <AppText variant="subtitle" style={styles.emptyText}>
-                    New followers, ratings and daily words will appear here.
+                    Friend requests, ratings, comments and daily words will appear here.
                   </AppText>
                 </>
               )

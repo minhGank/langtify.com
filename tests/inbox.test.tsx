@@ -572,3 +572,48 @@ it('admits a new explicit inbox visit with a new key while preserving cached his
   expect(mockGateway.openInbox.mock.calls[1][0]).not.toBe(firstKey);
   expect(mockGateway.page).toHaveBeenCalledTimes(1);
 });
+
+it('parses friend requests and routes replies only to verified comment identities', () => {
+  expect(
+    parseInboxNotification({
+      id: id(40),
+      kind: 'FRIEND_REQUEST',
+      created_at: time,
+      read_at: null,
+      profile_id: id(41),
+      username: 'learner',
+    }).kind,
+  ).toBe('FRIEND_REQUEST');
+  expect(
+    parseInboxNotification({
+      id: id(42),
+      kind: 'NEW_COMMENT',
+      created_at: time,
+      read_at: null,
+      assignment_id: id(43),
+      target_term: 'une rue',
+    }).kind,
+  ).toBe('NEW_COMMENT');
+  const target = parseInboxTarget({
+    kind: 'COMMENT_REPLY',
+    submission_id: id(44),
+    comment_id: id(45),
+    url: '/moderation',
+  });
+  expect(inboxDestination(target)).toEqual({ pathname: '/comment', params: { commentId: id(45) } });
+  expect(() => parseInboxTarget({ kind: 'COMMENT_REPLY', submission_id: id(44) })).toThrow();
+});
+
+it('provides a persistent mark-unread control without fabricating navigation', async () => {
+  mockGateway.read.mockResolvedValue({ unreadCount: 1 });
+  mockGateway.page.mockResolvedValue({ ...page, items: [{ ...daily, read: true }] });
+  await render(<InboxScreen />);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Mark unread' }));
+  await waitFor(() =>
+    expect(mockGateway.read).toHaveBeenCalledWith(daily.id, false, expect.any(AbortSignal)),
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Unread: Today’s words are ready' }),
+  ).toBeVisible();
+  expect(mockGateway.resolve).not.toHaveBeenCalled();
+});

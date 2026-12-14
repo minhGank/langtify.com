@@ -147,6 +147,25 @@ export function useInbox(identity: SafetyIdentity, gateway: InboxGateway) {
     taskError: hideTaskError ? null : task.error,
     open,
     more,
+    toggleRead: (item: InboxNotification) => {
+      if (task.busy || query.loading) return;
+      void task.run(
+        (signal) => gateway.read(item.id, !item.read, signal),
+        (receipt) => {
+          const saved = entries.list.getSnapshot().data;
+          if (saved)
+            entries.list.set({
+              ...saved,
+              unreadCount: receipt.unreadCount,
+              items: saved.items.map((row) =>
+                row.id === item.id ? { ...row, read: !item.read } : row,
+              ),
+            });
+          const summary = entries.summary.getSnapshot().data;
+          if (summary) entries.summary.set({ ...summary, unreadCount: receipt.unreadCount });
+        },
+      );
+    },
     refresh: async () => {
       if (task.busy) return false;
       setHideTaskError(true);

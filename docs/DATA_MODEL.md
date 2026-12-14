@@ -669,3 +669,11 @@ adding `active_days`, `day_streak`, `words_practiced`. The private helper counts
 practice days and the existing permanent completed_concepts ledger. Existing
 STREAK_AT_RISK claim/authorization now consult practice days; other notification
 and XP behavior is unchanged. See [LEARNING_JOURNEY.md](LEARNING_JOURNEY.md).
+
+## Friendship/reply notifications (pending deployment)
+
+`friend_requests` stores Auth-linked request identity and explicit lifecycle state;
+no raw client grants. `submission_comments.parent_comment_id` admits only a root
+comment on the same eligible photo. Notification source references and category
+preferences are additive. Private delivery attempts retain consumed social IDs after
+source deletion. See [the local migration plan](SOCIAL_NOTIFICATIONS.md).

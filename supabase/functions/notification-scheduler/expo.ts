@@ -108,7 +108,11 @@ export function expoTransport(
             sound: 'default',
             channelId: 'learning',
             expiration: a.expiresAt,
-            data: { type: a.type, userId: a.userId },
+            data: {
+              type: a.type,
+              userId: a.userId,
+              ...(a.notificationId ? { notificationId: a.notificationId } : {}),
+            },
           })),
         );
         const data = record(response.body).data;

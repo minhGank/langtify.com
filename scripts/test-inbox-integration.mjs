@@ -448,6 +448,164 @@ try {
     'PASS: concurrent inbox opens share one durable cutoff; later and initially uncommitted events survive old retries; recipient-only state and history keysets remain',
   );
 
+  // V2 uses the real local Auth/PostgREST stack and verifies concurrent admissions.
+  const friendOwner = await account(),
+    requester = await account(),
+    replier = await account();
+  const requestKey = randomUUID();
+  const concurrentRequests = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      rpc(requester.client, 'send_friend_request', {
+        profile_id: friendOwner.publicId,
+        request_key: requestKey,
+      }),
+    ),
+  );
+  const friendRequest = concurrentRequests[0].request_id;
+  assert(concurrentRequests.every((result) => result.request_id === friendRequest));
+  assert.equal(
+    await execute(
+      `select count(*) from public.friend_requests where requester_id='${requester.id}' and recipient_id='${friendOwner.id}';`,
+    ),
+    '1',
+  );
+  assert.equal(
+    (
+      await requester.client.rpc('respond_friend_request', {
+        request_id: friendRequest,
+        action: 'accept',
+      })
+    ).error?.code,
+    '42501',
+  );
+  const accepts = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      rpc(friendOwner.client, 'respond_friend_request', {
+        request_id: friendRequest,
+        action: 'accept',
+      }),
+    ),
+  );
+  assert(accepts.every((result) => result.ok));
+  const socialPhoto = await photo(friendOwner);
+  const commentKey = randomUUID();
+  const commentResults = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      rpc(requester.client, 'create_submission_comment_v2', {
+        submission_id: socialPhoto.id,
+        body: 'A local comment',
+        request_id: commentKey,
+      }),
+    ),
+  );
+  const parentComment = commentResults[0].comment_id;
+  assert(commentResults.every((result) => result.comment_id === parentComment));
+  const reply = await rpc(replier.client, 'create_submission_comment_v2', {
+    submission_id: socialPhoto.id,
+    body: 'A local reply',
+    request_id: randomUUID(),
+    parent_comment_id: parentComment,
+  });
+  assert.equal(
+    (
+      await replier.client.rpc('create_submission_comment_v2', {
+        submission_id: socialPhoto.id,
+        body: 'Nested',
+        request_id: randomUUID(),
+        parent_comment_id: reply.comment_id,
+      })
+    ).error?.code,
+    '42501',
+  );
+  const requestInbox = await rpc(requester.client, 'get_notification_inbox_v2');
+  const replyEvent = requestInbox.items.find((item) => item.kind === 'COMMENT_REPLY');
+  assert.equal(replyEvent.comment_id, reply.comment_id);
+  const legacyInbox = await inbox(requester);
+  assert(!legacyInbox.items.some((item) => item.kind === 'COMMENT_REPLY'));
+  await rpc(friendOwner.client, 'save_notification_categories', {
+    friends: true,
+    activity: true,
+    comments: true,
+    push_friends: false,
+    push_activity: false,
+    push_comments: true,
+  });
+  await rpc(friendOwner.client, 'sync_push_installation_v2', {
+    installation_id: randomUUID(),
+    installation_secret: 'c'.repeat(64),
+    installation_revision: 1,
+    push_token: `ExpoPushToken[local_social_${randomUUID().replaceAll('-', '')}]`,
+    device_platform: 'ios',
+  });
+  const claims = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      rpc(api.admin, 'claim_social_notification_attempts', { batch_size: 10 }),
+    ),
+  );
+  const ownedAttempts = claims
+    .flatMap((result) => result.attempts)
+    .filter((attempt) => attempt.userId === friendOwner.id);
+  assert.equal(ownedAttempts.length, 1);
+  const socialAttempt = ownedAttempts[0];
+  const authorized = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      rpc(api.admin, 'authorize_notification_attempt', { notification_id: socialAttempt.id }),
+    ),
+  );
+  assert.equal(authorized.filter(Boolean).length, 1);
+  await rpc(api.admin, 'record_notification_result', {
+    notification_id: socialAttempt.id,
+    result_status: 'uncertain',
+    provider_error: 'NetworkError',
+  });
+  assert(
+    !(await rpc(api.admin, 'claim_social_notification_attempts', { batch_size: 10 })).attempts.some(
+      (attempt) => attempt.userId === friendOwner.id,
+    ),
+  );
+  await rpc(friendOwner.client, 'set_submission_visibility', state(socialPhoto, 'private'));
+  assert.equal(
+    (
+      await requester.client.rpc('resolve_notification_target_v2', {
+        notification_id: replyEvent.id,
+      })
+    ).error?.code,
+    '42501',
+  );
+  await rpc(friendOwner.client, 'set_submission_visibility', state(socialPhoto, 'public'));
+  const blocker = query(
+    `begin; ${claim(friendOwner.id)} select public.block_public_profile('${requester.publicId}');select 'AUDIT_LOCKED';select pg_sleep(0.5);commit;`,
+  );
+  assert.equal(await blocker.ready, true);
+  const racedReply = replier.client.rpc('create_submission_comment_v2', {
+    submission_id: socialPhoto.id,
+    body: 'Concurrent reply',
+    request_id: randomUUID(),
+    parent_comment_id: parentComment,
+  });
+  const [blockedResult, replyResult] = await Promise.all([blocker.result, racedReply]);
+  assert.equal(blockedResult.code, 0, blockedResult.error);
+  assert.notEqual(replyResult.error?.code, '40P01');
+  assert.equal(
+    (await requester.client.rpc('get_friendship', { profile_id: friendOwner.publicId })).error
+      ?.code,
+    '42501',
+  );
+  await rpc(requester.client, 'delete_submission_comment', { comment_id: parentComment });
+  assert.equal(
+    (await replier.client.rpc('get_comment_context', { comment_id: reply.comment_id })).error?.code,
+    '42501',
+  );
+  assert.equal(
+    await execute(
+      `select count(*) from private.notification_deliveries where id='${socialAttempt.id}';`,
+    ),
+    '1',
+  );
+  console.log(
+    'PASS: concurrent friendship/reply admissions, legacy inbox compatibility, one-use social push claims, privacy changes and block races; no provider calls',
+  );
+
   const erased = await account();
   const erasure = query(`begin; select 1 from auth.users where id='${erased.id}' for update;
     select 'AUDIT_LOCKED';select pg_sleep(0.75);delete from auth.users where id='${erased.id}';commit;`);

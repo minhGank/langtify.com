@@ -42,6 +42,12 @@ export function notificationGateway(identity: NotificationIdentity) {
       dailyTime,
       streakTime,
       timezone: text(row.timezone),
+      friendRequests: flag(row.friend_requests),
+      postActivity: flag(row.post_activity),
+      commentsReplies: flag(row.comments_replies),
+      pushFriendRequests: flag(row.push_friend_requests),
+      pushPostActivity: flag(row.push_post_activity),
+      pushCommentsReplies: flag(row.push_comments_replies),
     };
   }
   return {
@@ -54,7 +60,13 @@ export function notificationGateway(identity: NotificationIdentity) {
         return Promise.reject(new Error('Enter times as HH:MM.'));
       return receive(
         api
-          .rpc('save_notification_preferences', {
+          .rpc('save_notification_preferences_v2', {
+            friends: value.friendRequests,
+            activity: value.postActivity,
+            comments: value.commentsReplies,
+            push_friends: value.pushFriendRequests,
+            push_activity: value.pushPostActivity,
+            push_comments: value.pushCommentsReplies,
             notifications_enabled: value.enabled,
             daily_enabled: value.dailyWords,
             streak_enabled: value.streakReminder,
@@ -75,7 +87,7 @@ export async function syncInstallation(
 ) {
   if (signal.aborted) return;
   const result = await client(identity)
-    .rpc('sync_push_installation', {
+    .rpc('sync_push_installation_v2', {
       installation_id: value.id,
       installation_secret: value.secret,
       installation_revision: value.revision,

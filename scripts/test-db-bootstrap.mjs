@@ -94,7 +94,9 @@ try {
     const sql = await readFile(new URL(file, migrations), 'utf8');
     if (
       file === '20261213000000_photo_composition.sql' ||
-      file === '20261213010000_device_timezone.sql'
+      file === '20261213010000_device_timezone.sql' ||
+      file === '20261213020000_social_notifications.sql' ||
+      file === '20261213030000_social_push.sql'
     ) {
       const existing = `select jsonb_build_object(
         'submissions',(select jsonb_agg(to_jsonb(s)-array['photo_title','photo_description','photo_copy_revision'] order by id) from public.submissions s),
@@ -110,7 +112,24 @@ try {
       );
       const snapshot = `select jsonb_build_object('photos',(select jsonb_agg(to_jsonb(s) order by id) from public.submissions s),'learning',(select jsonb_agg(to_jsonb(l) order by id) from public.user_language_profiles l));`;
       const after = await execute(snapshot, database);
+      const socialSnapshot =
+        file >= '20261213020000'
+          ? `select jsonb_build_object(
+        'comments',(select jsonb_agg(to_jsonb(c) order by id) from public.submission_comments c),
+        'inbox',(select jsonb_agg(to_jsonb(n) order by id) from public.in_app_notifications n),
+        'friends',(select jsonb_agg(to_jsonb(f) order by id) from public.friend_requests f),
+        'preferences',(select jsonb_agg(to_jsonb(p) order by user_id) from public.notification_preferences p),
+        'attempts',(select jsonb_agg(to_jsonb(d) order by id) from private.notification_deliveries d));`
+          : null;
+      const socialBefore = socialSnapshot ? await execute(socialSnapshot, database) : null;
+
       await execute(sql, database);
+      if (socialSnapshot)
+        assert.equal(
+          await execute(socialSnapshot, database),
+          socialBefore,
+          'Social replay preserves comments, events, friendships, opt-outs and consumed attempts',
+        );
       assert.equal(
         await execute(snapshot, database),
         after,

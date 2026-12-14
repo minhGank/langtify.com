@@ -123,7 +123,7 @@ function Settings({ userId, token }: NotificationIdentity) {
             style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
             <PreferenceSwitch
-              label="Allow reminders"
+              label="Allow push notifications"
               value={value.enabled}
               disabled={task.busy}
               onChange={(enabled) => {
@@ -180,6 +180,44 @@ function Settings({ userId, token }: NotificationIdentity) {
               }}
             />
           </View>
+          <View
+            style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <AppText variant="label">Activity notifications</AppText>
+            <AppText variant="caption">
+              Your inbox works even when device notifications are off. Push alerts are limited to
+              one per category each day.
+            </AppText>
+            {(
+              [
+                ['Friend requests', 'friendRequests', 'pushFriendRequests'],
+                ['Photo ratings', 'postActivity', 'pushPostActivity'],
+                ['Comments and replies', 'commentsReplies', 'pushCommentsReplies'],
+              ] as const
+            ).map(([label, inbox, push]) => (
+              <View key={inbox} style={{ gap: 8 }}>
+                <PreferenceSwitch
+                  label={label}
+                  hint="Show in your inbox"
+                  value={value[inbox]}
+                  disabled={task.busy}
+                  onChange={(enabled) => {
+                    setSaved(false);
+                    setValue({ ...value, [inbox]: enabled });
+                  }}
+                />
+                <PreferenceSwitch
+                  label={`${label}: push alerts`}
+                  value={value[push]}
+                  disabled={task.busy || !value.enabled || !value[inbox]}
+                  onChange={(enabled) => {
+                    setSaved(false);
+                    setValue({ ...value, [push]: enabled });
+                  }}
+                />
+              </View>
+            ))}
+          </View>
           <AppText variant="caption" style={{ color: colors.textSecondary }}>
             Times use your saved timezone: {timezoneLabel(value.timezone)}
           </AppText>
@@ -200,7 +238,7 @@ function Settings({ userId, token }: NotificationIdentity) {
           />
           {saved && (
             <AppText style={{ color: colors.success }} accessibilityLiveRegion="polite">
-              Reminders saved
+              Preferences saved
             </AppText>
           )}
           <AppText variant="caption" style={{ color: colors.textSecondary }}>

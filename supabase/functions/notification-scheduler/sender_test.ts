@@ -211,3 +211,26 @@ Deno.test(
     assert(sends === 0 && rejected);
   },
 );
+
+Deno.test(
+  'social delivery contains only a generic message and a server-resolved event identity',
+  async () => {
+    const provider = expoTransport('test', (_url, init) => {
+      const payload = JSON.parse(String(init?.body))[0];
+      assert(payload.data.type === 'COMMENTS_REPLIES' && payload.data.notificationId === id);
+      assert(Object.keys(payload.data).sort().join(',') === 'notificationId,type,userId');
+      assert(payload.body === 'Open Langtify to see your updates.');
+      return Promise.resolve(Response.json({ data: [{ status: 'ok', id }] }));
+    });
+    const result = await provider.send([
+      {
+        ...attempt,
+        type: 'COMMENTS_REPLIES',
+        notificationId: id,
+        title: 'New activity in Langtify',
+        body: 'Open Langtify to see your updates.',
+      },
+    ]);
+    assert(result[0].state === 'ticket_accepted');
+  },
+);

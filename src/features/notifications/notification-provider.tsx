@@ -11,6 +11,9 @@ import { AppState, Platform } from 'react-native';
 import { router, useRootNavigationState } from 'expo-router';
 import { useAuth } from '@/features/auth/auth-provider';
 import { authSessionId } from '@/lib/auth-session-storage';
+import { inboxGateway } from '@/services/inbox';
+import { inboxDestination } from '@/features/inbox/navigation';
+import { invalidateServerData, serverScope } from '@/lib/server-cache';
 import { syncInstallation } from '@/services/notifications';
 import * as device from './device';
 import {
@@ -143,7 +146,12 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       },
       (data) => {
         const value = learningTap(data);
-        return Boolean(value && current.current?.userId === value.userId);
+        const identity = current.current;
+        if (value && identity?.userId === value.userId) {
+          invalidateServerData(['inbox'], { scope: serverScope(identity.userId, identity.token) });
+          return true;
+        }
+        return false;
       },
     );
     const listener = AppState.addEventListener('change', (state) => {
@@ -163,7 +171,33 @@ export function NotificationProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!tap || handledTap.current === tap || !root?.key || status !== 'ready' || !session) return;
     handledTap.current = tap;
-    if (tap.userId === session.user.id) router.replace('/(tabs)');
+    if (tap.userId !== session.user.id) return;
+    if (!('notificationId' in tap)) {
+      router.replace('/(tabs)');
+      return;
+    }
+    const active = new AbortController();
+    const identity = { userId: session.user.id, token: session.access_token };
+    invalidateServerData(['inbox'], { scope: serverScope(identity.userId, identity.token) });
+    void inboxGateway(identity)
+      .resolve(tap.notificationId, active.signal)
+      .then((target) => {
+        if (
+          !active.signal.aborted &&
+          current.current?.userId === identity.userId &&
+          current.current?.token === identity.token
+        )
+          router.push(inboxDestination(target));
+      })
+      .catch(() => {
+        if (
+          !active.signal.aborted &&
+          current.current?.userId === identity.userId &&
+          current.current?.token === identity.token
+        )
+          router.push('/notifications');
+      });
+    return () => active.abort();
   }, [tap, root?.key, status, session]);
   useEffect(() => {
     if (status === 'signed-out' || status === 'error') void device.clearResponses().catch(() => {});

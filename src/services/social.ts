@@ -36,6 +36,7 @@ export type UserResult = Pick<
   'id' | 'username' | 'avatarId' | 'isSelf' | 'isFollowing'
 >;
 export type Comment = {
+  parentId?: string | null;
   avatarId?: string | null;
   id: string;
   body: string;
@@ -74,6 +75,7 @@ export function parseComment(value: unknown): Comment {
   return {
     id: identifier(row.id),
     body,
+    parentId: row.parent_comment_id == null ? null : identifier(row.parent_comment_id),
     username: text(row.username),
     profileId: identifier(row.profile_id),
     avatarId: row.avatar_id == null ? null : identifier(row.avatar_id),
@@ -193,7 +195,7 @@ export function socialGateway(identity: SafetyIdentity) {
       return parsePage(
         await receive(
           client
-            .rpc('get_submission_comments', {
+            .rpc('get_submission_comments_v2', {
               submission_id: id,
               before_time: cursor?.time,
               before_id: cursor?.id,
@@ -203,12 +205,31 @@ export function socialGateway(identity: SafetyIdentity) {
         parseComment,
       );
     },
-    createComment(id: string, body: string, requestId: string, signal: AbortSignal) {
+    createComment(
+      id: string,
+      body: string,
+      requestId: string,
+      signal: AbortSignal,
+      parentId?: string,
+    ) {
       return acknowledge(
         client
-          .rpc('create_submission_comment', { submission_id: id, body, request_id: requestId })
+          .rpc('create_submission_comment_v2', {
+            submission_id: id,
+            body,
+            request_id: requestId,
+            parent_comment_id: parentId,
+          })
           .abortSignal(signal),
       );
+    },
+    async commentContext(id: string, signal: AbortSignal) {
+      const row = await receive(
+        client.rpc('get_comment_context', { comment_id: id }).abortSignal(signal),
+      );
+      if (!Array.isArray(row.items) || row.items.length < 1 || row.items.length > 2)
+        throw new Error('Comment unavailable.');
+      return { submissionId: identifier(row.submission_id), items: row.items.map(parseComment) };
     },
     deleteComment(id: string, signal: AbortSignal) {
       return acknowledge(
