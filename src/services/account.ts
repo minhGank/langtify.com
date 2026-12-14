@@ -32,7 +32,7 @@ export async function completeOnboarding(input: OnboardingInput, accessToken: st
   // Pin the caller's token: the shared SDK can switch sessions while a request
   // waits for its auth lock. RLS/RPC still derive identity from the verified JWT.
   const { error } = await requireSupabase()
-    .rpc('complete_onboarding', {
+    .rpc('complete_onboarding_automatic', {
       p_username: normalizeUsername(input.username),
       p_reference_language_id: input.referenceLanguageId,
       p_target_language_id: input.targetLanguageId,

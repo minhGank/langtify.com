@@ -539,3 +539,26 @@ it('drops a historical camera result after switching accounts while preprocessin
   expect(previous.gateway.reserve).not.toHaveBeenCalled();
   expect(mockFixture.gateway.reserve).not.toHaveBeenCalled();
 });
+
+it('reviews optional title and target-language description before submitting a library photo', async () => {
+  mockLoadDraft.mockResolvedValue(preparedPhoto);
+  await render(
+    <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="composition-token" />,
+  );
+  await fireEvent(await screen.findByLabelText('Your challenge photo'), 'load');
+  expect(screen.getByLabelText('Description (optional)').props.placeholder).toContain(
+    '« la fenêtre »',
+  );
+  await fireEvent.changeText(screen.getByLabelText('Title (optional)'), 'Ma fenêtre');
+  await fireEvent.changeText(
+    screen.getByLabelText('Description (optional)'),
+    'Je regarde par la fenêtre.',
+  );
+  expect(mockFixture.gateway.upload).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Add photo' }));
+  await waitFor(() => expect(mockFixture.gateway.finalize).toHaveBeenCalledTimes(1));
+  expect(mockFixture.gateway.saveCopy).toHaveBeenCalledWith(expect.any(String), 0, {
+    title: 'Ma fenêtre',
+    description: 'Je regarde par la fenêtre.',
+  });
+});

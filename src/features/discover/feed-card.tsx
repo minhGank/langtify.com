@@ -1,3 +1,4 @@
+import { PhotoCopy } from '@/features/photos/photo-copy';
 import { displayTerm } from '@/utils/display-term';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
@@ -61,6 +62,7 @@ export function FeedCard({
             {displayTerm(item.referenceTerm)}
           </AppText>
         </Pressable>
+        <PhotoCopy {...item} compact />
         <PostAuthor uri={avatarUri} username={item.username} onPress={author} />
         <View style={[styles.ratingRow, { borderTopColor: colors.border }]}>
           <QuickRating

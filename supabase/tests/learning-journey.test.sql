@@ -86,6 +86,12 @@ select public.complete_onboarding('xp_a','00000000-0000-4000-8000-000000000001',
 select pg_temp.clock_at('2026-01-04 00:30:00+00');
 select is(public.get_my_progress()->>'local_date','2026-01-03','Read uses saved account timezone');
 select is(public.get_my_progress()->>'active_days','3','Timezone change preserves frozen day identities');
+create temporary table frozen_practice as select * from private.practice_days where user_id=auth.uid();
+select public.update_learning_preferences_timezone('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','B1','America/Los_Angeles',true);
+select is(public.sync_device_timezone('America/Los_Angeles','Pacific/Auckland'),true,'Automatic travel timezone accepted');
+select is((select jsonb_agg(to_jsonb(d) order by local_date) from private.practice_days d where user_id=auth.uid()),(select jsonb_agg(to_jsonb(d) order by local_date) from frozen_practice d),'Automatic travel never rewrites recorded practice dates');
+select public.update_learning_preferences_timezone('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','B1','America/Los_Angeles',false);
+
 select is(public.get_my_progress()->>'day_streak','1','Future day is excluded from current streak');
 select set_config('request.jwt.claim.sub','55000000-0000-4000-8000-000000000002',true);
 select public.complete_onboarding('xp_b','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','B1','UTC');

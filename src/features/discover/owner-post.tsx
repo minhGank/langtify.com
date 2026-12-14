@@ -101,18 +101,22 @@ export function OwnerPost({
         ) : null}
       </View>
     );
-  const item: FeedItem = eligible ?? {
-    id,
-    targetTerm: saved.target_term,
-    referenceTerm: saved.reference_term,
-    cefrLevel: state.data.cefrLevel,
-    avatarId: null,
-    username: account?.profile?.username ?? '',
-    submittedAt: saved.submitted_at ?? saved.created_at,
-    canRate: false,
-    viewerRating: null,
-    averageRating: null,
-    ratingCount: 0,
+  const item: FeedItem = {
+    ...(eligible ?? {
+      id,
+      targetTerm: saved.target_term,
+      referenceTerm: saved.reference_term,
+      cefrLevel: state.data.cefrLevel,
+      avatarId: null,
+      username: account?.profile?.username ?? '',
+      submittedAt: saved.submitted_at ?? saved.created_at,
+      canRate: false,
+      viewerRating: null,
+      averageRating: null,
+      ratingCount: 0,
+    }),
+    photoTitle: saved.photo_title,
+    photoDescription: saved.photo_description,
   };
   return (
     <PostDetail

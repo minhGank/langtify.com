@@ -151,16 +151,18 @@ export function socialGateway(identity: SafetyIdentity) {
         targetLanguageId: string;
         cefrLevel: string;
         timezone: string;
+        automaticTimezone?: boolean;
       },
       signal: AbortSignal,
     ) {
       return acknowledge(
         client
-          .rpc('update_learning_preferences', {
+          .rpc('update_learning_preferences_timezone', {
             reference_language_id: input.referenceLanguageId,
             target_language_id: input.targetLanguageId,
             cefr_level: input.cefrLevel,
             timezone: input.timezone,
+            automatic_timezone: input.automaticTimezone ?? false,
           })
           .abortSignal(signal),
       );

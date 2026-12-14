@@ -1,3 +1,4 @@
+import { PhotoCopy } from '@/features/photos/photo-copy';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -194,6 +195,7 @@ function Moderation({ userId, token }: SafetyIdentity) {
                 · @{detail.report.username}
               </AppText>
               <AppText>{detail.report.word}</AppText>
+              <PhotoCopy {...detail} />
               {detail.report.kind === 'comment' && (
                 <AppText>{detail.report.comment || 'Comment unavailable.'}</AppText>
               )}

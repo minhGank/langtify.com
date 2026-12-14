@@ -74,6 +74,7 @@ export function PhotoContent({
   captureKind?: CaptureKind;
 }) {
   const { colors } = useAppTheme();
+  const { account } = useAuth();
   const gateway = useMemo(
     () => photoGateway(userId, assignmentId, token, captureKind),
     [userId, assignmentId, token, captureKind],
@@ -267,6 +268,11 @@ export function PhotoContent({
             <>
               {camera && !active ? <AppText>Return to the app to use the camera.</AppText> : null}
               <PhotoPreview
+                language={
+                  account?.languages.find(
+                    (language) => language.id === state.data?.targetLanguageId,
+                  )?.code
+                }
                 state={state}
                 onPreviewReady={setReadyPreview}
                 onChooseLibrary={chooseLibrary}

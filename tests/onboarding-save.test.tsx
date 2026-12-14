@@ -7,6 +7,10 @@ import { feedback } from '@/lib/haptics';
 import { palette } from '@/lib/theme';
 import { makeAccount, makeSession } from './fixtures';
 
+jest.mock('@/features/onboarding/validation', () => ({
+  ...jest.requireActual('@/features/onboarding/validation'),
+  detectTimezone: jest.fn(() => 'America/Toronto'),
+}));
 const mockReload = jest.fn();
 let mockAccount = makeAccount();
 let mockSession = makeSession();
@@ -32,14 +36,13 @@ beforeEach(() => {
 it('preserves the setup form and keeps routes locked after a failed transaction', async () => {
   save.mockRejectedValueOnce({ code: '23505' });
   await render(<OnboardingScreen />);
-  await continueSetup(4);
+  await continueSetup(3);
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(await screen.findByText('That username is taken. Try another.')).toBeVisible();
   expect(mockReload).not.toHaveBeenCalled();
   expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   save.mockResolvedValueOnce(undefined);
   await fireEvent.changeText(screen.getByLabelText('Username'), 'another_learner');
-  await continueSetup();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   await waitFor(() => expect(mockReload).toHaveBeenCalledTimes(1));
 });
@@ -47,7 +50,7 @@ it('rejects invalid fields before attempting to save', async () => {
   await render(<OnboardingScreen />);
   await continueSetup(3);
   await fireEvent.changeText(screen.getByLabelText('Username'), 'bad name');
-  await continueSetup();
+  await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(
     screen.getByText('Use 3–30 letters, numbers or underscores, starting with a letter or number.'),
   ).toBeVisible();
@@ -62,7 +65,7 @@ it('pins an onboarding submission to the form session and ignores completion aft
     }),
   );
   const { unmount } = await render(<OnboardingScreen />);
-  await continueSetup(4);
+  await continueSetup(3);
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(save).toHaveBeenCalledWith(expect.any(Object), mockSession.access_token);
   await unmount();
@@ -80,7 +83,6 @@ it('discards the old account draft and late save when switching accounts without
   const { rerender } = await render(<OnboardingScreen />);
   await continueSetup(3);
   await fireEvent.changeText(screen.getByLabelText('Username'), 'first_account_draft');
-  await continueSetup();
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   mockSession = makeSession('second-user');
   mockAccount = makeAccount('second-user');
@@ -107,9 +109,9 @@ it('guides one decision at a time, validates levels and preserves choices on bac
   await render(<OnboardingScreen />);
   expect(screen.getByRole('progressbar', { name: 'Setup progress' })).toHaveAccessibilityValue({
     min: 1,
-    max: 5,
+    max: 4,
     now: 1,
-    text: 'Step 1 of 5',
+    text: 'Step 1 of 4',
   });
   expect(screen.queryByRole('button', { name: 'Previous setup step' })).toBeNull();
   expect(screen.getByLabelText('Translation language')).toBeVisible();
@@ -132,17 +134,19 @@ it('guides one decision at a time, validates levels and preserves choices on bac
   expect(save).not.toHaveBeenCalled();
 });
 
-it('advances from username using keyboard Next and dismisses the keyboard', async () => {
+it('finishes from username with keyboard Done and no timezone step', async () => {
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  save.mockResolvedValueOnce(undefined);
   await render(<OnboardingScreen />);
   await continueSetup(3);
   dismiss.mockClear();
   await fireEvent(screen.getByLabelText('Username'), 'submitEditing');
-  expect(screen.getByRole('header', { name: 'Your day, your rhythm' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
-    text: 'America/Toronto',
-  });
-  expect(dismiss).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({ timezone: 'America/Toronto' }),
+    mockSession.access_token,
+  );
+  expect(screen.queryByRole('button', { name: 'Timezone' })).toBeNull();
+  expect(dismiss).toHaveBeenCalled();
   dismiss.mockRestore();
 });
 
@@ -167,7 +171,7 @@ it('uses hardware back for previous steps, and never skips a pending save', asyn
     expect(onBack?.(backEvent)).toBe(true);
   });
   expect(screen.getByRole('header', { name: 'Make it yours' })).toBeVisible();
-  await continueSetup(4);
+  await continueSetup(3);
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   await act(() => {
@@ -185,7 +189,7 @@ it('uses hardware back for previous steps, and never skips a pending save', asyn
 
 it('revalidates all choices against the current language catalog before the single final save', async () => {
   const app = await render(<OnboardingScreen />);
-  await continueSetup(4);
+  await continueSetup(3);
   mockAccount = {
     ...mockAccount,
     languages: mockAccount.languages.map((language) =>
@@ -202,10 +206,10 @@ it('revalidates all choices against the current language catalog before the sing
 it('keeps the final step and draft after a network failure, allowing an explicit retry', async () => {
   save.mockRejectedValueOnce(new Error('offline'));
   await render(<OnboardingScreen />);
-  await continueSetup(4);
+  await continueSetup(3);
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
   expect(await screen.findByText(/couldn’t save your setup/)).toBeVisible();
-  expect(screen.getByRole('header', { name: 'Your day, your rhythm' })).toBeVisible();
+  expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   expect(mockReload).not.toHaveBeenCalled();
   save.mockResolvedValueOnce(undefined);
   await fireEvent.press(screen.getByRole('button', { name: 'Finish setup' }));
@@ -298,27 +302,21 @@ it('keeps Sign out available behind setup options without losing the current dra
   dismiss.mockRestore();
 });
 
-it('retains timezone selection on back/forward and reports each of the five steps', async () => {
+it('reports four steps and automatically saves timezone without asking for location', async () => {
   await render(<OnboardingScreen />);
-  for (let step = 1; step <= 5; step++) {
+  for (let step = 1; step <= 4; step++) {
     expect(screen.getByRole('progressbar')).toHaveAccessibilityValue({
       min: 1,
-      max: 5,
+      max: 4,
       now: step,
-      text: `Step ${step} of 5`,
+      text: `Step ${step} of 4`,
     });
-    if (step < 5) await continueSetup();
+    expect(screen.queryByRole('button', { name: 'Timezone' })).toBeNull();
+    if (step < 4) await continueSetup();
   }
-  await fireEvent.press(screen.getByRole('button', { name: 'Timezone' }));
-  await fireEvent.changeText(screen.getByLabelText('Search timezones'), 'Paris');
-  await fireEvent.press(screen.getByRole('radio', { name: 'Europe / Paris' }));
-  expect(screen.getByText('Paris')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Previous setup step' }));
-  expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   await continueSetup();
-  expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
-    text: 'Europe/Paris',
-  });
+  expect(screen.getByLabelText('Username')).toHaveDisplayValue('learner');
   expect(save).not.toHaveBeenCalled();
 });
 

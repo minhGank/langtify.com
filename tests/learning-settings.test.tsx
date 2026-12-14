@@ -5,6 +5,11 @@ import { router } from 'expo-router';
 import { LearningSettingsScreen } from '@/features/profile/learning-settings-screen';
 import { makeAccount, makeSession } from './fixtures';
 
+let mockDeviceTimezone: string | null = 'Asia/Tokyo';
+jest.mock('@/features/onboarding/validation', () => ({
+  ...jest.requireActual('@/features/onboarding/validation'),
+  detectedTimezone: () => mockDeviceTimezone,
+}));
 const mockUpdateLearning = jest.fn();
 const mockReload = jest.fn();
 let mockSession = makeSession();
@@ -85,5 +90,38 @@ it('ignores an uncertain settings response after switching accounts', async () =
   expect(screen.getByLabelText('Intermediate')).toHaveProp(
     'accessibilityState',
     expect.objectContaining({ checked: true }),
+  );
+});
+
+it('keeps a saved manual timezone when the device changes and supports explicit automatic opt-in', async () => {
+  await render(<LearningSettingsScreen />);
+  expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
+    text: 'America/Toronto',
+  });
+  expect(screen.getByLabelText('Use device timezone automatically')).toHaveProp('value', false);
+  mockDeviceTimezone = 'Europe/Paris';
+  await act(async () => {
+    for (const [event, listener] of jest.mocked(AppState.addEventListener).mock.calls)
+      if (event === 'change') listener('active');
+  });
+  expect(screen.getByRole('button', { name: 'Timezone' })).toHaveAccessibilityValue({
+    text: 'America/Toronto',
+  });
+  expect(mockUpdateLearning).not.toHaveBeenCalled();
+  await fireEvent(screen.getByLabelText('Use device timezone automatically'), 'valueChange', true);
+  await fireEvent.press(screen.getByText('Save learning preferences'));
+  expect(mockUpdateLearning).toHaveBeenCalledWith(
+    expect.objectContaining({ timezone: 'Europe/Paris', automaticTimezone: true }),
+    expect.any(AbortSignal),
+  );
+});
+it('lets an automatic account choose a manual timezone explicitly', async () => {
+  mockAccount.learning!.timezone_automatic = true;
+  await render(<LearningSettingsScreen />);
+  await fireEvent(screen.getByLabelText('Use device timezone automatically'), 'valueChange', false);
+  await fireEvent.press(screen.getByText('Save learning preferences'));
+  expect(mockUpdateLearning).toHaveBeenCalledWith(
+    expect.objectContaining({ timezone: 'America/Toronto', automaticTimezone: false }),
+    expect.any(AbortSignal),
   );
 });

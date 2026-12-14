@@ -38,7 +38,17 @@ beforeEach(() => {
     data: { user_id: 'owner', items: [item], concept: item, has_more: false, total_concepts: 1 },
     error: null,
   });
-  mockRpc.mockReturnValue(Object.assign(request, { abortSignal: mockAbort }));
+  mockRpc.mockImplementation((name: string) =>
+    Object.assign(
+      name === 'get_submission_copy'
+        ? Promise.resolve({
+            data: [{ id: 'capture', title: 'Mon chien', description: 'Mon chien dort.' }],
+            error: null,
+          })
+        : request,
+      { abortSignal: mockAbort },
+    ),
+  );
   mockInvoke.mockResolvedValue({
     data: {
       previews: [
@@ -52,10 +62,12 @@ beforeEach(() => {
   });
 });
 afterEach(() => jest.restoreAllMocks());
-it('pins the JWT for one RPC and one batch invocation, preserving microsecond cursors and cancellation', async () => {
+it('pins the JWT for bounded history/text reads and one signing batch, preserving microsecond cursors and cancellation', async () => {
   const gateway = vocabularyGateway('owner', 'old-token', { search: 'dog', level: 'A1' });
   const signal = new AbortController().signal;
-  await gateway.load({ time: item.submitted_at, id: 'previous' }, signal);
+  const page = await gateway.load({ time: item.submitted_at, id: 'previous' }, signal);
+  expect(page.items[0].photoDescription).toBe('Mon chien dort.');
+  expect(page.concept?.photoTitle).toBe('Mon chien');
   const clientOptions = mockCreate.mock.calls[0][2];
   expect(await clientOptions.accessToken()).toBe('old-token');
   expect(clientOptions.auth).toEqual({
@@ -63,7 +75,8 @@ it('pins the JWT for one RPC and one batch invocation, preserving microsecond cu
     autoRefreshToken: false,
     detectSessionInUrl: false,
   });
-  expect(mockRpc).toHaveBeenCalledTimes(1);
+  expect(mockRpc).toHaveBeenCalledTimes(2);
+  expect(mockRpc).toHaveBeenCalledWith('get_submission_copy', { submission_ids: ['capture'] });
   expect(mockRpc).toHaveBeenCalledWith('get_my_vocabulary', {
     requested_concept: undefined,
     search_text: 'dog',
@@ -97,7 +110,7 @@ it('sends an owner visibility filter and rejects a mismatched server page instea
     visibility: 'private',
   });
   await privateGateway.load(null);
-  expect(mockRpc).toHaveBeenLastCalledWith(
+  expect(mockRpc).toHaveBeenCalledWith(
     'get_my_vocabulary',
     expect.objectContaining({ requested_visibility: 'private' }),
   );
@@ -107,7 +120,7 @@ it('sends an owner visibility filter and rejects a mismatched server page instea
     visibility: 'public',
   });
   await expect(publicGateway.load(null)).rejects.toThrow('Vocabulary visibility changed.');
-  expect(mockRpc).toHaveBeenLastCalledWith(
+  expect(mockRpc).toHaveBeenCalledWith(
     'get_my_vocabulary',
     expect.objectContaining({ requested_visibility: 'public' }),
   );

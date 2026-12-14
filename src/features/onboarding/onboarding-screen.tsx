@@ -104,8 +104,9 @@ function OnboardingForm() {
   }
   async function submit() {
     if (submitting.current || !session) return;
+    const submission = { ...input, timezone: detectTimezone() };
     const validation = validateOnboarding(
-      input,
+      submission,
       languages.map((language) => language.id),
     );
     setErrors(validation);
@@ -119,7 +120,7 @@ function OnboardingForm() {
     submitting.current = true;
     setBusy(true);
     try {
-      await completeOnboarding(input, session.access_token);
+      await completeOnboarding(submission, session.access_token);
       if (mounted.current) reload(); // Never unlock tabs from an optimistic/local completion flag.
     } catch (cause) {
       if (mounted.current) {
@@ -248,8 +249,13 @@ function OnboardingForm() {
               options={options}
               busy={busy}
               onChange={update}
-              onNext={next}
+              onNext={lastStep ? () => void submit() : next}
             />
+          )}
+          {lastStep && (
+            <AppText variant="caption">
+              We’ll use your device timezone for daily words. You can change it in Settings.
+            </AppText>
           )}
           {error && (
             <AppText

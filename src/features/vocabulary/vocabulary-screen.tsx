@@ -1,3 +1,4 @@
+import { PhotoCopy } from '@/features/photos/photo-copy';
 import { displayTerm } from '@/utils/display-term';
 import { TabHeading } from '@/components/ui/tab-heading';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -453,6 +454,7 @@ function CaptureCard({
           <AppText variant="caption" numberOfLines={2}>
             {displayTerm(capture.referenceTerm)} · {capture.cefrLevel}
           </AppText>
+          <PhotoCopy {...capture} compact />
           <View style={styles.meta}>
             <AppText variant="caption">
               {detail

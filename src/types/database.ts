@@ -489,6 +489,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;
@@ -516,6 +519,9 @@ export type Database = {
           user_id: string;
           visibility?: string;
           vocabulary_term_id: string;
+          photo_title?: string | null;
+          photo_description?: string | null;
+          photo_copy_revision?: number;
         };
         Update: {
           capture_kind?: string;
@@ -536,6 +542,9 @@ export type Database = {
           user_id?: string;
           visibility?: string;
           vocabulary_term_id?: string;
+          photo_title?: string | null;
+          photo_description?: string | null;
+          photo_copy_revision?: number;
         };
         Relationships: [
           {
@@ -622,6 +631,7 @@ export type Database = {
           timezone: string;
           updated_at: string;
           user_id: string;
+          timezone_automatic: boolean;
         };
         Insert: {
           cefr_level: string;
@@ -632,6 +642,7 @@ export type Database = {
           timezone: string;
           updated_at?: string;
           user_id: string;
+          timezone_automatic?: boolean;
         };
         Update: {
           cefr_level?: string;
@@ -642,6 +653,7 @@ export type Database = {
           timezone?: string;
           updated_at?: string;
           user_id?: string;
+          timezone_automatic?: boolean;
         };
         Relationships: [
           {
@@ -835,6 +847,68 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      update_learning_preferences_timezone: {
+        Args: {
+          automatic_timezone: boolean;
+          cefr_level: string;
+          reference_language_id: string;
+          target_language_id: string;
+          timezone: string;
+        };
+        Returns: Json;
+      };
+      sync_device_timezone: {
+        Args: { device_timezone: string; expected_timezone: string };
+        Returns: boolean;
+      };
+      get_submission_copy: { Args: { submission_ids: string[] }; Returns: Json };
+      set_submission_copy: {
+        Args: {
+          expected_revision: number;
+          requested_description?: string;
+          requested_title?: string;
+          submission_id: string;
+        };
+        Returns: {
+          capture_kind: string;
+          concept_id: string;
+          created_at: string;
+          daily_challenge_id: string;
+          daily_challenge_word_id: string;
+          deleted_at: string | null;
+          expires_at: string;
+          id: string;
+          photo_copy_revision: number;
+          photo_description: string | null;
+          photo_title: string | null;
+          reference_term: string;
+          reference_term_id: string;
+          status: string;
+          storage_path: string;
+          submitted_at: string | null;
+          target_term: string;
+          updated_at: string;
+          user_id: string;
+          visibility: string;
+          vocabulary_term_id: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'submissions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      complete_onboarding_automatic: {
+        Args: {
+          p_cefr_level: string;
+          p_reference_language_id: string;
+          p_target_language_id: string;
+          p_timezone: string;
+          p_username: string;
+        };
+        Returns: undefined;
+      };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: boolean };
       begin_storage_cleanup_run: {
         Args: { request_id: string; runner_name: string };
@@ -889,6 +963,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;
@@ -962,6 +1039,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;
@@ -998,6 +1078,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;
@@ -1229,6 +1312,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;
@@ -1275,6 +1361,9 @@ export type Database = {
           reference_term: string;
           reference_term_id: string;
           status: string;
+          photo_title: string | null;
+          photo_description: string | null;
+          photo_copy_revision: number;
           storage_path: string;
           submitted_at: string | null;
           target_term: string;

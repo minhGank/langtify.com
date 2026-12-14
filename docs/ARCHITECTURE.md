@@ -1,5 +1,13 @@
 # Architecture
 
+## QA35/36 additions
+
+Device timezone synchronization is session-bound, foreground-only and guarded by a
+persisted manual/automatic preference plus server compare-and-set. Photo composition
+uses revisioned pending-upload RPC writes and bounded owner/Discover text projections;
+JPEG verification and completion authority remain unchanged. See
+[QA35_36_TIMEZONE_PHOTO_COMPOSITION.md](QA35_36_TIMEZONE_PHOTO_COMPOSITION.md).
+
 The authorized [QA3 search and native navigation pass](QA3_SEARCH_NAVIGATION.md)
 adds catalog Search/Explore and controlled public examples, a native post route,
 compact semantic rating and profile/comment presentation corrections. Existing

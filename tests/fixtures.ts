@@ -33,6 +33,7 @@ export function makeAccount(id = makeSession().user.id): Account {
       target_language_id: 'fr',
       cefr_level: 'B1',
       timezone: 'America/Toronto',
+      timezone_automatic: false,
       created_at: '2026-09-12T00:00:00Z',
       updated_at: '2026-09-12T00:00:00Z',
     },

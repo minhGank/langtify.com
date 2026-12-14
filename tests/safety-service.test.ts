@@ -125,3 +125,29 @@ it('does not start an already-cancelled follow-up request', async () => {
   expect(mockRpc).not.toHaveBeenCalled();
   expect(mockInvoke).not.toHaveBeenCalled();
 });
+
+it('reads reported photo text only through the existing moderator report endpoint', async () => {
+  response({
+    viewer_id: 'viewer',
+    report: {
+      id,
+      target_kind: 'submission',
+      username_snapshot: 'learner',
+      word_snapshot: 'chien',
+      reason: 'privacy',
+      details: '',
+      status: 'open',
+      created_at: '2026-09-14T12:00:00Z',
+    },
+    submission_exists: true,
+    user_exists: true,
+    removed: true,
+    restricted: false,
+    photo_title: 'Mon chien',
+    photo_description: 'Mon chien dort.',
+  });
+  const detail = await safetyGateway(identity).detail(id, new AbortController().signal);
+  expect(detail.photoTitle).toBe('Mon chien');
+  expect(detail.photoDescription).toBe('Mon chien dort.');
+  expect(mockRpc).toHaveBeenCalledWith('get_moderation_report', { report_id: id });
+});

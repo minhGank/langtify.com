@@ -124,6 +124,8 @@ export function safetyGateway(identity: SafetyIdentity) {
       if (report.id !== id) throw new Error('Report changed.');
       return {
         report,
+        photoTitle: r.photo_title == null ? null : text(r.photo_title),
+        photoDescription: r.photo_description == null ? null : text(r.photo_description),
         submissionExists: flag(r.submission_exists),
         userExists: flag(r.user_exists),
         removed: flag(r.removed),

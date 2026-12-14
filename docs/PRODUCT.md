@@ -1,5 +1,13 @@
 # Langtify product decisions
 
+## QA35/36 — Timezone and photo practice
+
+Signup detects timezone automatically; new accounts follow their active device until
+an explicit manual preference is saved in Settings. Existing accounts retain their
+saved choices. Photo review supports optional title/description and a target-language
+sentence prompt. Photo-only submissions still work. See
+[QA35_36_TIMEZONE_PHOTO_COMPOSITION.md](QA35_36_TIMEZONE_PHOTO_COMPOSITION.md).
+
 ## Current progression presentation — learning journey
 
 Today and Profile show **Your learning journey / Keep showing up.** with Active days,

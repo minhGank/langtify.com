@@ -1087,3 +1087,15 @@ Never pretend that approximation is a recorded historical timezone. Preserve leg
 XP, levels, rewards and RPC fields; align existing streak reminder predicates with
 the displayed streak without changing send authority. No hosted rollout is authorized.
 See `LEARNING_JOURNEY.md` for preflight, compatibility and physical-device checks.
+
+## 054 — Automatic timezone preference and optional photo composition
+
+QA35/36 approved 2026-12-13. Signup detects device timezone (UTC only as the initial
+fallback), and the owner explicitly chose automatic following until a manual preference
+is saved. Preserve existing accounts as manual because their prior intent cannot be
+inferred. Foreground sync never overwrites manual choices or frozen activity dates.
+Photo review adds optional title and description with localized practice prompts;
+store text on the existing submission, not a duplicate learning record. Pending text
+writes use owner locks and optimistic revision checks; completed text shares existing
+photo eligibility and moderation. No new completion/reward or selection authority.
+See `QA35_36_TIMEZONE_PHOTO_COMPOSITION.md`; hosted deployment remains separate.

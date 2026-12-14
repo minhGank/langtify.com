@@ -49,7 +49,7 @@ async function account() {
   users.push(made.data.user.id);
   const client = api.client();
   assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
-  await rpc(client, 'complete_onboarding', {
+  await rpc(client, 'complete_onboarding_automatic', {
     p_username: `p_${randomUUID().replaceAll('-', '').slice(0, 20)}`,
     p_reference_language_id: '00000000-0000-4000-8000-000000000001',
     p_target_language_id: '00000000-0000-4000-8000-000000000002',
@@ -75,6 +75,36 @@ async function upload(client, s, bytes = jpeg) {
 try {
   const a = await account(),
     b = await account();
+  const timezoneResults = await Promise.all(
+    ['Europe/Paris', 'Asia/Tokyo'].map((zone) =>
+      rpc(a.client, 'sync_device_timezone', { expected_timezone: 'UTC', device_timezone: zone }),
+    ),
+  );
+  assert.equal(timezoneResults.filter(Boolean).length, 1);
+  const learning = {
+    reference_language_id: '00000000-0000-4000-8000-000000000001',
+    target_language_id: '00000000-0000-4000-8000-000000000002',
+    cefr_level: 'B1',
+    timezone: 'UTC',
+  };
+  await rpc(a.client, 'update_learning_preferences_timezone', {
+    ...learning,
+    automatic_timezone: false,
+  });
+  assert.equal(
+    await rpc(a.client, 'sync_device_timezone', {
+      expected_timezone: 'UTC',
+      device_timezone: 'Asia/Tokyo',
+    }),
+    false,
+  );
+  await rpc(a.client, 'update_learning_preferences_timezone', {
+    ...learning,
+    automatic_timezone: true,
+  });
+  console.log(
+    'PASS: authenticated automatic signup and concurrent device sync preserve explicit manual preference',
+  );
   const challenge = await rpc(a.client, 'get_or_create_today_challenge');
   const assignment = challenge.words[0].id;
   const reservations = await Promise.all([
@@ -84,6 +114,37 @@ try {
   const s = reservations[0];
   assert.equal(s.id, reservations[1].id);
   assert.equal(s.visibility, 'private');
+  const drafts = await Promise.all(
+    ['Une promenade', 'Un moment tranquille'].map((title) =>
+      a.client.rpc('set_submission_copy', {
+        submission_id: s.id,
+        expected_revision: 0,
+        requested_title: title,
+        requested_description: 'Je profite de cette promenade.',
+      }),
+    ),
+  );
+  assert.equal(drafts.filter((result) => !result.error).length, 1);
+  assert.equal(drafts.filter((result) => result.error?.code === '40001').length, 1);
+  const savedCopy = drafts.find((result) => !result.error).data;
+  assert.equal(savedCopy.photo_copy_revision, 1);
+  assert(
+    (
+      await b.client.rpc('set_submission_copy', {
+        submission_id: s.id,
+        expected_revision: 1,
+        requested_title: 'Wrong owner',
+      })
+    ).error,
+  );
+  const repeatedCopy = await rpc(a.client, 'set_submission_copy', {
+    submission_id: s.id,
+    expected_revision: 0,
+    requested_title: savedCopy.photo_title,
+    requested_description: savedCopy.photo_description,
+  });
+  assert.equal(repeatedCopy.photo_copy_revision, 1);
+
   assert((await b.client.rpc('reserve_submission', { assignment_id: assignment })).error);
   assert((await a.client.rpc('finalize_submission', { submission_id: s.id })).error);
   assert(
@@ -155,6 +216,8 @@ try {
   const recovered = await rpc(restored, 'get_assignment_photo', { assignment_id: assignment });
   assert.equal(recovered.submission.id, s.id);
   assert.equal(recovered.submission.status, 'pending');
+  assert.equal(recovered.submission.photo_description, savedCopy.photo_description);
+  assert.equal(recovered.submission.photo_title, savedCopy.photo_title);
   const signedPreview = await preview(restored, s.id);
   assert.equal((await fetch(signedPreview)).status, 200);
   const finalizations = await Promise.all([
@@ -163,6 +226,14 @@ try {
   ]);
   finalizations.forEach((value) => assert.equal(value.id, s.id));
   assert.equal(finalizations[0].status, 'completed');
+  assert.equal(finalizations[0].photo_description, savedCopy.photo_description);
+  assert.equal(finalizations[0].photo_title, savedCopy.photo_title);
+  assert.deepEqual(await rpc(restored, 'get_submission_copy', { submission_ids: [s.id] }), [
+    { id: s.id, title: savedCopy.photo_title, description: savedCopy.photo_description },
+  ]);
+  console.log(
+    'PASS: concurrent composition edits serialize; text survives failed uploads, restart and finalization',
+  );
   assert(
     (await a.client.rpc('replace_daily_challenge_word', { active_assignment_id: assignment }))
       .error,

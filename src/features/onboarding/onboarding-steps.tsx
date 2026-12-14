@@ -1,6 +1,5 @@
 import { SetupChoices, type SetupOption } from './setup-choices';
 import { FormField } from '@/components/ui/form-field';
-import { TimezoneField } from './timezone-field';
 import {
   cefrOptions,
   normalizeUsername,
@@ -28,11 +27,6 @@ export const onboardingSteps = [
     field: 'username',
     title: 'Choose your username',
     description: 'How other learners will find you.',
-  },
-  {
-    field: 'timezone',
-    title: 'Your day, your rhythm',
-    description: 'Your timezone keeps daily words and streaks on your schedule.',
   },
 ] as const;
 
@@ -94,22 +88,12 @@ export function OnboardingStep({
           autoCorrect={false}
           autoComplete="username-new"
           autoFocus
-          returnKeyType="next"
+          returnKeyType="done"
           onSubmitEditing={onNext}
           maxLength={30}
           editable={!busy}
           error={errors.username}
           hint="3–30 letters, numbers or underscores."
-        />
-      );
-    case 'timezone':
-      return (
-        <TimezoneField
-          presentation="setup"
-          value={input.timezone}
-          onChange={(value) => onChange('timezone', value)}
-          disabled={busy}
-          error={errors.timezone}
         />
       );
   }

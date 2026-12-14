@@ -10,6 +10,7 @@ import { imageMemory } from '@/lib/image-memory';
 import { isCefrLevel, type CefrLevel } from '@/features/onboarding/validation';
 
 export const PHOTO_BUCKET = 'challenge-submissions';
+export type PhotoCopy = { title: string; description: string };
 export type Visibility = 'private' | 'public';
 export type CaptureKind = 'daily' | 'historical';
 export type Submission = Database['public']['Tables']['submissions']['Row'];
@@ -53,6 +54,7 @@ export type PhotoGateway = {
   load: (signal?: AbortSignal) => Promise<AssignmentPhoto>;
   canChooseLibraryPhoto: (signal?: AbortSignal) => Promise<boolean>;
   reserve: () => Promise<Submission>;
+  saveCopy: (id: string, revision: number, copy: PhotoCopy) => Promise<Submission>;
   preview: (submission: Submission, signal?: AbortSignal) => Promise<string | null>;
   upload: (submission: Submission, bytes: Uint8Array) => Promise<void>;
   finalize: (id: string, visibility: Visibility) => Promise<Submission>;
@@ -68,6 +70,11 @@ function record(value: unknown): Record<string, unknown> {
 }
 function text(value: unknown): string {
   if (typeof value !== 'string' || !value) throw new Error('Invalid photo response.');
+  return value;
+}
+function copyRevision(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+    throw new Error('Invalid photo response.');
   return value;
 }
 function captureKind(value: unknown): CaptureKind {
@@ -104,6 +111,9 @@ export function parseSubmission(value: unknown, userId: string, assignmentId: st
     expires_at: text(s.expires_at),
     submitted_at: nullableText(s.submitted_at),
     deleted_at: nullableText(s.deleted_at),
+    photo_title: nullableText(s.photo_title ?? null),
+    photo_description: nullableText(s.photo_description ?? null),
+    photo_copy_revision: copyRevision(s.photo_copy_revision ?? 0),
   };
 }
 export function parseAssignmentPhoto(
@@ -235,6 +245,16 @@ export function photoGateway(
       const reserved = checked(data);
       if (reserved.capture_kind !== context.captureKind) throw new Error('Photo account changed.');
       return reserved;
+    },
+    async saveCopy(id, revision, copy) {
+      const { data, error } = await client.rpc('set_submission_copy', {
+        submission_id: id,
+        expected_revision: revision,
+        requested_title: copy.title,
+        requested_description: copy.description,
+      });
+      if (error) throw error;
+      return checked(data);
     },
     async preview(submission, signal) {
       if (signal?.aborted) throw new Error('Photo request cancelled.');

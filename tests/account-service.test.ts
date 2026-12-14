@@ -19,7 +19,7 @@ it('binds the onboarding RPC to the captured session instead of a later shared-c
     'captured-session-token',
   );
   expect(mockRpc).toHaveBeenCalledWith(
-    'complete_onboarding',
+    'complete_onboarding_automatic',
     expect.objectContaining({ p_username: 'learner' }),
   );
   expect(mockHeader).toHaveBeenCalledWith('Authorization', 'Bearer captured-session-token');

@@ -1,3 +1,4 @@
+import { readPhotoCopy, type DisplayPhotoCopy } from './photo-copy';
 import { boundedFetch } from '@/lib/http';
 import { imageMemory } from '@/lib/image-memory';
 import { serverScope } from '@/lib/server-cache';
@@ -12,15 +13,16 @@ import {
   type RatingSummary,
 } from '@/features/ratings/rating';
 
-export type FeedItem = RatingSummary & {
-  id: string;
-  targetTerm: string;
-  referenceTerm: string;
-  cefrLevel: CefrLevel;
-  username: string;
-  avatarId: string | null;
-  submittedAt: string;
-};
+export type FeedItem = RatingSummary &
+  DisplayPhotoCopy & {
+    id: string;
+    targetTerm: string;
+    referenceTerm: string;
+    cefrLevel: CefrLevel;
+    username: string;
+    avatarId: string | null;
+    submittedAt: string;
+  };
 export type FeedCursor = { time: string; id: string };
 export type FeedPage = { items: FeedItem[]; hasMore: boolean };
 export type FeedPhotos = { items: FeedItem[]; photos: Record<string, string> };
@@ -190,7 +192,18 @@ export function feedGateway(
         throw new RatingUnavailable('Public photos are unavailable.');
       if (error) throw error;
       const authorized = parseFeedPhotos(data, identity, ids, config.url);
-      const resolved = await memory.resolve(authorized.photos, signal, started + 55000);
+      const copy = await readPhotoCopy(
+        client,
+        authorized.items.map((item) => item.id),
+        signal,
+      );
+      authorized.items = authorized.items
+        .filter((item) => copy.has(item.id))
+        .map((item) => ({ ...item, ...copy.get(item.id) }));
+      const permittedPhotos = Object.fromEntries(
+        authorized.items.map((item) => [item.id, authorized.photos[item.id]]),
+      );
+      const resolved = await memory.resolve(permittedPhotos, signal, started + 55000);
       const photos: Record<string, string> = {};
       for (const item of authorized.items) {
         const uri = resolved[item.id];

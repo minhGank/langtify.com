@@ -1,5 +1,16 @@
 # Phase 10 data model
 
+## QA35/36 additive schema
+
+`user_language_profiles.timezone_automatic` defaults false for existing explicit
+preferences; automatic onboarding opts in atomically. New authenticated Settings/sync
+RPCs retain existing timezone validation and notification triggers. Historical dates
+are never recalculated. `submissions.photo_title`, `photo_description` and
+`photo_copy_revision` add optional plain-text composition, bounded to 80/1,000
+characters and writable only through an owner-derived pending-upload RPC. Completed
+text reads reuse owner/Discover visibility, blocks and moderation. See
+[QA35_36_TIMEZONE_PHOTO_COMPOSITION.md](QA35_36_TIMEZONE_PHOTO_COMPOSITION.md).
+
 The authorized [QA3 search and native navigation pass](QA3_SEARCH_NAVIGATION.md)
 adds catalog Search/Explore and controlled public examples, a native post route,
 compact semantic rating and profile/comment presentation corrections. Existing

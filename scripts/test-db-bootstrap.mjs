@@ -92,6 +92,35 @@ try {
     .filter((file) => file.endsWith('.sql') && file > auditName)
     .sort()) {
     const sql = await readFile(new URL(file, migrations), 'utf8');
+    if (
+      file === '20261213000000_photo_composition.sql' ||
+      file === '20261213010000_device_timezone.sql'
+    ) {
+      const existing = `select jsonb_build_object(
+        'submissions',(select jsonb_agg(to_jsonb(s)-array['photo_title','photo_description','photo_copy_revision'] order by id) from public.submissions s),
+        'learning',(select jsonb_agg(to_jsonb(l)-'timezone_automatic' order by id) from public.user_language_profiles l),
+        'days',(select jsonb_agg(to_jsonb(d) order by user_id,local_date) from private.practice_days d),
+        'xp',(select jsonb_agg(to_jsonb(x) order by id) from public.xp_events x));`;
+      const before = await execute(existing, database);
+      await execute(sql, database);
+      assert.equal(
+        await execute(existing, database),
+        before,
+        'QA35/36 additive install preserves existing data',
+      );
+      const snapshot = `select jsonb_build_object('photos',(select jsonb_agg(to_jsonb(s) order by id) from public.submissions s),'learning',(select jsonb_agg(to_jsonb(l) order by id) from public.user_language_profiles l));`;
+      const after = await execute(snapshot, database);
+      await execute(sql, database);
+      assert.equal(
+        await execute(snapshot, database),
+        after,
+        'QA35/36 replay preserves new columns too',
+      );
+      console.log(
+        `PASS: ${file} installs/replays over existing records without rewriting photos, learning settings, activity days or XP`,
+      );
+      continue;
+    }
     if (file === '20261212000000_learning_journey.sql') {
       const historyOwner = randomUUID();
       await execute(

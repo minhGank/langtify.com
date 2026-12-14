@@ -4,6 +4,9 @@ export const photoUser = '45000000-0000-4000-8000-000000000001';
 export const photoAssignment = '45000000-0000-4000-8000-000000000002';
 export function makeSubmission(overrides: Partial<Submission> = {}): Submission {
   return {
+    photo_title: null,
+    photo_description: null,
+    photo_copy_revision: 0,
     capture_kind: 'daily',
     id: '45000000-0000-4000-8000-000000000003',
     user_id: photoUser,
@@ -56,6 +59,26 @@ export function photoFixture(
       };
       return saved.submission!;
     }),
+    saveCopy: jest.fn(
+      async (_id: string, revision: number, copy: { title: string; description: string }) => {
+        if (!saved.submission) throw new Error('Missing fixture submission.');
+        if (
+          (saved.submission.photo_title ?? '') === copy.title &&
+          (saved.submission.photo_description ?? '') === copy.description
+        )
+          return saved.submission;
+        if (saved.submission.photo_copy_revision !== revision)
+          throw new Error('photo_copy_conflict');
+        const row = {
+          ...saved.submission,
+          photo_title: copy.title || null,
+          photo_description: copy.description || null,
+          photo_copy_revision: revision + 1,
+        };
+        saved = { ...saved, submission: row };
+        return row;
+      },
+    ),
     preview: jest.fn(async (): Promise<string | null> =>
       uploaded ? 'https://example.test/signed-photo' : null,
     ),
@@ -64,6 +87,7 @@ export function photoFixture(
     }),
     finalize: jest.fn(async (_id: string, visibility: 'private' | 'public') => {
       const row = makeSubmission({
+        ...saved.submission,
         capture_kind: saved.captureKind,
         status: 'completed',
         submitted_at: '2026-09-12T13:00:00Z',
@@ -74,6 +98,7 @@ export function photoFixture(
     }),
     visibility: jest.fn(async (_id: string, visibility: 'private' | 'public') => {
       const row = makeSubmission({
+        ...saved.submission,
         capture_kind: saved.captureKind,
         status: 'completed',
         submitted_at: '2026-09-12T13:00:00Z',

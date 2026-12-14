@@ -1,3 +1,4 @@
+import { PhotoCopy } from '@/features/photos/photo-copy';
 import { useMemo, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -97,6 +98,7 @@ export function PostDetail({
             {displayTerm(item.referenceTerm)}
           </AppText>
         </View>
+        <PhotoCopy {...item} />
         <PostAuthor
           username={item.username}
           uri={

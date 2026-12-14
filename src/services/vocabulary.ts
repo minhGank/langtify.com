@@ -1,3 +1,4 @@
+import { readPhotoCopy, type DisplayPhotoCopy } from './photo-copy';
 import { boundedFetch } from '@/lib/http';
 import { createClient } from '@supabase/supabase-js';
 import { isCefrLevel, type CefrLevel } from '@/features/onboarding/validation';
@@ -7,7 +8,7 @@ import { PHOTO_BUCKET } from './submissions';
 import { imageMemory } from '@/lib/image-memory';
 import { serverScope } from '@/lib/server-cache';
 
-export type Capture = {
+export type Capture = DisplayPhotoCopy & {
   id: string;
   conceptId: string;
   assignmentId: string;
@@ -161,7 +162,17 @@ export function vocabularyGateway(
       if (signal) request.abortSignal(signal);
       const { data, error } = await request;
       if (error) throw error;
-      return parseVocabularyPage(data, userId, query.conceptId, query.visibility);
+      const page = parseVocabularyPage(data, userId, query.conceptId, query.visibility);
+      const ids = [
+        ...page.items.map((item) => item.id),
+        ...(page.concept ? [page.concept.id] : []),
+      ];
+      const copy = await readPhotoCopy(client, ids, signal);
+      return {
+        ...page,
+        items: page.items.map((item) => ({ ...item, ...copy.get(item.id) })),
+        concept: page.concept ? { ...page.concept, ...copy.get(page.concept.id) } : null,
+      };
     },
     async previews(ids, signal) {
       if (!ids.length) return {};

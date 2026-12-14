@@ -1,3 +1,5 @@
+import { getCalendars } from 'expo-localization';
+
 export const cefrOptions = [
   { value: 'A1', label: 'Beginner' },
   { value: 'A2', label: 'Elementary' },
@@ -14,7 +16,8 @@ export function normalizeUsername(value: string) {
   return value.trim().toLowerCase();
 }
 export function isValidTimezone(value: string) {
-  if (value !== 'UTC' && !value.includes('/')) return false;
+  if (value === 'UTC') return true;
+  if (!value.includes('/')) return false;
   if (value.startsWith('posix/') || value.startsWith('right/')) return false;
   try {
     new Intl.DateTimeFormat('en', { timeZone: value }).format();
@@ -23,13 +26,26 @@ export function isValidTimezone(value: string) {
     return false;
   }
 }
-export function detectTimezone() {
+// Permission-free calendar settings, never GPS. The installed SDK 58 native
+// getCalendars function reads the current calendar on each call; reread it on
+// foreground rather than retaining the startup value. Intl supports web/fallback.
+export function detectedTimezone(): string | null {
   try {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return isValidTimezone(timezone) ? timezone : '';
+    const zone = getCalendars()[0]?.timeZone;
+    if (zone && isValidTimezone(zone)) return zone;
   } catch {
-    return '';
+    /* Try the platform Intl implementation below. */
   }
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (isValidTimezone(zone)) return zone;
+  } catch {
+    /* Missing settings must not block signup or overwrite saved settings. */
+  }
+  return null;
+}
+export function detectTimezone() {
+  return detectedTimezone() ?? 'UTC';
 }
 export type OnboardingInput = {
   username: string;

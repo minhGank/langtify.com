@@ -1,3 +1,5 @@
+import { FormField } from '@/components/ui/form-field';
+import { PhotoCopy, practicePlaceholder } from './photo-copy';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -10,6 +12,7 @@ import { PhotoOptions } from './photo-options';
 
 export function PhotoPreview({
   state,
+  language,
   onTakePhoto,
   onRetake,
   onChooseLibrary,
@@ -17,6 +20,7 @@ export function PhotoPreview({
   choosing = false,
 }: {
   state: ReturnType<typeof useAssignmentPhoto>;
+  language?: string;
   onTakePhoto: () => void;
   onRetake: () => void;
   onChooseLibrary?: () => void;
@@ -99,6 +103,46 @@ export function PhotoPreview({
           />
         )}
       </View>
+      {preview && !deleting && !completed ? (
+        <View style={{ gap: 16 }}>
+          <AppText variant="heading">Describe your photo</AppText>
+          <AppText variant="caption">
+            Try a sentence in your learning language. A photo on its own is welcome too.
+          </AppText>
+          <FormField
+            label="Title (optional)"
+            value={state.copy.title}
+            maxLength={80}
+            editable={!state.busy}
+            onChangeText={(value) => state.updateCopy('title', value)}
+            placeholder="Give your photo a title"
+          />
+          <FormField
+            label="Description (optional)"
+            value={state.copy.description}
+            maxLength={1000}
+            editable={!state.busy}
+            multiline
+            textAlignVertical="top"
+            style={{ minHeight: 132 }}
+            onChangeText={(value) => state.updateCopy('description', value)}
+            placeholder={practicePlaceholder(language, state.data?.targetTerm ?? '')}
+          />
+          {state.copyConflict ? (
+            <Button
+              label="Review saved text"
+              variant="secondary"
+              disabled={state.busy}
+              onPress={state.useSavedCopy}
+            />
+          ) : null}
+        </View>
+      ) : completed ? (
+        <PhotoCopy
+          photoTitle={submission.photo_title}
+          photoDescription={submission.photo_description}
+        />
+      ) : null}
       {deleting ? (
         <>
           <AppText>

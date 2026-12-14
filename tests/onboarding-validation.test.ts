@@ -1,3 +1,4 @@
+import * as localization from 'expo-localization';
 import {
   detectTimezone,
   isCefrLevel,
@@ -47,11 +48,15 @@ it.each(['', '+02:00', 'Mars/Olympus', 'EST', 'posix/Europe/Paris'])(
   'rejects invalid timezone %s',
   (zone) => expect(isValidTimezone(zone)).toBe(false),
 );
-it('requires manual timezone input if the device cannot detect it', () => {
+it('uses UTC if both timezone APIs are unavailable', () => {
   const spy = jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => {
     throw new Error('Unavailable');
   });
-  expect(detectTimezone()).toBe('');
+  const native = jest.spyOn(localization, 'getCalendars').mockImplementation(() => {
+    throw new Error('Unavailable');
+  });
+  expect(detectTimezone()).toBe('UTC');
+  native.mockRestore();
   spy.mockRestore();
 });
 it('requires matching persisted profile, learning record and completion', () => {
@@ -81,4 +86,26 @@ it('trusts the database timezone validation when the device has older timezone d
   } finally {
     spy.mockRestore();
   }
+});
+
+it('uses the native SDK calendar and falls back safely if neither API has a valid zone', () => {
+  const base = {
+    calendar: null,
+    uses24hourClock: true,
+    firstWeekday: 1,
+    timeZone: 'UTC',
+  };
+  const intl = jest
+    .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+    .mockImplementation(() => {
+      throw new Error('Unavailable');
+    });
+  const native = jest
+    .spyOn(localization, 'getCalendars')
+    .mockReturnValue([{ ...base, timeZone: 'Europe/Paris' }]);
+  expect(detectTimezone()).toBe('Europe/Paris');
+  native.mockReturnValue([{ ...base, timeZone: 'Mars/Olympus' }]);
+  expect(detectTimezone()).toBe('UTC');
+  native.mockRestore();
+  intl.mockRestore();
 });

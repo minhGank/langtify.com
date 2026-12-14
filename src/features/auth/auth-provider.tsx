@@ -1,3 +1,4 @@
+import { DeviceTimezoneSync } from './device-timezone-sync';
 import { createContext, useContext, useEffect, type PropsWithChildren } from 'react';
 import { AppState, Platform } from 'react-native';
 
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider value={state}>
       <OAuthBridge />
+      <DeviceTimezoneSync />
       {children}
     </AuthContext.Provider>
   );

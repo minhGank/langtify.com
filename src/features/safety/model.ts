@@ -48,6 +48,8 @@ export type Report = {
   comment?: string;
 };
 export type ModerationCase = {
+  photoTitle?: string | null;
+  photoDescription?: string | null;
   report: Report;
   submissionExists: boolean;
   userExists: boolean;
