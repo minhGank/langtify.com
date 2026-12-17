@@ -39,6 +39,9 @@ export async function runNotificationJob(store: NotificationStore, provider: Pus
     recordFailures: 0,
     receiptsChecked: 0,
     receiptFailures: 0,
+    receiptRejected: 0,
+    receiptMissing: 0,
+    providerCredentialFailures: 0,
   };
   const claimed = await store.claim();
   counts.attempted = claimed.attempts.length;
@@ -59,6 +62,16 @@ export async function runNotificationJob(store: NotificationStore, provider: Pus
         } catch {
           ticket = { state: 'uncertain', error: 'NetworkError' };
         }
+        if (
+          [
+            'UNAUTHORIZED',
+            'InvalidCredentials',
+            'MismatchSenderId',
+            'HTTP_401',
+            'HTTP_403',
+          ].includes(ticket.error ?? '')
+        )
+          counts.providerCredentialFailures++;
         if (ticket.state === 'ticket_accepted') counts.ticketAccepted++;
         else if (ticket.state === 'send_rejected') counts.rejected++;
         else counts.uncertain++;
@@ -77,7 +90,15 @@ export async function runNotificationJob(store: NotificationStore, provider: Pus
       await Promise.all(
         targets.map(async (target) => {
           const receipt = receipts.get(target.ticketId);
-          if (!receipt) return;
+          if (!receipt) {
+            counts.receiptMissing++;
+            return;
+          }
+          if (receipt.status === 'error') counts.receiptRejected++;
+          if (
+            ['UNAUTHORIZED', 'InvalidCredentials', 'MismatchSenderId'].includes(receipt.error ?? '')
+          )
+            counts.providerCredentialFailures++;
           counts.receiptsChecked++;
           try {
             await store.receipt(target, receipt);

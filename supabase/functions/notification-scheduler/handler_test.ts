@@ -1,5 +1,7 @@
+import { reportFields } from './counts.ts';
 import { schedulerHandler } from './handler.ts';
 const counts = {
+  ...Object.fromEntries(reportFields.map((key) => [key, 0])),
   attempted: 1,
   ticketAccepted: 1,
   rejected: 0,

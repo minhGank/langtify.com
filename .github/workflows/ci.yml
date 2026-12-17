@@ -122,6 +122,7 @@ jobs:
           npm run db:test:avatars
           npm run db:test:notifications
           npm run db:test:notification-sender
+          npm run db:test:notification-isolation
           npm run db:test:cleanup
       - name: Database lint
         run: npx supabase db lint --local --level warning --fail-on warning

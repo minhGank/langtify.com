@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { execute, query } from './lib/local-db.mjs';
+import { prepareNotificationMigration } from './prepare-dev-notification-migration.mjs';
 
 const database = `langtify_audit_${randomUUID().replaceAll('-', '')}`;
 const migrations = new URL('../supabase/migrations/', import.meta.url);
@@ -96,7 +97,8 @@ try {
       file === '20261213000000_photo_composition.sql' ||
       file === '20261213010000_device_timezone.sql' ||
       file === '20261213020000_social_notifications.sql' ||
-      file === '20261213030000_social_push.sql'
+      file === '20261213030000_social_push.sql' ||
+      file === '20261216000000_notification_delivery_safety.sql'
     ) {
       const existing = `select jsonb_build_object(
         'submissions',(select jsonb_agg(to_jsonb(s)-array['photo_title','photo_description','photo_copy_revision'] order by id) from public.submissions s),
@@ -104,7 +106,38 @@ try {
         'days',(select jsonb_agg(to_jsonb(d) order by user_id,local_date) from private.practice_days d),
         'xp',(select jsonb_agg(to_jsonb(x) order by id) from public.xp_events x));`;
       const before = await execute(existing, database);
-      await execute(sql, database);
+      if (file === '20261216000000_notification_delivery_safety.sql') {
+        const versions = (await readdir(migrations))
+          .filter((f) => f.endsWith('.sql') && f < file)
+          .map((f) => f.slice(0, 14))
+          .sort();
+        await execute(
+          `create schema supabase_migrations;
+          create table supabase_migrations.schema_migrations(version text primary key,name text,statements text[]);
+          insert into supabase_migrations.schema_migrations(version) values ${versions.map((v) => `('${v}')`).join(',')};`,
+          database,
+        );
+        const plan = prepareNotificationMigration(
+          { project_ref: 'ssuyyrfncvyqsgkirvpq', migrations: versions },
+          sql,
+          versions,
+        );
+        await execute(plan, database);
+        assert.equal(
+          await execute('select mode from private.notification_delivery_control', database),
+          'paused',
+        );
+        assert.equal(
+          await execute(
+            "select count(*) from supabase_migrations.schema_migrations where version='20261216000000'",
+            database,
+          ),
+          '1',
+        );
+        const drift = await query(plan, database).result;
+        assert.notEqual(drift.code, 0);
+        assert.match(drift.error, /migration_history_drift/);
+      } else await execute(sql, database);
       assert.equal(
         await execute(existing, database),
         before,
@@ -124,6 +157,12 @@ try {
       const socialBefore = socialSnapshot ? await execute(socialSnapshot, database) : null;
 
       await execute(sql, database);
+      if (file === '20261216000000_notification_delivery_safety.sql')
+        assert.equal(
+          await execute('select mode from private.notification_delivery_control', database),
+          'paused',
+          'Replay must preserve the deployment pause',
+        );
       if (socialSnapshot)
         assert.equal(
           await execute(socialSnapshot, database),

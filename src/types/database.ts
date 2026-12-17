@@ -926,6 +926,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      dispatch_test_notification: {
+        Args: { operation: string; arguments?: Json };
+        Returns: Json;
+      };
+      notification_delivery_health: {
+        Args: { expected_mode: string };
+        Returns: Json;
+      };
       sync_push_installation_v2: {
         Args: {
           device_platform?: string;

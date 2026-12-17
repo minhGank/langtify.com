@@ -1,3 +1,4 @@
+import { projectCounts, reportFields } from './counts.ts';
 export function schedulerHandler(
   secret: string | undefined,
   prepare: () => Promise<unknown>,
@@ -14,24 +15,7 @@ export function schedulerHandler(
     try {
       const result = await prepare();
       // Explicit count projection: no tokens, recipients, words or provider bodies.
-      const fields = [
-        'attempted',
-        'ticketAccepted',
-        'rejected',
-        'uncertain',
-        'preparationFailures',
-        'recordFailures',
-        'receiptsChecked',
-        'receiptFailures',
-      ];
-      if (!result || typeof result !== 'object') throw new Error('Invalid result');
-      const counts: Record<string, number> = {};
-      for (const field of fields) {
-        const value: unknown = Reflect.get(result, field);
-        if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-          throw new Error('Invalid result');
-        counts[field] = value;
-      }
+      const counts = projectCounts(result, reportFields);
       return reply(counts);
     } catch {
       return reply({ error: 'notification_job_failed' }, 503);
