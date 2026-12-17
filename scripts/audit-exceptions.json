@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "scope": "unsigned-ci",
-  "reviewedOn": "2026-12-16",
+  "reviewedOn": "2026-12-17",
   "expiresInterpretation": "The previous two exceptions expired at 2026-10-21T00:00:00Z and were retired on 2026-12-02. No active exceptions or renewed expiry.",
   "scopeRestrictions": "Only the reviewed .github/workflows/ci.yml app job tests and unsigned exports, or their local reproduction. Never EAS builds or EAS custom workflow workers, signing, publishing, certificate validation or future release workflows. Known EAS worker markers are rejected. Configuration and dependency changes require re-review.",
   "maintenance": "Review changes before manually updating fingerprints/paths. Full lock SHA-256 freezes all ancestor paths, versions and peer/optional relationships. Remove entries when fixed; stale entries fail. No automatic hash refresh is run by CI.",
-  "lockSha256": "79bee454e2e6f3ab9779e9e9c1ad6b0ff899fe59f9e3f4f8e344b9068db76025",
+  "lockSha256": "66ce912f52ffb5dd24ab304324d92bfb668921f6bd97324d31f441c0c43c9dd6",
   "reviewedFiles": {
     ".github/workflows/ci.yml": "1f22bf96b747baf33eb0f3399dd032312a13fae3e85720bcc4a68f8f3cdad550",
-    "package.json": "e610e7de968ed32b7d258d850235e72a025adb7c3903d1b6564cfff6a75e8299",
+    "package.json": "cda501a8621080f9eb387639bd0f5c4f34d19d884122b33428465c6e22728eca",
     "app.json": "39610f04611d3429a90e321eaa8c62a85f55c74b79d79ac1bf4b594fdfc27b61",
     "app.config.js": "808d3731c3cdf27c8a14af1027b9943839ffdf08e1bd0c0ae06f97d2c5349ab6",
     "eas.json": "f13ea56253efd037d9233b4fe718bccc3c2f14910c9a8c6fac8a0f8ce7b18b3e",

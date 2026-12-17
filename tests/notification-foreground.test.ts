@@ -15,6 +15,7 @@ const notification: Notifications.Notification = {
     trigger: null,
     content: {
       title: null,
+      image: null,
       subtitle: null,
       body: null,
       sound: null,
