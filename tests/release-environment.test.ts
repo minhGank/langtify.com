@@ -5,6 +5,35 @@ import { backendConfiguration, DEV_URL, PRODUCTION_URL } from '../src/lib/backen
 import configure from '../app.config';
 
 const key = 'sb_publishable_release_test_fixture';
+it('resolves the Dev iPhone profile before remote EAS variables and without local dotenv', () => {
+  const profile = JSON.parse(readFileSync('eas.json', 'utf8')).build.development;
+  expect(profile.environment).toBe('development');
+  expect(profile.distribution).toBe('internal');
+  expect(profile.developmentClient).toBe(true);
+  expect(profile.env.EXPO_NO_DOTENV).toBe('1');
+  expect(profile.env.EXPO_PUBLIC_BACKEND_ENV).toBe('development');
+  expect(profile.env.EXPO_PUBLIC_SUPABASE_URL).toBe(DEV_URL);
+  expect(profile.env.EXPO_PUBLIC_SUPABASE_ANON_KEY).toMatch(/^sb_publishable_/);
+  const script = `
+    const configure = require('./app.config');
+    const result = configure({config: require('./app.json').expo});
+    const {backendConfiguration} = require('./src/lib/backend-environment');
+    const backend = backendConfiguration(process.env.EXPO_PUBLIC_BACKEND_ENV,
+      process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+    console.log(JSON.stringify({url: backend.config.url, bundle: result.ios.bundleIdentifier,
+      pushDisabled: result.extra.langtifyDisableIosPush === true}));
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    env: { ...profile.env, EAS_BUILD_PROFILE: 'development' },
+    encoding: 'utf8',
+  });
+  expect(result.status).toBe(0);
+  expect(JSON.parse(result.stdout)).toEqual({
+    url: DEV_URL,
+    bundle: 'com.langtify.app',
+    pushDisabled: false,
+  });
+});
 it('resolves Production from profile values alone before remote EAS variables are fetched', () => {
   const profile = JSON.parse(readFileSync('eas.json', 'utf8')).build.production;
   const script = `

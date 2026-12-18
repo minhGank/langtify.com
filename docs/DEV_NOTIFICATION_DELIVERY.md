@@ -4,6 +4,88 @@ Local safety implementation: December 16, 2026. Nothing in this task deploys a
 function/migration, changes secrets, creates a scheduler, toggles Expo security,
 sends notifications, creates credentials or starts a native build.
 
+On December 18, the owner chose Production TestFlight Build 3 for the first
+physical-device test instead of a separate Dev build. The Dev preparation below
+remains available but does not authorize recipient activation or a scheduler.
+
+## Dev device-test preparation — December 17, 2026
+
+The subsequent authorized preparation verified Dev `ssuyyrfncvyqsgkirvpq` healthy.
+The guarded sender is v6 after the approved secret updates; its source matches the
+reviewed implementation. The dedicated job key and Expo token remain server-only.
+The token is account-scoped with `VIEW` permission: authentication/project reading
+passed, but push-specific authorization still requires the controlled device test.
+Enhanced push security remains off. Production was not changed.
+
+- Database scope remains **paused**, allowlist **empty**, delivery rows **zero**,
+  and notification Cron jobs **zero**. All 15 paused RPC checks pass. Missing/wrong
+  job keys return 401; the correct key reaches the paused guard and returns 503.
+  Notification preferences/scheduling state are unchanged. No provider send ran.
+- A separate **Langtify Dev Notifications** Healthchecks monitor uses a one-minute
+  period and four-minute grace, with the existing owner email integration enabled.
+  Monitor-only pings tested a real missed heartbeat and an explicit failure;
+  both produced down transitions and Healthchecks reported email delivery.
+  Inbox receipt was not independently inspected. The monitor is now **paused**.
+  These events do not prove sender execution or device delivery. Existing Production
+  cleanup checks were not changed. No recurring notification scheduler was created.
+  Find the check in the owner's [Healthchecks project dashboard](https://healthchecks.io/projects/983a1c2a-2a26-40c9-b177-d3da572d1395/checks/).
+  Its ping URL remains in Healthchecks; do not put it in Git or public app variables.
+- EAS project `38e4505e-b9cf-42d0-a1b3-5e44a5186b65` now has the three public backend
+  variables in **development only**. The existing Dev publishable key was retrieved
+  through Supabase's project configuration and authenticated against the Dev API.
+  Production/account-wide variables and existing credentials are unchanged.
+  `build.development.env` also supplies those public values plus `EXPO_NO_DOTENV=1`,
+  because initial app-config evaluation precedes EAS cloud-variable loading.
+  Local `expo start` behavior and `.env.local` are unchanged. The Production profile
+  is unchanged. Only the reviewed `eas.json` audit fingerprint was updated; no audit
+  exception or threshold was changed.
+- The standard `npx eas-cli@28.2.0 config --platform ios --profile development
+--non-interactive --json` resolves without manually exporting backend variables:
+  Dev URL, bundle `com.langtify.app`, internal distribution, Debug development client.
+  Do not paste its full JSON into public logs. Unsigned introspection includes
+  `aps-environment=development`, with Personal Team push removal disabled.
+- Read-only EAS metadata associates the existing APNs key and App Store profile with
+  Apple team `4MK77MH5GL`. EAS lists **zero registered devices** and no internal/ad-hoc
+  provisioning profile. No Apple login, device registration, credential replacement
+  or build was performed. Actual signed entitlements/profile compatibility remain
+  a build-artifact/device check; unsigned introspection alone does not prove them.
+
+Next manual device step:
+
+```sh
+cd /Applications/langtify.com
+npx eas-cli@28.2.0 device:create
+```
+
+Choose the existing account/team `4MK77MH5GL` and website registration. Open its URL
+or QR code in Safari on the test iPhone and follow the device-registration profile
+instructions. Confirm registration with
+`npx eas-cli@28.2.0 device:list --apple-team-id 4MK77MH5GL`.
+Registration with EAS is distinct from adding the device to Apple's provisioning
+profile. The later approved internal build needs an ad-hoc profile including that
+device; reuse the existing distribution certificate and APNs key where valid.
+Do not create/revoke credentials or start a build in this preparation task. See
+[Expo internal distribution](https://docs.expo.dev/build/internal-distribution/).
+
+The Dev and TestFlight profiles currently share `com.langtify.app`; they cannot be
+installed side by side on one iPhone. Plan the switch deliberately, use disposable
+Dev credentials, and verify the Dev target before exercising notifications. The
+test still requires an approved native build, verified signed entitlements,
+disposable-recipient enrollment and a short explicitly approved delivery window.
+Resume this monitor only for that test; use its ping URL with the existing invoker.
+No recurring job is required for the first one-shot push/receipt test.
+
+Verification: `npm run check` passes (1,123 tests / 100 suites), including the new
+Dev early-config regression. The initial sandboxed run could not bind the local
+vocabulary test server; the complete rerun with loopback access passed. Expo Doctor
+passes 20/20, SDK dependencies are compatible, and Dev iOS/Android/web exports with
+source maps pass. Credential scanning covers 750 source/config/export files and two
+decoded Hermes bundles. Seven invoker/migration-plan tests and 22 audit-policy tests
+pass. The unchanged unsigned audit gate passes with **0 critical, 0 high and 23
+moderate** findings reported (glob/minimatch/semver and affected tooling parents).
+This is not signing/release-security clearance. Review progress and protected local
+environment files remain unchanged; no commit or push was performed.
+
 ## Implemented boundary
 
 `20261216000000_notification_delivery_safety.sql` follows the four QA35/36/social

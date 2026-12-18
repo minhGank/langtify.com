@@ -6,8 +6,10 @@
       "distribution": "internal",
       "environment": "development",
       "env": {
+        "EXPO_NO_DOTENV": "1",
         "EXPO_PUBLIC_BACKEND_ENV": "development",
-        "EXPO_PUBLIC_SUPABASE_URL": "https://ssuyyrfncvyqsgkirvpq.supabase.co"
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ssuyyrfncvyqsgkirvpq.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_9I4_tZI-lugKJmW0q6wqhQ_icmZa-1r"
       },
       "ios": { "buildConfiguration": "Debug" },
       "android": { "gradleCommand": ":app:assembleDebug" }
