@@ -9,7 +9,7 @@
   "reviewedFiles": {
     ".github/workflows/ci.yml": "1f22bf96b747baf33eb0f3399dd032312a13fae3e85720bcc4a68f8f3cdad550",
     "package.json": "cda501a8621080f9eb387639bd0f5c4f34d19d884122b33428465c6e22728eca",
-    "app.json": "39610f04611d3429a90e321eaa8c62a85f55c74b79d79ac1bf4b594fdfc27b61",
+    "app.json": "2dc75709d0b5e324d617be310543c75247ada39dd25d04b6fa9966491b4d3aa3",
     "app.config.js": "808d3731c3cdf27c8a14af1027b9943839ffdf08e1bd0c0ae06f97d2c5349ab6",
     "eas.json": "65bff2c44da4f44c843b6459afa4c37d9d01b17d8ab2c36e27d87d4d4def1f22",
     "plugins/with-release-environment.js": "cf5ef22ca097fa9dec33081cf76900ab0119a2258dacc889cb8750801095fc01",
