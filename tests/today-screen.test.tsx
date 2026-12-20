@@ -58,6 +58,9 @@ it('renders linked vocabulary cards and accessible replacement actions', async (
   await render(<TodayScreen />);
   expect(await screen.findByText('La fenêtre')).toBeVisible();
   expect(screen.getByText('Window')).toBeVisible();
+  for (const word of ['la fenêtre', 'un embouteillage', 'bondé']) {
+    expect(screen.getByRole('button', { name: `Listen to ${word}` })).toBeVisible();
+  }
   expect(screen.getByText('Review · A2')).toBeVisible();
   expect(screen.getByText('Target · B1')).toBeVisible();
   expect(screen.getByText('Stretch · B2')).toBeVisible();

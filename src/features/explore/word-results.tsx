@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { useCallback, useMemo, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -112,34 +113,37 @@ export function WordResults({
       refreshing={query.loading && !!query.data}
       onRefresh={refresh}
       renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Explore ${displayTerm(item.targetTerm)}`}
-          onPress={() =>
-            router.push({ pathname: '/explore-concept', params: { conceptId: item.conceptId } })
-          }
-          style={({ pressed }) => [
-            styles.row,
-            {
-              borderBottomColor: colors.border,
-              backgroundColor: pressed ? colors.surfaceMuted : undefined,
-            },
-          ]}
-        >
-          <View style={styles.term}>
-            <AppText variant="heading">{displayTerm(item.targetTerm)}</AppText>
-            <AppText variant="subtitle">{item.referenceTerm}</AppText>
-          </View>
-          <View style={[styles.level, { backgroundColor: colors.surfaceMuted }]}>
-            <AppText variant="label">{item.cefrLevel}</AppText>
-          </View>
-          <Ionicons
-            name="chevron-forward"
-            size={18}
-            color={colors.textSecondary}
-            accessible={false}
-          />
-        </Pressable>
+        <View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Explore ${displayTerm(item.targetTerm)}`}
+            onPress={() =>
+              router.push({ pathname: '/explore-concept', params: { conceptId: item.conceptId } })
+            }
+            style={({ pressed }) => [
+              styles.row,
+              {
+                borderBottomColor: colors.border,
+                backgroundColor: pressed ? colors.surfaceMuted : undefined,
+              },
+            ]}
+          >
+            <View style={styles.term}>
+              <AppText variant="heading">{displayTerm(item.targetTerm)}</AppText>
+              <AppText variant="subtitle">{item.referenceTerm}</AppText>
+            </View>
+            <View style={[styles.level, { backgroundColor: colors.surfaceMuted }]}>
+              <AppText variant="label">{item.cefrLevel}</AppText>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.textSecondary}
+              accessible={false}
+            />
+          </Pressable>
+          <VocabularyPronunciation word={item.targetTerm} languageId={identity.targetLanguageId} />
+        </View>
       )}
       ListEmptyComponent={
         <SearchEmpty

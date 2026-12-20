@@ -261,10 +261,17 @@ it('does not expose the old account preview when the account-scoped screen remou
 });
 
 it('unmounts the camera in the background and restores it on resume', async () => {
-  let onState: (state: 'active' | 'background') => void = () => {};
+  const listeners = new Set<(state: 'active' | 'background') => void>();
+  const onState = (state: 'active' | 'background') => {
+    for (const listener of [...listeners]) listener(state);
+  };
   const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, listener) => {
-    onState = listener;
-    return { remove: jest.fn() };
+    listeners.add(listener);
+    return {
+      remove: () => {
+        listeners.delete(listener);
+      },
+    };
   });
   await render(
     <PhotoContent userId={photoUser} assignmentId={photoAssignment} token="test-token" />,

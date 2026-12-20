@@ -100,6 +100,7 @@ it('presents missing words first with dates and a clear camera-first historical 
   await render(<PastWordsScreen />);
   await screen.findByText('La fenêtre');
   expect(screen.getByText('Window · A1')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Listen to la fenêtre' })).toBeVisible();
   expect(screen.getByText('Still to capture')).toBeVisible();
   expect(screen.getByText('No photo yet')).toBeVisible();
   expect(screen.queryByText('+10 XP')).toBeNull();

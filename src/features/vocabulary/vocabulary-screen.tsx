@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { PhotoCopy } from '@/features/photos/photo-copy';
 import { displayTerm } from '@/utils/display-term';
 import { TabHeading } from '@/components/ui/tab-heading';
@@ -227,6 +228,11 @@ export function VocabularyContent({
             {conceptId && state.data?.concept && (
               <View style={styles.heading}>
                 <AppText variant="title">{displayTerm(state.data.concept.targetTerm)}</AppText>
+                <VocabularyPronunciation
+                  word={state.data.concept.targetTerm}
+                  languageId={state.data.concept.targetLanguageId}
+                  assignmentId={state.data.concept.assignmentId}
+                />
                 <AppText>
                   {displayTerm(state.data.concept.referenceTerm)} · {state.data.concept.cefrLevel}
                 </AppText>
@@ -475,6 +481,13 @@ function CaptureCard({
           </View>
         </View>
       </Pressable>
+      <View style={styles.caption}>
+        <VocabularyPronunciation
+          word={capture.targetTerm}
+          languageId={capture.targetLanguageId}
+          assignmentId={capture.assignmentId}
+        />
+      </View>
       {((!uri && !pending) || (uri && failed === uri)) && (
         <View style={styles.reload}>
           <Button label="Reload photo" variant="ghost" onPress={reload} />

@@ -1,4 +1,4 @@
-import { vocabularyGateway } from '@/services/vocabulary';
+import { vocabularyGateway, parseVocabularyPage } from '@/services/vocabulary';
 
 jest.mock('@/lib/supabase', () => ({ requireSupabase: jest.fn() }));
 
@@ -124,4 +124,24 @@ it('sends an owner visibility filter and rejects a mismatched server page instea
     'get_my_vocabulary',
     expect.objectContaining({ requested_visibility: 'public' }),
   );
+});
+
+it('keeps each capture’s historical language instead of inferring it from current preferences', () => {
+  const first = { ...item, target_language_id: 'old-language' };
+  const second = { ...item, id: 'second', target_language_id: 'other-language' };
+  const page = parseVocabularyPage(
+    {
+      user_id: 'owner',
+      items: [first, second],
+      concept: first,
+      has_more: false,
+      total_concepts: 1,
+    },
+    'owner',
+  );
+  expect(page.items.map((capture) => capture.targetLanguageId)).toEqual([
+    'old-language',
+    'other-language',
+  ]);
+  expect(page.concept?.targetLanguageId).toBe('old-language');
 });

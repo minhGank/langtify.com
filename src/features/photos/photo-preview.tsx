@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { FormField } from '@/components/ui/form-field';
 import { PhotoCopy, practicePlaceholder } from './photo-copy';
 import { useEffect, useState } from 'react';
@@ -90,6 +91,12 @@ export function PhotoPreview({
       <View style={styles.context}>
         <View style={{ flex: 1, gap: 4 }}>
           <AppText variant="heading">{displayTerm(state.data?.targetTerm ?? '')}</AppText>
+          {state.data && (
+            <VocabularyPronunciation
+              word={state.data.targetTerm}
+              languageId={state.data.targetLanguageId}
+            />
+          )}
           <AppText style={{ color: colors.textSecondary }}>
             {displayTerm(state.data?.referenceTerm ?? '')}
           </AppText>

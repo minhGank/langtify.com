@@ -284,6 +284,7 @@ it('opens existing photo management from a concept capture without copying delet
   mockParams = { conceptId };
   await render(<VocabularyScreen detail />);
   expect(await screen.findByText('3 photos')).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Listen to le chien' })).toHaveLength(2);
   await fireEvent.press(screen.getByRole('button', { name: /^Open photo: Le chien\./ }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/photo',

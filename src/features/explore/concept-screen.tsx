@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -194,6 +195,10 @@ function ConceptExamples({
           </AppText>
           <AppText variant="title">{displayTerm(item.targetTerm)}</AppText>
           <AppText variant="subtitle">{item.referenceTerm}</AppText>
+          <VocabularyPronunciation
+            word={item.targetTerm}
+            languageId={snapshotLanguageId ?? identity.targetLanguageId}
+          />
           <AppText variant="heading" style={styles.examplesTitle}>
             In photos{wordLanguage !== language ? ` · ${language}` : ''}
           </AppText>

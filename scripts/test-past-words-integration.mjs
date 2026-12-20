@@ -131,6 +131,24 @@ try {
   const word = older.words[0];
   assert.equal((await rpc(owner.client, 'get_my_past_words')).items.length, 6);
   assert.deepEqual((await rpc(viewer.client, 'get_my_past_words')).items, []);
+  const pronunciation = await owner.client
+    .from('daily_challenge_words')
+    .select('target_language_id')
+    .eq('id', word.id)
+    .maybeSingle();
+  assert.ifError(pronunciation.error);
+  assert.equal(pronunciation.data.target_language_id, target);
+  const foreignPronunciation = await viewer.client
+    .from('daily_challenge_words')
+    .select('target_language_id')
+    .eq('id', word.id)
+    .maybeSingle();
+  assert.ifError(foreignPronunciation.error);
+  assert.equal(foreignPronunciation.data, null);
+  console.log(
+    'PASS: historical pronunciation reads the immutable assignment language under existing owner-only RLS',
+  );
+
   for (const assignment of [today.words[0].id, randomUUID(), word.vocabulary_term_id])
     assert(
       (await owner.client.rpc('reserve_historical_submission', { assignment_id: assignment }))

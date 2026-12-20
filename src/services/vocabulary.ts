@@ -14,6 +14,7 @@ export type Capture = DisplayPhotoCopy & {
   assignmentId: string;
   targetTerm: string;
   referenceTerm: string;
+  targetLanguageId?: string;
   cefrLevel: CefrLevel;
   submittedAt: string;
   visibility: 'private' | 'public';
@@ -71,6 +72,9 @@ function capture(value: unknown): Capture {
     assignmentId: text(row.assignment_id),
     targetTerm: text(row.target_term),
     referenceTerm: text(row.reference_term),
+    ...(typeof row.target_language_id === 'string'
+      ? { targetLanguageId: row.target_language_id }
+      : {}),
     cefrLevel: level,
     submittedAt: text(row.submitted_at),
     visibility: row.visibility === 'public' ? 'public' : 'private',

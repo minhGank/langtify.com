@@ -152,3 +152,17 @@ it('propagates controlled backend failures without inventing a challenge', async
     message: 'insufficient_vocabulary',
   });
 });
+
+it('retains the assignment language for pronunciation after learning preferences change', () => {
+  const data = makeChallengePayload();
+  const language = '00000000-0000-4000-8000-000000000002';
+  const withLanguages = {
+    ...data,
+    words: data.words.map((word) => ({ ...word, target_language_id: language })),
+  };
+  const parsed = parseChallenge(withLanguages, {
+    userId: data.challenge.user_id,
+    learningId: data.challenge.user_language_profile_id,
+  });
+  expect(parsed.words.every((word) => word.targetLanguageId === language)).toBe(true);
+});

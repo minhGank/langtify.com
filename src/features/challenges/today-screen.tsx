@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { displayTerm } from '@/utils/display-term';
 import { TabHeading } from '@/components/ui/tab-heading';
 import { useCallback, useMemo } from 'react';
@@ -232,6 +233,11 @@ function WordCard({
           />
         </Pressable>
       </MotionView>
+      <VocabularyPronunciation
+        word={word.targetTerm}
+        languageId={word.targetLanguageId}
+        assignmentId={word.id}
+      />
       {word.photoGuidance && (
         <PhotoGuidance
           key={word.id}

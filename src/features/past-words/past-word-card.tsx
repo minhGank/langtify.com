@@ -1,3 +1,4 @@
+import { VocabularyPronunciation } from '@/features/pronunciation/vocabulary-pronunciation';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -28,6 +29,7 @@ export function PastWordCard({ word }: { word: PastWord }) {
           {displayTerm(word.referenceTerm)} · {word.cefrLevel}
         </AppText>
       </View>
+      <VocabularyPronunciation word={word.targetTerm} assignmentId={word.assignmentId} />
       <View style={styles.state}>
         <Ionicons
           name={completed ? 'checkmark-circle' : deleting ? 'time-outline' : 'camera-outline'}

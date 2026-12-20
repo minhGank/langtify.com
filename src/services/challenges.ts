@@ -15,6 +15,7 @@ export type ChallengeWord = {
   conceptId: string;
   targetTerm: string;
   referenceTerm: string;
+  targetLanguageId?: string;
   selectionLabel?: string;
   consolidation?: boolean;
   photoGuidance?: PhotoGuidance | null;
@@ -104,6 +105,9 @@ export function parseChallenge(
       conceptId: text(word.concept_id),
       targetTerm: text(word.target_term),
       referenceTerm: text(word.reference_term),
+      ...(typeof word.target_language_id === 'string'
+        ? { targetLanguageId: word.target_language_id }
+        : {}),
       photoGuidance: parsePhotoGuidance(word.photo_guidance, text(word.concept_id)),
       submission,
     };
