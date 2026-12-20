@@ -16,10 +16,19 @@ export function AccountSettingsScreen() {
       key={`${session.user.id}:${session.access_token}`}
       userId={session.user.id}
       token={session.access_token}
+      notificationsAvailable={status === 'ready'}
     />
   );
 }
-function AccountSettings({ userId, token }: { userId: string; token: string }) {
+function AccountSettings({
+  userId,
+  token,
+  notificationsAvailable,
+}: {
+  userId: string;
+  token: string;
+  notificationsAvailable: boolean;
+}) {
   const { colors } = useAppTheme();
   const [confirming, setConfirming] = useState(false);
   const [confirmation, setConfirmation] = useState('');
@@ -57,6 +66,13 @@ function AccountSettings({ userId, token }: { userId: string; token: string }) {
       {!confirming ? (
         <>
           <Button label="Back" variant="ghost" onPress={() => router.back()} />
+          {notificationsAvailable && (
+            <Button
+              label="Notification settings"
+              variant="secondary"
+              onPress={() => router.push('/notification-settings')}
+            />
+          )}
           <Button label="Delete Account" variant="danger" onPress={() => setConfirming(true)} />
         </>
       ) : (

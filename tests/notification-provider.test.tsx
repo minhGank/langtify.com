@@ -1,6 +1,9 @@
-import { AppState } from 'react-native';
-import { act, render, waitFor } from '@testing-library/react-native';
-import { NotificationProvider } from '@/features/notifications/notification-provider';
+import { AppState, Text, Pressable } from 'react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  NotificationProvider,
+  useNotifications,
+} from '@/features/notifications/notification-provider';
 import { makeSession } from './fixtures';
 let mockStatus = 'ready',
   mockSession = makeSession();
@@ -218,4 +221,93 @@ it('falls back to the inbox when a removed or blocked target cannot be opened', 
     }),
   );
   await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/notifications'));
+});
+
+function RegistrationControls() {
+  const state = useNotifications();
+  return (
+    <>
+      <Text>{state.permission}</Text>
+      {state.error && <Text accessibilityRole="alert">{state.error}</Text>}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Allow device"
+        onPress={() => void state.refresh(true)}
+      >
+        <Text>Allow device</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Retry registration"
+        onPress={() => void state.refresh(false, true)}
+      >
+        <Text>Retry registration</Text>
+      </Pressable>
+    </>
+  );
+}
+
+it('never prompts on existing-account launch and registers after explicit permission without signup', async () => {
+  mockPermission.mockImplementation(async (request) => (request ? 'granted' : 'undetermined'));
+  await render(
+    <NotificationProvider>
+      <RegistrationControls />
+    </NotificationProvider>,
+  );
+  await screen.findByText('undetermined');
+  expect(mockPermission).toHaveBeenCalledWith(false);
+  expect(mockToken).not.toHaveBeenCalled();
+  expect(mockSend).toHaveBeenCalledTimes(1);
+  expect(mockSend.mock.calls[0][1]).toBeNull();
+  await fireEvent.press(screen.getByText('Allow device'));
+  await waitFor(() => expect(mockSend).toHaveBeenCalledTimes(2));
+  expect(mockSend.mock.calls[1][1]).toEqual({
+    userId: mockSession.user.id,
+    token: mockSession.access_token,
+  });
+  expect(mockSend.mock.calls[1][2]).toBe('ExpoPushToken[fixture]');
+});
+
+it.each(['token', 'registration'])(
+  'shows a recoverable sanitized %s failure after permission is granted',
+  async (stage) => {
+    if (stage === 'token')
+      mockToken.mockRejectedValueOnce(new Error('private token provider details'));
+    else
+      mockSend
+        .mockImplementationOnce(async () => {})
+        .mockRejectedValueOnce(new Error('private database details'));
+    await render(
+      <NotificationProvider>
+        <RegistrationControls />
+      </NotificationProvider>,
+    );
+    await screen.findByRole('alert');
+    expect(screen.getByText('granted')).toBeVisible();
+    expect(screen.queryByText(/private .* details/)).toBeNull();
+    await fireEvent.press(screen.getByText('Retry registration'));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    await waitFor(() =>
+      expect(mockSend).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ userId: mockSession.user.id }),
+        'ExpoPushToken[fixture]',
+        'ios',
+        expect.any(AbortSignal),
+      ),
+    );
+    expect(mockPermission.mock.calls.every(([request]) => request === false)).toBe(true);
+  },
+);
+
+it('reports revocation failure before inspecting permission or acquiring a new token', async () => {
+  mockSend.mockRejectedValueOnce(new Error('private capability details'));
+  await render(
+    <NotificationProvider>
+      <RegistrationControls />
+    </NotificationProvider>,
+  );
+  await screen.findByRole('alert');
+  expect(mockPermission).not.toHaveBeenCalled();
+  expect(mockToken).not.toHaveBeenCalled();
 });

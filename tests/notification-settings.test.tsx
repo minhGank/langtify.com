@@ -102,7 +102,7 @@ it('keeps unavailable push builds usable without offering a permission prompt or
   mockNative.permission = 'unavailable';
   await render(<NotificationSettingsScreen />);
   await screen.findByText('Daily words');
-  expect(screen.getByText('Reminders aren’t available on this device')).toBeVisible();
+  expect(screen.getByText('Notifications aren’t available on this device')).toBeVisible();
   expect(screen.queryByText('Allow notifications')).toBeNull();
   expect(screen.queryByText('Try again')).toBeNull();
   expect(screen.getByRole('button', { name: 'Save preferences' })).toBeEnabled();
@@ -156,4 +156,36 @@ it('keeps activity inbox controls available with system permission denied and pu
     ),
   );
   expect(mockNative.refresh).not.toHaveBeenCalled();
+});
+
+it('requests device permission after an existing account explicitly enables and saves push', async () => {
+  mockNative.permission = 'undetermined';
+  mockApi.load.mockResolvedValue({ ...defaults, enabled: false });
+  await render(<NotificationSettingsScreen />);
+  await screen.findByText('Daily words');
+  expect(mockNative.refresh).not.toHaveBeenCalled();
+  await fireEvent(screen.getByLabelText('Allow push notifications'), 'valueChange', true);
+  expect(mockNative.refresh).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('Save preferences'));
+  await waitFor(() => expect(mockNative.refresh).toHaveBeenCalledWith(true, true));
+  expect(mockApi.save).toHaveBeenCalledWith(defaults, expect.any(AbortSignal));
+});
+
+it('does not request permission after a failed preference save', async () => {
+  mockNative.permission = 'undetermined';
+  mockApi.save.mockRejectedValueOnce(new Error('private provider error'));
+  await render(<NotificationSettingsScreen />);
+  await screen.findByText('Daily words');
+  await fireEvent.press(screen.getByText('Save preferences'));
+  await screen.findByText(/couldn’t confirm the change/);
+  expect(mockNative.refresh).not.toHaveBeenCalled();
+});
+
+it('allows an existing account to request permission without changing saved categories', async () => {
+  mockNative.permission = 'undetermined';
+  await render(<NotificationSettingsScreen />);
+  await screen.findByText('Daily words');
+  await fireEvent.press(screen.getByRole('button', { name: 'Allow notifications' }));
+  expect(mockNative.refresh).toHaveBeenCalledWith(true);
+  expect(mockApi.save).not.toHaveBeenCalled();
 });

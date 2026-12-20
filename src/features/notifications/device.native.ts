@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
@@ -29,14 +29,34 @@ export async function permission(request = false): Promise<PushPermission> {
       importance: AndroidImportance.DEFAULT,
     });
   let result = await Notifications.getPermissionsAsync();
-  if (request && result.status === 'undetermined' && result.canAskAgain)
+  if (request && permissionStatus(result) === 'undetermined' && result.canAskAgain)
     result = await Notifications.requestPermissionsAsync();
+  const status = permissionStatus(result);
+  return status === 'undetermined' && !result.canAskAgain ? 'denied' : status;
+}
+// iOS provisional/ephemeral permission is usable even though Expo's generic
+// status is undetermined. Never re-prompt an already authorized installation.
+function permissionStatus(result: Notifications.NotificationPermissionsStatus): PushPermission {
+  if (Platform.OS === 'ios' && result.ios) {
+    switch (result.ios.status) {
+      case IosAuthorizationStatus.AUTHORIZED:
+      case IosAuthorizationStatus.PROVISIONAL:
+      case IosAuthorizationStatus.EPHEMERAL:
+        return 'granted';
+      case IosAuthorizationStatus.DENIED:
+        return 'denied';
+      case IosAuthorizationStatus.NOT_DETERMINED:
+        return 'undetermined';
+    }
+  }
   return result.status;
 }
 export async function pushToken(): Promise<string | null> {
   if (iosPushDisabled()) return null;
   const projectId: unknown =
-    process.env.EXPO_PUBLIC_EAS_PROJECT_ID || Constants.easConfig?.projectId;
+    process.env.EXPO_PUBLIC_EAS_PROJECT_ID ||
+    Constants.expoConfig?.extra?.eas?.projectId ||
+    Constants.easConfig?.projectId;
   if (
     typeof projectId !== 'string' ||
     !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(projectId)

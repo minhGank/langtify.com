@@ -42,10 +42,10 @@ function Settings({ userId, token }: NotificationIdentity) {
     },
   );
   const permissionCopy = {
-    granted: 'Reminders are allowed on this device',
-    denied: 'Reminders are off on this device',
-    undetermined: 'Make time for a few words',
-    unavailable: 'Reminders aren’t available on this device',
+    granted: 'Notifications are allowed on this device',
+    denied: 'Notifications are off on this device',
+    undetermined: 'Allow notifications on this device',
+    unavailable: 'Notifications aren’t available on this device',
   }[native.permission];
   return (
     <Screen>
@@ -124,6 +124,7 @@ function Settings({ userId, token }: NotificationIdentity) {
           >
             <PreferenceSwitch
               label="Allow push notifications"
+              hint="Save to enable your choices. Your device must also allow notifications."
               value={value.enabled}
               disabled={task.busy}
               onChange={(enabled) => {
@@ -224,7 +225,7 @@ function Settings({ userId, token }: NotificationIdentity) {
           <Button
             label="Save preferences"
             loading={task.busy}
-            disabled={!validTime(value.dailyTime) || !validTime(value.streakTime)}
+            disabled={native.busy || !validTime(value.dailyTime) || !validTime(value.streakTime)}
             onPress={() => {
               setSaved(false);
               void task.run(
@@ -232,6 +233,9 @@ function Settings({ userId, token }: NotificationIdentity) {
                 (result) => {
                   setValue(result);
                   setSaved(true);
+                  // A deliberate save with push enabled also completes device opt-in.
+                  // Loading preferences never prompts; denial still requires iOS Settings.
+                  if (value.enabled && result.enabled) void native.refresh(true, true);
                 },
               );
             }}
